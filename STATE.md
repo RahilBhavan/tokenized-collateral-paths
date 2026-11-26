@@ -1,3 +1,3 @@
-Next action: verify the market-count kill test before selecting the research branch.
+Next action: build the EVM price-path evidence for the 16 verified Morpho and Aave markets. Astra reproduced the kill test and two pinned Aave RPC responses.
 
-2026-11-26. The repository contains the project brief. The market count and both incident leads are unverified. Sol will build one slice at a time. Astra will reproduce each result and commit locally. The final review is assigned to Claude Sonnet 5.5.
+The offline inventory verified at least 23 markets across Morpho Blue on Ethereum and Base, Aave V4 on Base, Kamino on Solana and Jupiter Lend on Solana. The five-market threshold holds even without Morpho. See docs/RESULTS.md for the count, exclusions and open leads. Run `python3 scripts/count_markets.py --inventory` and `python3 -m unittest discover -s scripts -v` from the repository root. Primary evidence is frozen under evidence/2026-11-26. Incident reviews, pricing controls and publication material are later slices.
