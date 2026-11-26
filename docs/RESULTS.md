@@ -37,8 +37,8 @@ Coinbase supplies token identity and issuance evidence. The loans count under th
 | Spout | The issuer and venue describe an Ondo integration at launch. The public app returned HTTP 403 from the collection environment. | Launch and eligible pool IDs remain open. |
 | TermMax | The BNB Chain app advertises Ondo collateral. Its visible filtered view returned no market rows. | Market IDs, liquidity, maturities and the bStocks lead remain open. |
 | Zodial, Nest, Loopr | Zodial documents portfolio lending, and its public posts claim Backpack collateral. A directory lists Nest, while Loopr shows stock loops. | Open pending canonical market IDs, issuer mint matches and supported debt routes. |
-| Edel Finance | Current Canton docs describe stock margin as planned. The historical wGOOGLx news lead was inaccessible from the collection environment. | Current product documentation is negative for stock margin. Historical market identity and live eligibility remain unverified. |
-| Ostium | Official docs describe perpetual trading. Galaxy's historical account is secondary research. | Outside the lending count. The incident is a reference lead for a later slice. |
+| Edel Finance | Current Canton docs describe stock margin as planned. Edel published a historical account of the separate lending incident. | [Historical reference](#edel-lending-wgooglx). No current eligible pool established. |
+| Ostium | Official docs describe perpetual trading. Ostium and Galaxy describe a historical incident in that product. | Outside the lending count. [Historical reference](#ostium-signed-prices). |
 | Other adjacent products | Aerodrome trading, Backpack's centralized portfolio margin and OKX's offer to lend stock tokens describe different roles. | No qualifying stock-backed onchain lending pool established from those materials. |
 
 The open items above do not reduce the verified lower bound. See [sources](SOURCES.md) for the endpoints and coverage evidence.
@@ -116,3 +116,70 @@ The 2026-11-26 Solana replay covers **11 Kamino routes across three pools** and 
 - Effective delays for specific deployed oracle configuration roles and the exact newer Jupiter cache refresh checks remain open. The report distinguishes stored reserve marks, reconstructed cache quotes and separately dated API observations.
 
 [Route-by-route prices, caps, controls, diagrams and unknowns](SOLANA-PRICING.md)
+
+## Supplemental market coverage
+
+The closing checks raised the observed lower bound to **29 distinct markets** across the same three chains on 2026-11-26. The count is **23 original keys + 1 Morpho Blue market + 2 Kamino pools + 3 Morpho Midnight markets**. The detailed pricing replays cover the original **23-market** inventory. The new checks establish collateral eligibility and pool activity at their respective pins. The supplemental paths still need dedicated pricing and change-control reads.
+
+| Additional market | Pin | Verified collateral | Debt-side evidence |
+| --- | --- | --- | --- |
+| Morpho Blue on Ethereum, `0xd4143355064409f31e6ce4f2ca2355df6a9359f620d4db3e8d7131d3b98c3034` | Ethereum 26,501,494 | Ondo STRCon, linked to Strategy's Nasdaq-listed STRC preferred stock, with a 62.5% LLTV | 200,001.001613 USDC supplied and 0.900613 USDC borrowed, with positive debt shares |
+| Kamino Superstate Opening Bell, `CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw` | Solana 474,282,785 | FWDI and GLXY, with configured LTVs of 25% and 30% | 550,608.797564 USDC available and 3,522,376.841106 USDC outstanding, truncated to the base unit |
+| Kamino STRCx, `B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD` | Solana 474,283,211 | xStocks STRCx, linked to the same preferred stock, with a configured 50% LTV | 9,872.035188 USDC available and 83,654.665831 USDC outstanding, truncated to the base unit |
+
+Run `python3 scripts/check_coverage.py`. It reuses the original market-key and eligibility logic and reads the supplemental `Morpho`, `Opening Bell` and `STRCx` captures. Kamino's LTVs are base reserve parameters. Borrower permissions and position-specific limits can affect the usable route. Aggregate USDC debt establishes pool lending activity and leaves collateral attribution open.
+
+### Morpho Midnight on Base
+
+The public index returned **84 unmatured Ethereum and Base configurations with positive outstanding credit units** and a null cursor. Four matched the captured issuer collateral addresses. All four were independently read at Base block **62,656,321**. The table uses short market IDs, with full IDs and raw return bytes in the `Midnight capture`.
+
+| Market ID prefix | Stock collateral against USDC | Maturity, UTC date | Pinned stock-backed debt units, native integers | Indexed lender depth, USDC | Count |
+| --- | --- | --- | ---: | ---: | --- |
+| `0x0309374bf4…` | METAc | 2026-12-25 | 30,293,138 | 364.801160 | Included |
+| `0xc5a22d34eb…` | METAc | 2027-03-26 | 15,332,211 | 364.801162 | Included |
+| `0xd49ed98637…` | SPCXc | 2027-03-26 | 4,094,033 | 364.801162 | Included |
+| `0x360146c649…` | NVDAc | 2026-11-27 | Unverified | 0 | Excluded under the activity rule |
+
+Each stock slot has a **62.5%** LLTV and a configured price adapter. Each market also has a USDC collateral slot. Positive debt and stock balance were jointly observed in a position for each included key. The public index's lender depth is a dated order-book measure and can reflect shared funding. Divide the depth field by one million to express it in USDC. Credit units are separate from debt. The evidence supports the configured stock route, observed use and indexed lending interest. It leaves independent quote fillability and the new adapters' price paths open.
+
+### Evidence layers for the added markets
+
+- **Issuer statement.** The Base registry supplies the Midnight stock identities. Ondo's registry identifies STRCon. xStocks supplies the STRCx mint. Superstate's asset pages link the FWDI and GLXY mints, and Kamino's announcements describe collateral eligibility. [Source register](SOURCES.md#closing-inventory-coverage)
+- **Offering terms.** Superstate and issuer materials describe FWDI and GLXY as tokenized shares through the transfer agent. STRCon is an Ondo security linked to STRC. STRCx is a Backed tracker certificate referencing the same listed preferred share. Coinbase describes the B20 instruments used by Midnight as share-backed certificates. These product descriptions establish the reference instrument and issuance form. [Source register](SOURCES.md#closing-inventory-coverage)
+- **Onchain fact.** The original Ethereum pin shows a created STRCon market with a configured oracle, positive LLTV and debt. The two later finalized Solana batches validate the market and reserve accounts, issuer mints, outside-group limits and active USDC debt routes. The Base pin ties each counted Midnight stock configuration to a position with debt and a positive balance in the matching stock slot.
+- **Arithmetic.** Divide USDC base units by one million. The Kamino debt field stores a fixed-point value. Shift right by 60 bits before converting the floored base units to USDC. The Opening Bell reserves share one market key. The Midnight maturities define distinct keys and cached depth is assessed per key without summing across books.
+- **Interpretation.** Direct issuer equity appears in the lending sample alongside tracker certificates and other third-party instruments. The combined count is a lower bound assembled across dated pins. It measures eligibility under the study rules, with no inference about borrower access, market share, custody quality or uptime.
+
+### Discovery bounds and remaining leads
+
+| Lead | Closing evidence and remaining requirement |
+| --- | --- |
+| Morpho on Ethereum and Base | Exact-address search covered **2,932** addresses and returned **54** canonical indexed keys. Five were new relative to the original exact-address response. Of those, one passed the stock-market rule and pinned reads. Three referenced the FLHY bond ETF and one used USDY, a Treasury-linked note. The search used the dated Ondo Ethereum registry, the original Base Coinbase registry, a bounded xStocks registry traversal covering published direct addresses and wrapper addresses in those pages plus original samples, and the Ethereum SBET address. The final xStocks page requested still advertised a next page. Additional addresses, unsupported wrapper families, other chains and omissions in the index remain open. The separate Midnight query omitted markets without outstanding credit units, and covered only the same captured issuers and chains. |
+| Direct issuer and security-entitlement tokens | Superstate's FWDI and GLXY match active reserves in the same Opening Bell pool. The captured reserve list contains no EXOD reserve there. The exact Ethereum SBET search returned no match in the Morpho index. Securitize describes distinct issuer-sponsored shares and convertible security entitlements. Its issuance materials do not identify a qualifying pinned loan route for SECZ or the entitlement products checked here. Securitize venues and other direct issuer deployments remain unsurveyed at the address level. |
+| Teller | The aggregate public table dated Nov 26 lists Coinbase AAPLc on Base and reports Ondo and xStocks collateral on Ethereum. Individual TSLAon and TSLAx pages identify the token addresses, and the stock page gives historical eligibility and terms. The aggregate LTV and APR can come from different pools. Teller describes price-based borrowing at origination and fixed-term loans with no price-triggered liquidation during the term. A keyless pool result did not surface in the inspected pages. Pool factory deployment events and pinned pool terms, balances and debt require a generation-aware reader. The partner pool API requires authentication. |
+| TermMax | The public market page identifies an individual TSLAon/USDT BNB Chain deployment with a February 27, 2026 maturity. That dated market is historical. Other Ondo and bStocks maturities and funded open orders still need per-market verification. |
+| Remaining routes | The original Euler result still applies to its deprecated vault pair. Kamino's website lists Backpack SPCX, with the original account capture still requiring an elevation-group check for that route. Loopscale's empty sampled quotes are request-specific. Spout's launch state and permissioned routes for the other leads still require stable market IDs and evidence of usable debt capacity. |
+
+[Closing sources](SOURCES.md#closing-inventory-coverage)
+
+## Historical reference cases
+
+### Edel Lending wGOOGLx
+
+**July 1, 2026.** Edel reported that its lending deployment used an inflated conversion rate between wrapped Alphabet xStock, wGOOGLx, and its underlying GOOGLx. CoinDesk reported that the wrapper was accepted as collateral and that the resulting inflated collateral value supported borrowing. Confidence is high for the date and the affected pricing layer, based on Edel's same-day statement and contemporaneous attributed reporting. Whether the underlying oracle was correct throughout the incident remains unverified here. [Historical sources](SOURCES.md#historical-incident-references)
+
+- **Issuer statement.** Backed identifies GOOGLx as the Alphabet Class A tracker and documents the wrapped xStocks share-to-token conversion. Edel is the primary source for its own lending incident.
+- **Offering terms.** Backed describes GOOGLx as a tracker certificate. The wrapper represents deposited tokens and adds a conversion input to lending valuation.
+- **Onchain fact.** The review uses public accounts of the historical lending deployment. It has no independently pinned incident-period price or wrapper-rate series.
+- **Arithmetic.** In unit terms, `USD per underlying token × underlying tokens per wrapper share = USD per wrapper share`. An overstated conversion input raises the computed wrapper value even if the underlying quote is held fixed. The equation illustrates the dependency and supplies no historical magnitude.
+- **Interpretation.** A lender using wrapper shares trusts the wrapper conversion along with the underlying quote. The historical case is distinct from Edel's current Canton perpetuals product and its planned stock-margin layer.
+
+### Ostium signed prices
+
+**July 15, 2026.** Ostium's July 29 postmortem says its offchain pricing and signing infrastructure was compromised and unauthorized BTC/USD reports were accepted for trade settlement. Galaxy's July 17 analysis also attributes the incident to compromised signing and forwarding authority. Confidence is high for the date, the affected trust layer and the asset class. The protocol's forensic account is the basis for the reported withdrawal amount, and this review does not independently adjudicate the initial compromise or subsequent recovery. [Historical sources](SOURCES.md#historical-incident-references)
+
+- **Issuer statement.** Ostium, the venue operator, published the incident and recovery updates. BTC/USD was the affected reference market.
+- **Offering terms.** Ostium describes perpetual-like instruments using USDC margin and a liquidity-provider vault. The incident involved derivatives settlement. It contributes no market key to the stock-backed lending inventory.
+- **Onchain fact.** Ostium reports that **23,752,746 USDC** was withdrawn from the public liquidity-provider vault. That is a reported gross withdrawal, with no independent transaction reconciliation in this review.
+- **Arithmetic.** The reported quantity divided by one million rounds to **23.75 million USDC** to two decimals, consistent with Galaxy's approximate magnitude. Any final net-loss number would need a separate recovery ledger.
+- **Interpretation.** A verifier can recognize a report's authorized signer while the reported price is wrong. The historical case illustrates why price publication and governance over feed replacement are distinct trust assumptions.

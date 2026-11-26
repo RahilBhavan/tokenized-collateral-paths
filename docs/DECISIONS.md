@@ -21,3 +21,12 @@
 - Classified the same-bound Scope clamp using both configured indices. Kept the Pyth selector leg in the dependency path because its validation and timestamp can affect publication.
 - Compared Jupiter's account cache to the separate operate and liquidation fields. Labeled stored-rate accounting as an arithmetic result because live accrued rates need additional liquidity state. Kept the generic token USD metadata distinct from the debt units of the oracle quote.
 - The public Solana endpoint completed the pricing account read after PublicNode rejected the request. Retained byte evidence and pinned public layouts for offline replay. Future captures use the then-current finalized slot.
+
+## 2026-11-26 — Closing coverage and historical references
+
+- Keep the original 23-market pricing cohort reproducible. Record six newly verified market keys in a separate eligibility replay for a combined observed lower bound of 29 across dated pins.
+- Apply the individual listed company share rule to preferred shares and direct issuer shares. Count the Opening Bell pool once across its two stock reserves. Exclude the newly surfaced FLHYon bond ETF and USDY Treasury-linked note.
+- Use exact-address batching on Ethereum and Base with bounded issuer sources. Retain the xStocks next-page marker and the scope of the SBET lookup. For Midnight, require both pinned stock-backed debt and positive separately dated indexed lending depth. The public indexes cover a bounded portion of the market universe.
+- Preserve Teller as a public fixed-term listing lead pending canonical pool IDs and pinned balances. Treat the surfaced TermMax TSLAon maturity as historical. Record remaining coverage gaps in results.
+- Use Edel's public statement and CoinDesk for the affected wrapper valuation layer. Leave the underlying oracle's accuracy unresolved. Use Ostium's postmortem and Galaxy for the derivatives signing case. Retain only qualitative dependency paths and the attributed gross withdrawal amount.
+- Flag the supplemental Morpho Blue STRCon, Morpho Midnight, Opening Bell and Kamino STRCx price paths for dedicated reads. Keep the draft copy grounded in observed eligibility and the earlier pricing cohort.

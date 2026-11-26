@@ -2,7 +2,9 @@
 
 Who can change the oracle price, wrapper exchange rate or multiplier used to value tokenized stock collateral? Which controls cap a change or delay it?
 
-The 2026-11-26 kill test verified **at least 23 independently configured markets**. In the 16-market EVM slice, the sourced stock feeds already include the issuer multiplier. Lending protocols differ in how they price the debt token, select or replace a source, and accept session-dependent prices.
+**Collateral value follows the stock feed, any separate token or wrapper conversion, and the lender’s debt quote, with different controls and delays at each step.**
+
+The 2026-11-26 survey covers selected deployments on Ethereum, Base and Solana. Detailed price paths and controls cover the original 23-market inventory, including one pinned Morpho quote whose implementation remains unresolved. A supplemental eligibility replay raises the verified lower bound to 29 with one Morpho Blue market, three Midnight markets and two Kamino pools. See the [coverage limits](docs/RESULTS.md#discovery-bounds-and-remaining-leads) and [historical cases](docs/RESULTS.md#historical-reference-cases).
 
 ## Reproduce the inventory
 
@@ -11,6 +13,7 @@ From the repository root, use Python 3.10 or later.
 ```sh
 python3 scripts/count_markets.py
 python3 scripts/count_markets.py --inventory
+python3 scripts/check_coverage.py
 python3 -m unittest discover -s scripts -v
 (cd evidence/2026-11-26 && sha256sum -c SHA256SUMS)
 ```
