@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Replay supplemental eligibility and deduplicate against the original inventory."""
 
+import argparse
+from collections import defaultdict
+from decimal import Decimal
 import json
 
 from count_markets import (
@@ -10,6 +13,7 @@ from count_markets import (
     inventory,
     kamino_rows,
     load,
+    market_key,
     morpho_rows,
     solana_accounts,
     summarize,
@@ -73,7 +77,7 @@ def morpho_extension():
     return row, discovery
 
 
-def midnight_extension():
+def midnight_observations():
     capture = load("midnight-coverage", EVIDENCE)
     identities = load("issuer-identities", EVIDENCE)["coinbase"]["baseRegistry"]["data"]
     symbols = {addr.lower(): symbol for symbol, addr in identities.items()}
@@ -124,11 +128,17 @@ def midnight_extension():
                 active_stock_debt.append(debt)
         depth = int(item["lend_depth"] or 0)
         status = "verified" if depth and active_stock_debt else "no_verified_debt_route"
-        yield evidence_row("Morpho Midnight", chain, market, symbols[stock["token"].lower()],
+        debt_units = sum(active_stock_debt)
+        row = evidence_row("Morpho Midnight", chain, market, symbols[stock["token"].lower()],
                            "USDC", status,
                            f"credit units {credit}, withdrawable {withdrawable}, "
-                           f"pinned stock-backed debt units {sum(active_stock_debt)}, indexed lend depth {depth}",
+                           f"pinned stock-backed debt units {debt_units}, indexed lend depth {depth}",
                            core)
+        yield row, debt_units
+
+
+def midnight_extension():
+    return (row for row, _ in midnight_observations())
 
 
 def kamino_identities(capture):
@@ -155,10 +165,77 @@ def supplemental_routes(morpho):
     ]
 
 
+def debt_size(baseline, strcon):
+    """Summarize saved six-decimal USDC and USDT amounts on verified Morpho keys."""
+    blue = load("morpho-rpc", EVIDENCE)["markets"]
+    states = {
+        ("Morpho Blue", entry["chain"], entry["deployment"].lower(), entry["id"].lower()):
+        entry["state"]
+        for entry in blue
+    }
+    states[market_key(strcon)] = load("morpho-coverage", EVIDENCE)["strconRead"]["state"]
+    observations = [
+        (row, words(states[market_key(row)], 6)[2], "stored_total_borrow_assets")
+        for row in [*baseline, strcon]
+        if row["venue"] == "Morpho Blue" and row["status"] == "verified"
+    ] + [
+        (row, amount, "repayment_units_of_positions_with_stock")
+        for row, amount in midnight_observations()
+        if row["status"] == "verified"
+    ]
+    groups = defaultdict(list)
+    markets = {}
+    for row, amount, basis in observations:
+        key = market_key(row)
+        if key in markets or row["debt"] not in {"USDC", "USDT"} or amount <= 0:
+            raise ValueError(f"Unexpected Morpho debt observation for {key}")
+        groups[row["venue"], row["chain"], row["debt"], basis].append(amount)
+        markets[key] = {
+            **dict(zip(("venue", "chain", "deployment", "market_id"), key)),
+            "collateral": row["collateral"],
+            "loan_token": row["debt"],
+            "basis": basis,
+            "raw": amount,
+            "whole_loan_token_units": str(Decimal(amount).scaleb(-6)),
+        }
+
+    def breakdown(amounts):
+        return {
+            "keys": len(amounts),
+            "below_1": sum(amount < 10**6 for amount in amounts),
+            "below_100": sum(amount < 10**8 for amount in amounts),
+        }
+
+    return {
+        "groups": [
+            {
+                "venue": venue,
+                "chain": chain,
+                "loan_token": token,
+                "basis": basis,
+                **breakdown(amounts),
+                "whole_loan_token_units": str(Decimal(sum(amounts)).scaleb(-6)),
+            }
+            for (venue, chain, token, basis), amounts in sorted(groups.items())
+        ],
+        **breakdown([market["raw"] for market in markets.values()]),
+        "nominal_unit_sum_no_usd_conversion": str(
+            Decimal(sum(market["raw"] for market in markets.values())).scaleb(-6)
+        ),
+        "markets": [markets[key] for key in sorted(markets)],
+    }
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--debt-size", action="store_true", help="Show Morpho debt-size replay")
+    args = parser.parse_args()
     morpho, discovery = morpho_extension()
-    additions = supplemental_routes(morpho)
     baseline = inventory(EVIDENCE)
+    if args.debt_size:
+        print(json.dumps(debt_size(baseline, morpho), indent=2))
+        return
+    additions = supplemental_routes(morpho)
     result = {
         "morpho_discovery": discovery,
         "supplemental_routes": additions,

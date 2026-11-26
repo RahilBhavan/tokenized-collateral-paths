@@ -40,6 +40,12 @@ For replay, the EVM words follow the linked protocol interfaces. The Solana acco
 
 [Source register](SOURCES.md)
 
+## Debt-size replay
+
+Run `python3 scripts/check_coverage.py --debt-size`. Join verified Blue rows to the third ABI word of `market(id)` by chain, core and market ID, using `the original RPC snapshot` and the `STRCon supplemental read`. The stored `totalBorrowAssets` includes interest booked at the last accrual. The replay does not project interest since `lastUpdate`. For `Midnight`, reuse the eligibility decoder to sum positive `debt` from the pinned borrower position tuples with a positive balance in the exact issuer-matched stock slot. Those positions can also have USDC collateral. Each native debt unit is one loan-token base unit of repayment at maturity. Credit units and indexed order-book depth are separate quantities.
+
+Both loan tokens in these captures have six decimals. Count each full key once and compare native integers to `10**6` and `10**8` before dividing by `10**6`. Sum raw values by venue, chain and loan token. The combined nominal sum weights the numeric USDC and USDT units equally for count context and applies no USD conversion. The pinned Aave `getReserveTotalDebt(7)` measures the Spoke's USDC debt across collateral routes. It contributes activity evidence for the pool and is excluded from the Morpho debt-size calculation. [Protocol source register](SOURCES.md#market-evidence-and-layout-references)
+
 ## EVM pricing and governance method
 
 The baseline reader starts with verified `Morpho Blue` and `Aave V4` rows from the frozen inventory. This yields 15 isolated Blue markets and one borrower-facing Spoke with eight verified stock reserve IDs. Read its USDC reserve as the debt-side comparator. The identities and full addresses are in the `issuer mappings`, `inventory`, and `pricing source map`.

@@ -2,9 +2,11 @@
 
 Who can change the oracle price, wrapper exchange rate or multiplier used to value tokenized stock collateral? Which controls cap a change or delay it?
 
-**Collateral value follows the stock feed, any separate token or wrapper conversion, and the lender’s debt quote, with different controls and delays at each step.**
+**Feed publishers move the stock quote, issuer roles can change the shares-per-token input, and venue admins can change certain price sources or debt caps. The observed controls include immediate B20 multiplier changes, 2–72 h Morpho selector challenges and a USD 1.04 Aave debt-quote ceiling.** [Role, cap and delay summary](docs/RESULTS.md#who-can-change-the-price)
 
-The 2026-11-26 survey confirms **29 market keys and 45 stock-collateral routes** on Ethereum, Base and Solana, each with a replayable price observation. One Morpho oracle has a pinned quote with an unresolved implementation. Another has a typed holiday error and a numeric regular-session quote. Stored Solana marks and cached Scope inputs are dated separately. See the [coverage limits](docs/RESULTS.md#discovery-bounds-and-remaining-leads) and [historical cases](docs/RESULTS.md#historical-reference-cases).
+The 2026-11-26 survey confirms **29 market keys and 45 stock-collateral routes** on Ethereum, Base and Solana. Of the **19 Morpho keys**, **8** had observed debt below one USDC or USDT and **14** below 100. The nominal sum was **14,708.011870 loan-token units** across Blue stored borrow assets and Midnight repayment obligations. This sum uses token quantities without USD conversion. Aave’s Spoke debt is pooled and collateral-level attribution is unavailable. [Debt breakdown](docs/RESULTS.md#morpho-debt-size-at-the-inventory-pins)
+
+The count is a dated lower bound. Each route has a replayable pricing observation, including one Morpho quote with unresolved oracle internals and one typed holiday error with a separate numeric regular-session quote. Solana reserve marks and oracle cache inputs have separate timestamps. Effective deployment-specific delays and offchain publication details remain open. [Coverage limits](docs/RESULTS.md#discovery-bounds-and-remaining-leads)
 
 ## Reproduce the inventory
 
@@ -14,6 +16,7 @@ From the repository root, use Python 3.10 or later.
 python3 scripts/count_markets.py
 python3 scripts/count_markets.py --inventory
 python3 scripts/check_coverage.py
+python3 scripts/check_coverage.py --debt-size
 (cd evidence/2026-11-26 && sha256sum -c SHA256SUMS)
 ```
 

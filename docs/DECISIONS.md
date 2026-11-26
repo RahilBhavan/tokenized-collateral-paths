@@ -37,3 +37,17 @@
 - Preserve the original 23-key and supplemental six-key eligibility snapshots. Reuse the V2 and Ondo decoders for STRCon, and read both collateral slots on each included Midnight key at the original Base pin.
 - Use one finalized batch for Opening Bell and STRCx’s dependent pricing accounts. Replay the two Pyth price-times-redemption-rate products and the STRCx Chainlink-bounded Raydium candidate. Report the stored KLend and Scope values with independent input ages.
 - Bind the confirmed inventory to price observations by full market and route keys. A shared adapter or pooled reserve changes the count only when the canonical market key is shared. Treat program publications as role and policy evidence and retain unknown deployment-specific delays.
+
+## 2026-11-26 — Final repair after independent review of `6020486`
+
+The independent reviewer reproduced the count and quote arithmetic. The single repair round addresses the seven reported findings.
+
+1. Add an offline, full-key Morpho debt replay and put size beside the 29-key count. There were 8 of 19 below one loan-token unit and 14 below 100. Preserve Blue stored borrow assets, including booked interest, and Midnight repayment units from positions with stock collateral as distinct measures. The 14,708.011870 nominal sum uses USDC and USDT quantities without conversion. Aave USDC debt is a pooled Spoke measure with no per-stock allocation.
+2. Shorten all five X posts and check each body with X’s Unicode-aware parser and a prospective URL.
+3. Restrict the NVDAc comparison to the direct V2 Morpho market and the computed Aave cross quote at the same Base pin.
+4. Label relative RESULTS links as local evidence for Rahil. The decision on a public URL is pending.
+5. Put a role, bound and delay summary in RESULTS and an explicit answer and limits in README. Preserve the distinction between deployed checks, published governance procedures and unverified caller delays.
+6. Verify that CoinDesk attributes the approximately USD 357 underlying quote and its accuracy to Edel. Keep the wrapper account, secondary attribution and absence of an independently verified incident price series visible.
+7. Remove stale incident-lead wording. Replace the 404 Cantina URL with the working PDF linked by Ondo’s audit index. Deployed code and pinned values establish the observed control settings.
+
+Residuals include bounded market discovery, incomplete position attribution in pooled or mixed-collateral configurations, one unresolved Blue implementation, effective changes and delays for some deployed roles, offchain publisher details and independent incident-series verification. The Aftermarket holiday error and regular-session quote remain separate observations.

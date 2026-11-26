@@ -1,5 +1,3 @@
-Next action: independent Claude Sonnet 5.5 review of the completed research, code and drafts. Astra reproduced the 29-key, 45-route join, all 22 tests and snapshot checksums.
+Next action belongs to Rahil if he chooses to publish: select a draft and a public evidence URL. Research, verification, independent review, and the single repair round are complete. See HANDOFF.md for scope and open questions.
 
-The Ethereum and Base prices reuse the original block hashes. The two new Solana pools share finalized pricing slot 474,287,774, separate from their earlier eligibility slots. Opening Bell uses Pyth equity multiplied by a separately published redemption rate. STRCx's Raydium reference reproduces from the pool state, and Scope's equal floor and ceiling select the ChainlinkX anchor. The legacy pricing observations remain replayable. The baseline unresolved NVDAc implementation and holiday error are still labeled and the regular-session NVDAc quote is available.
-
-The results link price paths, debt units, roles, caps, timelines, unknowns, source records and drafts. Keep effective Solana administrative delays, offchain report/publisher details, and bounded discovery limits in view during review.
+Final reproduction: 29 market keys, 45 routes, 13 Python tests and nine Node tests, matching evidence checksums. Eight of 19 Morpho markets had observed debt below one USDC or USDT. Each draft fits with one prospective URL.
