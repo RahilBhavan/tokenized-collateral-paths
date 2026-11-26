@@ -14,3 +14,10 @@
 8. Follow verified deployed source when it differs from documentation. In particular the deployed selectors divide deviation by the backup, and the Ondo shares contract implements a configurable minimum pause without the published 24-hour advance workflow as a code condition.
 9. Treat one exact same-block NVDAc/USDC arithmetic match as an observation while the implementation remains unresolved. Keep ERC-4626 conversion, B20 and Ondo issuer factors, Aave Hub share accounting, and the USDC quote clamp as distinct mechanisms.
 10. Record role types, selector ID and public governance procedure. Leave per-caller execution delays and holder inventories outside this slice. Defer Solana pricing, incident references and drafts.
+
+## 2026-11-26 — Solana pricing capture
+
+- Retained the inventory pin for inclusion and took one finalized account batch for dependent prices and account relationships. The later API projection has endpoint and field timestamps of its own.
+- Classified the same-bound Scope clamp using both configured indices. Kept the Pyth selector leg in the dependency path because its validation and timestamp can affect publication.
+- Compared Jupiter's account cache to the separate operate and liquidation fields. Labeled stored-rate accounting as an arithmetic result because live accrued rates need additional liquidity state. Kept the generic token USD metadata distinct from the debt units of the oracle quote.
+- The public Solana endpoint completed the pricing account read after PublicNode rejected the request. Retained byte evidence and pinned public layouts for offline replay. Future captures use the then-current finalized slot.

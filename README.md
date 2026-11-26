@@ -36,4 +36,25 @@ cmp evidence/2026-11-26/evm-pricing-rpc.json "$evm_run/recapture.json"
 scripts/evm/cast-check.sh regularSession 0x1e2b20b4703f97710c2600ea73179c6cd1e00b02 0xa035b1fe
 ```
 
-The `inventory` retains full market IDs. See the [results](docs/RESULTS.md), [method](docs/METHOD.md), [sources](docs/SOURCES.md), [trust table](docs/EVM-TRUST.md), and [pricing diagrams](docs/EVM-PATTERNS.md). The evidence measures deployed configuration and observed pricing at dated block pins. One Morpho NVDAc path has a pinned oracle quote and unresolved internals. Solana pricing and historical incidents are separate slices.
+## Reproduce Solana pricing
+
+The Python 3.10+ reader replays the 11 Kamino routes and four Jupiter vaults with the standard library. The saved pricing account batch is slot 474,280,106. Inventory selection used slot 474,271,402, and the Jupiter API evidence has a separate timestamp.
+
+```sh
+python3 scripts/solana_pricing.py --replay
+python3 -m unittest discover -s scripts -p 'test_solana_pricing.py' -v
+(cd evidence/2026-11-26 && sha256sum -c SHA256SUMS)
+```
+
+An optional keyless recapture records a new finalized account batch and API observation. Keep the original pins for comparison. Solana’s public account endpoint serves current state, so use the saved evidence to replay the original slot.
+
+```sh
+mkdir -p "$HOME/scratch/tokenized-collateral-paths"
+sol_run=$(mktemp -d "$HOME/scratch/tokenized-collateral-paths/solana-recapture.XXXXXX")
+cp evidence/2026-11-26/{inventory.json,kamino-api.json,issuer-identities.json,solana-rpc.json.gz} "$sol_run/"
+python3 scripts/solana_pricing.py --capture > "$sol_run/solana-pricing.json"
+python3 scripts/solana_pricing.py --capture-api > "$sol_run/jupiter-pricing-api.json"
+python3 scripts/solana_pricing.py --replay --evidence "$sol_run" > "$sol_run/report.json"
+```
+
+See the `inventory`, [results](docs/RESULTS.md), [method](docs/METHOD.md) and [source register](docs/SOURCES.md). The [Solana report](docs/SOLANA-PRICING.md) explains the route prices, governance evidence and open questions. The [EVM trust table](docs/EVM-TRUST.md) and [EVM patterns](docs/EVM-PATTERNS.md) include one Morpho NVDAc path with a pinned oracle quote and unresolved internals.

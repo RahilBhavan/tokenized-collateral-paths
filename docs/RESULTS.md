@@ -105,3 +105,14 @@ These are the latest reserve configuration values at the pin. A position may car
 All eight stock draw caps were **0**. The USDC reserve (ID **7**) had a **32,000,000 USDC** add cap and a **21,000,000 USDC** draw cap. Its factor was **0 bps**. This is a single borrower-facing Spoke. A declared reserve factor affects valuation for risk purposes. An add or draw cap limits quantity. The USDC adapter cap limits the debt price used by the Spoke.
 
 The Aave price-source replacement selector mapped to role **400** on the pinned configurator. The [trust table](EVM-TRUST.md) gives the published scope of that role and the separate DAO execution framework. Feed observation timestamps and issuer registry values are available at the same block, but no signed offchain stock print or multiplier-at-report calculation was reconstructed. The feed label and source code establish the observed input interface. Quote arithmetic does not establish offchain market freshness, custody, or redemption availability.
+
+## Solana pricing and governance at slot 474,280,106
+
+The 2026-11-26 Solana replay covers **11 Kamino routes across three pools** and **four Jupiter vaults**. The pricing batch was collected at **20:21:21 UTC**, after the inventory batch at slot **474,271,402**. A separate Jupiter API capture has its own timestamps.
+
+- Kamino’s seven xStocks collateral spot routes in the xStocks pool, plus the Sentora pool’s NVDAx route, take a multiplier-adjusted Chainlink Scope anchor as both cap and floor. The Backpack routes combine a Pyth equity share price with a direct mint multiplier. SNDK’s **76.67538 USD/share** input and roughly **8 shares per base token** produced a stored **613.403070 USD/base token** mark. It was about 19 hours old at the pricing anchor.
+- Kamino uses independently priced debt reserves. Stored USDC marks were **0.99985012 USD** in xStocks and **0.99986760 USD** in Backpack. Stored PYUSD was **0.99997278 USD** in Sentora. The three debt routes have separate reserve state and caps.
+- Jupiter’s TSLAx and NVDAx caches reproduce the public operate and liquidation quote fields at **382.809000000000** and **151.832858905123** debt base tokens per collateral base token, respectively. Each stock’s USDC and JupUSD vaults share the same equity cache. Per-vault accounting exchange prices differ.
+- Effective delays for specific deployed oracle configuration roles and the exact newer Jupiter cache refresh checks remain open. The report distinguishes stored reserve marks, reconstructed cache quotes and separately dated API observations.
+
+[Route-by-route prices, caps, controls, diagrams and unknowns](SOLANA-PRICING.md)
