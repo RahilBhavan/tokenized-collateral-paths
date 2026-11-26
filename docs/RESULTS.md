@@ -42,3 +42,66 @@ Coinbase supplies token identity and issuance evidence. The loans count under th
 | Other adjacent products | Aerodrome trading, Backpack's centralized portfolio margin and OKX's offer to lend stock tokens describe different roles. | No qualifying stock-backed onchain lending pool established from those materials. |
 
 The open items above do not reduce the verified lower bound. See [sources](SOURCES.md) for the endpoints and coverage evidence.
+
+## EVM pricing results, 2026-11-26
+
+The read-only replay covers all **15 Morpho markets** and the **one Aave V4 MAG7 Spoke** in the verified inventory. Verified source explains **14 Morpho paths** and all **eight Aave stock reserve paths**. The remaining Morpho market has a pinned quote with an unresolved implementation. A second Base block captures a regular-session quote for the Aftermarket market that returned a typed error at the inventory pin.
+
+- **Same feeds, different loan quote.** Nine Base Morpho markets use the same eight stock feed addresses as the Aave Spoke. The Morpho V2 adapters treat one USDC as one USD. Aave independently valued USDC at **USD 0.99987619** at the Base pin, below the debt source's **USD 1.04** cap. Consequently one NVDAc had a Morpho V2 quote of **151.53047041 USDC** and an Aave USD cross quote of **151.54923372 USDC** before risk weighting.
+- **Feed selection has a distinct delay.** Both Ethereum oracle selectors use the calculated TSLAon/USD leg as active primary. Each returned **381.825** in its loan token. The Ondo API-labelled backup returned **382.115**. Deviation was **0.0758933828821166%** relative to the backup, below **2%**. Neither selector had an active challenge or heal. The selectors have different challenge/healing periods. Their source also provides immediate read fallback if the selected leg reverts.
+- **Multipliers are already in the published stock answer.** Coinbase's registry showed four non-unit multipliers across the eight reserves and eight clear publication-pause flags. The provider describes the Coinbase answers and the calculated Ondo answer as USD per raw whole token inclusive of the issuer's shares-per-token ratio. The lending adapters use that answer once. Ondo's TSLAon `sValue` was **1.0**, unpaused, with no pending value. Both Ethereum adapters take whole-token USD answers and have no ERC-4626 conversion in the price path.
+- **None of the sourced lending paths uses an external ERC-4626 collateral wrapper.** The Aave Hub converts internal supply shares to underlying token amounts during position valuation. The Aftermarket route tests the live B20 multiplier as a status guard while consuming a token-level price already adjusted by the feed.
+
+Sources and verification are in the [method](METHOD.md#evm-pricing-and-governance-method), [trust table](EVM-TRUST.md), [pattern diagrams](EVM-PATTERNS.md), and `raw reads`. All numerical rows below come from the offline `--replay` report. Short IDs identify the rows for readability. The inventory and replay contain full IDs and addresses.
+
+### Morpho Blue market quotes
+
+| Chain | Market ID prefix | Pair | Path | LLTV | Whole loan tokens per collateral token |
+| --- | --- | --- | --- | ---: | ---: |
+| Ethereum | `0x0fa9c07baf…` | TSLAon/USDT | V2 selector | 62.5% | 381.825 |
+| Ethereum | `0x46f331182a…` | TSLAon/USDC | V2 selector | 62.5% | 381.825 |
+| Ethereum | `0xeffa583f87…` | TSLAon/USDC | V2 selector | 62.5% | 381.825 |
+| Ethereum | `0xfb91f18d2b…` | TSLAon/USDT | V2 selector | 62.5% | 381.825 |
+| Base | `0x0cc78b1f49…` | GOOGLc/USDC | Direct V2 | 62.5% | 274.34942328 |
+| Base | `0x44b343b508…` | METAc/USDC | Direct V2 | 62.5% | 611.74189967 |
+| Base | `0x4f9329a87a…` | MSFTc/USDC | Direct V2 | 62.5% | 490.829 |
+| Base | `0x91360eea26…` | NVDAc/USDC | Unresolved | 77% | 151.54923372 |
+| Base | `0xa3913d896b…` | GOOGLc/USDC | Direct V2 | 77% | 274.34942328 |
+| Base | `0xae1a304862…` | AAPLc/USDC | Direct V2 | 62.5% | 355.08359116 |
+| Base | `0xb4b42dd66c…` | NVDAc/USDC | Direct V2 | 62.5% | 151.53047041 |
+| Base | `0xc819df1685…` | TSLAc/USDC | Direct V2 | 62.5% | 381.825 |
+| Base | `0xcca091ada0…` | AMZNc/USDC | Direct V2 | 62.5% | 247.16 |
+| Base | `0xce983b9ee6…` | SPCXc/USDC | Direct V2 | 62.5% | 129.185 |
+| Base | `0xfef5641f70…` | NVDAc/USDC | Aftermarket | 77% | `PoolTooThin` |
+
+On Ethereum, `0x46f331182a…` and `0xfb91f18d2b…` share the **2 h challenge / 8 h healing** selector. `0x0fa9c07baf…` and `0xeffa583f87…` share the **72 h challenge / 24 h healing** selector. All four use the same two V2 legs. The report records both eight-decimal round answers, their timestamps, both conversion slot pairs and the return in Blue raw-unit scale. The deployed selectors divide by the backup. The current Steakhouse overview describes an average denominator, so the replay follows the two deployed sources.
+
+The unresolved NVDAc oracle returned `1515492337206269508227813685612415673`. It equals `floor(1e34 × 15153047041 / 99987619)` using Aave's Base-pin NVDAc and USDC answers. One exact match establishes correspondence at the pin. The route, control roles and delay remain unverified.
+
+### Aftermarket NVDAc on two ordinary pins
+
+| Base block and UTC date | Contract session / verdict | Feed anchor | Pool quote / eligible depth | Haircut | Morpho `price()` |
+| --- | --- | ---: | --- | ---: | --- |
+| 62,150,000, Nov 25 15:26:15 | Regular / trusted | 143.58419809 | 144.640554 USDC / USD 8,103.859559 | 0 bps | 143.58419809 USDC per NVDAc |
+| 62,656,321, Nov 26 19:33:59 | Holiday / thin | 151.53047041 | 150.874689 USDC / USD 11,005.14087 | 355 bps | `PoolTooThin` |
+
+The contract used the anchor without the pool during the regular-session read. The closed-session read required usable pool corroboration against a **USD 25,000** floor. The regular and holiday freshness budgets were **3,600 s** and **360,000 s**, with divergence bands of **500 bps** and **300 bps**. The holiday **146.151138710445** diagnostic borrow mark is available through `peek()`. The oracle's Blue-facing `price()` returned the recorded typed error. This is a dated valuation observation. Market inclusion comes from the prior inventory's configuration and activity test.
+
+### Aave V4 Base stock reserves
+
+These are the latest reserve configuration values at the pin. A position may carry an earlier dynamic key. The stock price column is the USD answer per raw whole token. Multipliers are shown as raw WAD integers so the exact reported state reproduces.
+
+| Reserve ID | Asset | USD per token | Cross quote in USDC | Factor, bps | Add cap, whole tokens | Issuer multiplier, WAD |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | AAPLc | 355.08359116 | 355.1275595 | 7,800 | 15,000 | `1000500389301980219` |
+| 1 | AMZNc | 247.16 | 247.19060466 | 7,300 | 10,500 | `1000000000000000000` |
+| 2 | GOOGLc | 274.34942328 | 274.38339468 | 7,600 | 40,000 | `1000377118676784179` |
+| 3 | METAc | 611.74189967 | 611.81764881 | 6,500 | 20,000 | `1000313792289598084` |
+| 4 | MSFTc | 490.829 | 490.88977706 | 7,900 | 5,200 | `1000000000000000000` |
+| 5 | NVDAc | 151.53047041 | 151.54923372 | 7,000 | 45,000 | `1000537939576369481` |
+| 6 | TSLAc | 381.825 | 381.8722796 | 6,500 | 14,000 | `1000000000000000000` |
+| 8 | SPCXc | 129.185 | 129.20099637 | 5,500 | 37,000 | `1000000000000000000` |
+
+All eight stock draw caps were **0**. The USDC reserve (ID **7**) had a **32,000,000 USDC** add cap and a **21,000,000 USDC** draw cap. Its factor was **0 bps**. This is a single borrower-facing Spoke. A declared reserve factor affects valuation for risk purposes. An add or draw cap limits quantity. The USDC adapter cap limits the debt price used by the Spoke.
+
+The Aave price-source replacement selector mapped to role **400** on the pinned configurator. The [trust table](EVM-TRUST.md) gives the published scope of that role and the separate DAO execution framework. Feed observation timestamps and issuer registry values are available at the same block, but no signed offchain stock print or multiplier-at-report calculation was reconstructed. The feed label and source code establish the observed input interface. Quote arithmetic does not establish offchain market freshness, custody, or redemption availability.

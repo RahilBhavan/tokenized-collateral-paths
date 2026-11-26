@@ -1,3 +1,5 @@
-Next action: build the EVM price-path evidence for the 16 verified Morpho and Aave markets. Astra reproduced the kill test and two pinned Aave RPC responses.
+Next action: trace the seven Solana markets. Astra verified EVM replay, all 11 tests, checksums, and the pinned regular-session quote via Foundry.
 
-The offline inventory verified at least 23 markets across Morpho Blue on Ethereum and Base, Aave V4 on Base, Kamino on Solana and Jupiter Lend on Solana. The five-market threshold holds even without Morpho. See docs/RESULTS.md for the count, exclusions and open leads. Run `python3 scripts/count_markets.py --inventory` and `python3 -m unittest discover -s scripts -v` from the repository root. Primary evidence is frozen under evidence/2026-11-26. Incident reviews, pricing controls and publication material are later slices.
+The inventory lower bound is 23. EVM work covers 15 Morpho markets plus one Aave V4 Spoke, all eight listed stock reserves and USDC. Replay confirms 14 sourced Morpho paths and eight Aave stock paths. One NVDAc Morpho implementation remains unresolved despite an exact pinned quote correspondence. Aftermarket NVDAc has a regular-session quote and a holiday PoolTooThin result. The Ethereum selector intervals, Ondo drift/pause configuration, Coinbase multiplier state, Aave source role and USDC cap are pinned.
+
+See README for offline replay, Foundry checks and live recapture. See docs/RESULTS.md, EVM-TRUST.md and EVM-PATTERNS.md for results and limitations. Solana, incident references, drafts and final project handoff are pending.

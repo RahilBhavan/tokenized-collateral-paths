@@ -1,0 +1,6 @@
+{
+  "name": "tokenized-collateral-evm-pricing",
+  "private": true,
+  "type": "module",
+  "dependencies": { "viem": "2.58.7" }
+}

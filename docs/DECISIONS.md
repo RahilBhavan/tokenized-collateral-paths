@@ -9,3 +9,8 @@
 
 5. The dated kill test verified a lower bound of 23 stock-collateral lending markets. Continue with the broader research branch after Astra verifies the slice. Count individual-company stocks and deduplicate borrower pools by their canonical keys. ETF-only markets, debt-only listings and supply-only entry points contribute zero.
 6. Require configured collateral eligibility and positive lending activity evidence for the threshold. This yields a defensible lower bound and leaves idle, decommissioned, permissioned, or incompletely evidenced routes open for the later coverage pass. The decision also holds without the 15 Morpho markets.
+
+7. Price the 16 EVM market IDs at their inventory anchors. Add one regular-session Base pin for the session-aware NVDAc contract so the replay includes its normal numeric price and the holiday result. Keep the holiday result as a typed revert with a separate diagnostic mark.
+8. Follow verified deployed source when it differs from documentation. In particular the deployed selectors divide deviation by the backup, and the Ondo shares contract implements a configurable minimum pause without the published 24-hour advance workflow as a code condition.
+9. Treat one exact same-block NVDAc/USDC arithmetic match as an observation while the implementation remains unresolved. Keep ERC-4626 conversion, B20 and Ondo issuer factors, Aave Hub share accounting, and the USDC quote clamp as distinct mechanisms.
+10. Record role types, selector ID and public governance procedure. Leave per-caller execution delays and holder inventories outside this slice. Defer Solana pricing, incident references and drafts.
