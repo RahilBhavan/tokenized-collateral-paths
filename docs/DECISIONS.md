@@ -13,7 +13,7 @@
 7. Price the 16 EVM market IDs at their inventory anchors. Add one regular-session Base pin for the session-aware NVDAc contract so the replay includes its normal numeric price and the holiday result. Keep the holiday result as a typed revert with a separate diagnostic mark.
 8. Follow verified deployed source when it differs from documentation. In particular the deployed selectors divide deviation by the backup, and the Ondo shares contract implements a configurable minimum pause without the published 24-hour advance workflow as a code condition.
 9. Treat one exact same-block NVDAc/USDC arithmetic match as an observation while the implementation remains unresolved. Keep ERC-4626 conversion, B20 and Ondo issuer factors, Aave Hub share accounting, and the USDC quote clamp as distinct mechanisms.
-10. Record role types, selector ID and public governance procedure. Leave per-caller execution delays and holder inventories outside this slice. Defer Solana pricing, incident references and drafts.
+10. Record role types, selector ID and public governance procedure. Leave per-caller execution delays and holder inventories outside this slice. Solana pricing, incident references and drafts followed in later passes.
 
 ## 2026-11-26 — Solana pricing capture
 
@@ -29,4 +29,11 @@
 - Use exact-address batching on Ethereum and Base with bounded issuer sources. Retain the xStocks next-page marker and the scope of the SBET lookup. For Midnight, require both pinned stock-backed debt and positive separately dated indexed lending depth. The public indexes cover a bounded portion of the market universe.
 - Preserve Teller as a public fixed-term listing lead pending canonical pool IDs and pinned balances. Treat the surfaced TermMax TSLAon maturity as historical. Record remaining coverage gaps in results.
 - Use Edel's public statement and CoinDesk for the affected wrapper valuation layer. Leave the underlying oracle's accuracy unresolved. Use Ostium's postmortem and Galaxy for the derivatives signing case. Retain only qualitative dependency paths and the attributed gross withdrawal amount.
-- Flag the supplemental Morpho Blue STRCon, Morpho Midnight, Opening Bell and Kamino STRCx price paths for dedicated reads. Keep the draft copy grounded in observed eligibility and the earlier pricing cohort.
+- Select STRCon, the three Midnight keys, Opening Bell and STRCx for the price pass described below.
+
+
+## 2026-11-26 — Complete the pricing coverage
+
+- Preserve the original 23-key and supplemental six-key eligibility snapshots. Reuse the V2 and Ondo decoders for STRCon, and read both collateral slots on each included Midnight key at the original Base pin.
+- Use one finalized batch for Opening Bell and STRCx’s dependent pricing accounts. Replay the two Pyth price-times-redemption-rate products and the STRCx Chainlink-bounded Raydium candidate. Report the stored KLend and Scope values with independent input ages.
+- Bind the confirmed inventory to price observations by full market and route keys. A shared adapter or pooled reserve changes the count only when the canonical market key is shared. Treat program publications as role and policy evidence and retain unknown deployment-specific delays.

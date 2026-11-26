@@ -2,7 +2,7 @@
 
 ## How common is stock-backed borrowing?
 
-I verified [at least 29 onchain lending markets](../docs/RESULTS.md#supplemental-market-coverage) that take tokenized stocks as collateral across Ethereum, Base and Solana. They include issuer-registered shares and third-party trackers. The same stock can show up in several distinct borrowing markets.
+I verified [at least 29 onchain lending markets](../docs/RESULTS.md) that take tokenized stocks as collateral across Ethereum, Base and Solana. They include issuer-registered shares and third-party trackers. The same stock can show up in several distinct borrowing markets.
 
 ## The stablecoin changes the quote
 
@@ -15,3 +15,7 @@ On Kamino, the sampled Backpack stock routes multiply a share price by the token
 ## Where price trust enters
 
 Edel traced inflated Alphabet collateral value to a wrapper conversion. In a separate derivatives incident, Ostium traced unauthorized BTC/USD prices to compromised signing infrastructure. [Historical results](../docs/RESULTS.md#historical-reference-cases)
+
+## A stock price and a redemption rate
+
+Kamino’s Opening Bell prices tokenized Forward Industries and Galaxy shares using two Pyth inputs: the listed share price and the token’s redemption rate. Both rates were [one share per token at the captured slot](../docs/RESULTS.md#opening-bell-and-strcx-pricing). The Scope feed and the lending reserve carried different timestamps.

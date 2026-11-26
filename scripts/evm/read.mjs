@@ -17,8 +17,7 @@ const aave = json('aave-rpc');
 const profiles = json('evm-pricing-sources');
 const reserveAbi = 'getReserve(uint256) view returns ((address token, address hub, uint16 assetId, uint8 decimals, uint24 collateralRisk, uint8 flags, uint32 dynamicConfigKey))';
 
-async function morphoMarket(route, read) {
-  const seed = morpho.markets.find(row => row.chain === route.chain && row.id === route.market_id);
+export async function morphoMarket(route, read, seed, oracleProfiles = profiles.morpho) {
   const [loan, collateral, oracle, irm, lltv] = await read(route.route_id,
     'idToMarketParams(bytes32) view returns (address, address, address, address, uint256)',
     [route.market_id]);
@@ -31,7 +30,7 @@ async function morphoMarket(route, read) {
 
   const collateralDecimals = await read(collateral, 'decimals() view returns (uint8)');
   const loanDecimals = await read(loan, 'decimals() view returns (uint8)');
-  const profile = profiles.morpho[oracle.toLowerCase()];
+  const profile = oracleProfiles[oracle.toLowerCase()];
   assert.ok(profile?.chain === route.chain, `Unclassified oracle ${oracle}`);
   let path;
   switch (profile.pattern) {
@@ -60,7 +59,7 @@ async function morphoMarket(route, read) {
   };
 }
 
-async function ondoMultiplier(read, collateral) {
+export async function ondoMultiplier(read, collateral) {
   const address = profiles.ondo.shareOracle;
   const args = [collateral];
   const [sValue, paused] = await read(address,
@@ -158,7 +157,8 @@ export async function run(recorded) {
     if (recorded) assert.deepEqual(recorded.chains[chain].anchor, anchor);
     const { read, finish } = await pinnedReader(chain, anchor, recorded?.chains[chain].calls);
     for (const route of routes.filter(route => route.chain === chain && route.venue === 'Morpho Blue')) {
-      report.morpho.push(await morphoMarket(route, read));
+      const seed = morpho.markets.find(row => row.chain === chain && row.id === route.market_id);
+      report.morpho.push(await morphoMarket(route, read, seed));
     }
     if (chain === 8453) {
       assert.deepEqual(anchor, aave.anchor);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the supplemental eligibility checks without changing the pricing cohort."""
+"""Replay supplemental eligibility and deduplicate against the original inventory."""
 
 import json
 
@@ -131,25 +131,33 @@ def midnight_extension():
                            core)
 
 
-def kamino_extension(name):
-    capture = load(name, EVIDENCE)
+def kamino_identities(capture):
     tokens = {
         ("solana", link.rsplit("/", 1)[1]): symbol
         for symbol, identity in capture["identities"].items()
         for link in identity["explorerLinks"]
         if link.startswith("https://solscan.io/address/")
     }
-    return list(kamino_rows(capture["api"], solana_accounts(capture["accounts"]), tokens))
+    return tokens
 
 
-def main():
-    morpho, discovery = morpho_extension()
-    additions = [
+def kamino_extension(name, directory=EVIDENCE):
+    capture = load(name, directory)
+    return list(kamino_rows(capture["api"], solana_accounts(capture["accounts"]), kamino_identities(capture)))
+
+
+def supplemental_routes(morpho):
+    return [
         morpho,
         *kamino_extension("superstate-coverage"),
         *kamino_extension("strcx-coverage"),
         *midnight_extension(),
     ]
+
+
+def main():
+    morpho, discovery = morpho_extension()
+    additions = supplemental_routes(morpho)
     baseline = inventory(EVIDENCE)
     result = {
         "morpho_discovery": discovery,

@@ -222,6 +222,13 @@ def solana_accounts(rpc):
     return dict(zip(rpc["request"]["params"][0], rpc["result"]["value"], strict=True))
 
 
+def kamino_debt_is_active(market, reserve):
+    current_debt = uint(reserve, 232, 16) >> 60
+    return (not (uint(market, 122) or uint(market, 124) or uint(reserve, 4856)
+                 or uint(reserve, 4864))
+            and uint(reserve, 5024, 8) > current_debt > 0 and uint(reserve, 224, 8) > 0)
+
+
 def kamino_rows(api, accounts, tokens):
     markets = {row["lendingMarket"]: row["name"] for row in api["markets"]["data"]}
     for response in api["reserves"]:
@@ -240,12 +247,7 @@ def kamino_rows(api, accounts, tokens):
 
         debt = []
         for _, data, mint, _ in reserves:
-            current_debt = uint(data, 232, 16) >> 60
-            available = uint(data, 224, 8)
-            cap = uint(data, 5024, 8)
-            if (mint in KAMINO_DEBT_MINTS
-                    and not (uint(market, 122) or uint(market, 124) or uint(data, 4856)
-                     or uint(data, 4864)) and cap > current_debt > 0 and available):
+            if mint in KAMINO_DEBT_MINTS and kamino_debt_is_active(market, data):
                 debt.append(KAMINO_DEBT_MINTS[mint])
 
         for row, data, mint, ltv in reserves:
@@ -302,7 +304,7 @@ def market_key(row):
     market_id = row["market_id"]
     if row["chain"] != "solana":
         market_id = market_id.lower()
-    deployment = row["route_id"].lower() if row["venue"] == "Morpho Blue" else ""
+    deployment = row["route_id"].lower() if row["venue"] in ("Morpho Blue", "Morpho Midnight") else ""
     return row["venue"], row["chain"], deployment, market_id
 
 

@@ -1,16 +1,19 @@
-# Kill-test results, 2026-11-26
+# Results, 2026-11-26
 
-**Continue broader coverage.** The offline count verifies at least **23** independently configured lending markets with individual-stock token collateral against a threshold of **5**. Aave V4, Kamino and Jupiter Lend alone contribute **8**. The branch decision holds with the entire Morpho sample omitted.
+The survey confirms **29 distinct market keys and 45 stock-collateral routes** across Ethereum, Base and Solana. Each confirmed route has a replayable pricing observation. One Blue implementation remains unresolved despite a pinned numeric quote. A different Blue oracle returned a typed holiday error and has a numeric quote at the regular-session pin. Solana results distinguish stored lending marks from the newer cached oracle inputs.
+
+The initial kill test cleared the threshold of **five** with **23** keys. The six keys added in the bounded eligibility pass are included below. [Complete keyed replay](../README.md#verify-complete-pricing-coverage), [scope limits](#discovery-bounds-and-remaining-leads)
 
 | Venue | Chain | Markets | Qualifying collateral in this sample |
 | --- | --- | ---: | --- |
-| Morpho Blue | Ethereum | 4 | TSLAon against USDC or USDT in four independently keyed configurations |
+| Morpho Blue | Ethereum | 5 | Four TSLAon keys and one STRCon key |
 | Morpho Blue | Base | 11 | Eight Coinbase stock tokens across isolated USDC markets, including SPCXc |
+| Morpho Midnight | Base | 3 | Two METAc maturities and one SPCXc maturity |
 | Aave V4 | Base | 1 | Eight Coinbase stock reserves in the MAG7 Spoke, including SPCXc |
-| Kamino | Solana | 3 | The xStocks, Sentora xStocks and Backpack lending markets |
+| Kamino | Solana | 5 | xStocks, Sentora xStocks, Backpack, Superstate Opening Bell and STRCx |
 | Jupiter Lend | Solana | 4 | TSLAx and NVDAx, each in separate USDC and JupUSD borrow vaults |
 
-The commands `python3 scripts/count_markets.py` and `python3 scripts/count_markets.py --inventory` reproduce these totals and list the full IDs, collateral role, debt asset and evidence status. The `frozen inventory` retains all evaluated route rows. See the [method](METHOD.md) for pins and inclusion rules.
+The commands `python3 scripts/count_markets.py` and `python3 scripts/count_markets.py --inventory` reproduce the initial kill test. Run `python3 scripts/check_coverage.py` for the expanded count and the full supplemental IDs. The `frozen inventory` retains all evaluated route rows. See the [method](METHOD.md) for pins and inclusion rules.
 
 ## Pooled market IDs
 
@@ -20,6 +23,8 @@ The commands `python3 scripts/count_markets.py` and `python3 scripts/count_marke
 | Kamino xStocks Market | `5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua` | AAPLx, CRCLx, GOOGLx, HOODx, MSTRx, NVDAx, TSLAx |
 | Kamino Sentora xStocks Market | `8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr` | NVDAx |
 | Kamino Backpack Market | `4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy` | MU, SKHY, SNDK |
+| Kamino Superstate Opening Bell | `CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw` | FWDI, GLXY |
+| Kamino STRCx | `B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD` | STRCx |
 
 Coinbase supplies token identity and issuance evidence. The loans count under the lending protocols. Kraken's xStocks Vaults deploy collateral into Kamino; the Kraken, Veda and Sentora labels do not add lending markets. Some isolated markets carry very little debt. The count weighs a verified market key once, irrespective of size.
 
@@ -45,14 +50,14 @@ The open items above do not reduce the verified lower bound. See [sources](SOURC
 
 ## EVM pricing results, 2026-11-26
 
-The read-only replay covers all **15 Morpho markets** and the **one Aave V4 MAG7 Spoke** in the verified inventory. Verified source explains **14 Morpho paths** and all **eight Aave stock reserve paths**. The remaining Morpho market has a pinned quote with an unresolved implementation. A second Base block captures a regular-session quote for the Aftermarket market that returned a typed error at the inventory pin.
+The read-only replays cover **16 Morpho Blue markets**, **three Morpho Midnight markets** and the **Aave V4 MAG7 Spoke**. Verified source explains **18 Morpho paths** and all **eight Aave stock reserve paths**. The remaining Morpho market has a pinned quote with an unresolved implementation. A second Base block captures a regular-session quote for the Aftermarket market that returned a typed error at the inventory pin.
 
-- **Same feeds, different loan quote.** Nine Base Morpho markets use the same eight stock feed addresses as the Aave Spoke. The Morpho V2 adapters treat one USDC as one USD. Aave independently valued USDC at **USD 0.99987619** at the Base pin, below the debt source's **USD 1.04** cap. Consequently one NVDAc had a Morpho V2 quote of **151.53047041 USDC** and an Aave USD cross quote of **151.54923372 USDC** before risk weighting.
+- **Same feeds, different loan quote.** Nine Base Blue markets use the same eight stock feed addresses as the Aave Spoke. Midnight uses two of those stock feeds. The Morpho V2 adapters treat one USDC as one USD. Aave independently valued USDC at **USD 0.99987619** at the Base pin, below the debt source's **USD 1.04** cap. Consequently one NVDAc had a Morpho V2 quote of **151.53047041 USDC** and an Aave USD cross quote of **151.54923372 USDC** before risk weighting.
 - **Feed selection has a distinct delay.** Both Ethereum oracle selectors use the calculated TSLAon/USD leg as active primary. Each returned **381.825** in its loan token. The Ondo API-labelled backup returned **382.115**. Deviation was **0.0758933828821166%** relative to the backup, below **2%**. Neither selector had an active challenge or heal. The selectors have different challenge/healing periods. Their source also provides immediate read fallback if the selected leg reverts.
 - **Multipliers are already in the published stock answer.** Coinbase's registry showed four non-unit multipliers across the eight reserves and eight clear publication-pause flags. The provider describes the Coinbase answers and the calculated Ondo answer as USD per raw whole token inclusive of the issuer's shares-per-token ratio. The lending adapters use that answer once. Ondo's TSLAon `sValue` was **1.0**, unpaused, with no pending value. Both Ethereum adapters take whole-token USD answers and have no ERC-4626 conversion in the price path.
 - **None of the sourced lending paths uses an external ERC-4626 collateral wrapper.** The Aave Hub converts internal supply shares to underlying token amounts during position valuation. The Aftermarket route tests the live B20 multiplier as a status guard while consuming a token-level price already adjusted by the feed.
 
-Sources and verification are in the [method](METHOD.md#evm-pricing-and-governance-method), [trust table](EVM-TRUST.md), [pattern diagrams](EVM-PATTERNS.md), and `raw reads`. All numerical rows below come from the offline `--replay` report. Short IDs identify the rows for readability. The inventory and replay contain full IDs and addresses.
+Sources and verification are in the [method](METHOD.md#evm-pricing-and-governance-method), [trust table](EVM-TRUST.md), [pattern diagrams](EVM-PATTERNS.md), and `baseline raw reads` and `supplemental raw reads`. All numeric price rows below come from the offline replays. Short IDs identify the rows for readability. The inventory and replay contain full IDs and addresses.
 
 ### Morpho Blue market quotes
 
@@ -62,6 +67,7 @@ Sources and verification are in the [method](METHOD.md#evm-pricing-and-governanc
 | Ethereum | `0x46f331182a…` | TSLAon/USDC | V2 selector | 62.5% | 381.825 |
 | Ethereum | `0xeffa583f87…` | TSLAon/USDC | V2 selector | 62.5% | 381.825 |
 | Ethereum | `0xfb91f18d2b…` | TSLAon/USDT | V2 selector | 62.5% | 381.825 |
+| Ethereum | `0xd414335506…` | STRCon/USDC | Direct V2 | 62.5% | 105.28525135 |
 | Base | `0x0cc78b1f49…` | GOOGLc/USDC | Direct V2 | 62.5% | 274.34942328 |
 | Base | `0x44b343b508…` | METAc/USDC | Direct V2 | 62.5% | 611.74189967 |
 | Base | `0x4f9329a87a…` | MSFTc/USDC | Direct V2 | 62.5% | 490.829 |
@@ -87,6 +93,18 @@ The unresolved NVDAc oracle returned `1515492337206269508227813685612415673`. It
 
 The contract used the anchor without the pool during the regular-session read. The closed-session read required usable pool corroboration against a **USD 25,000** floor. The regular and holiday freshness budgets were **3,600 s** and **360,000 s**, with divergence bands of **500 bps** and **300 bps**. The holiday **146.151138710445** diagnostic borrow mark is available through `peek()`. The oracle's Blue-facing `price()` returned the recorded typed error. This is a dated valuation observation. Market inclusion comes from the prior inventory's configuration and activity test.
 
+### STRCon and Midnight price paths
+
+STRCon’s calculated Chainlink price is **105.28525135 USD per whole token**, published November 25 at **20:12:35 UTC**. The direct V2 adapter returned `105285251350000000000000000` at Ethereum block **26,501,494**. With 18-decimal STRCon, 6-decimal USDC and an eight-decimal feed, `price = feedAnswer × 1e16`. Dividing `price` by `1e24` gives **105.28525135 USDC per STRCon**. The debt side is fixed at USD 1 per USDC and both vault slots are empty. Ondo’s separate effective `sValue` was **1.073295574329814516 shares per token**, unpaused, with no pending value. The provider describes the calculated answer as already incorporating the shares value. [Replay and controls](METHOD.md#supplemental-pricing-method), [trust table](EVM-TRUST.md)
+
+| Midnight key, Base block 62,656,321 | Maturity (UTC) | Collateral | USDC per base token | B20 WAD multiplier |
+| --- | --- | --- | ---: | ---: |
+| `0x0309374bf4…` | 2026-12-25 15:00 | METAc | 611.74189967 | `1000313792289598084` |
+| `0xc5a22d34eb…` | 2027-03-26 15:00 | METAc | 611.74189967 | `1000313792289598084` |
+| `0xd49ed98637…` | 2027-03-26 15:00 | SPCXc | 129.185 | `1000000000000000000` |
+
+For the 8-decimal stock and 6-decimal USDC pairs, the eight-decimal feed answer is multiplied by `1e26` to get raw `price()`, then divided by `1e34` for a whole-token quote. The METAc and SPCXc feed updates were at **00:16:24** and **00:53:50 UTC** on November 26. The feed publishes the token-adjusted answer and both B20 publication-pause flags were clear. There are no vault conversions or independent USD/USDC feeds. Each market also values its separate 6-decimal USDC collateral slot at **1 USDC per USDC**, with a **98%** LLTV. The three stock slots use **62.5%** LLTV. Maturity affects lending terms while the two METAc keys share the exact same stock price path. `Full tuple and raw price reads`, [Midnight diagram](EVM-PATTERNS.md#midnight-with-two-independently-priced-collateral-slots)
+
 ### Aave V4 Base stock reserves
 
 These are the latest reserve configuration values at the pin. A position may carry an earlier dynamic key. The stock price column is the USD answer per raw whole token. Multipliers are shown as raw WAD integers so the exact reported state reproduces.
@@ -108,7 +126,7 @@ The Aave price-source replacement selector mapped to role **400** on the pinned 
 
 ## Solana pricing and governance at slot 474,280,106
 
-The 2026-11-26 Solana replay covers **11 Kamino routes across three pools** and **four Jupiter vaults**. The pricing batch was collected at **20:21:21 UTC**, after the inventory batch at slot **474,271,402**. A separate Jupiter API capture has its own timestamps.
+The original Solana pricing pin covers **11 Kamino routes across three pools** and **four Jupiter vaults**. A [second pricing pin](#opening-bell-and-strcx-pricing) adds three stock routes across two Kamino pools. The original pricing batch was collected at **20:21:21 UTC**, after the inventory batch at slot **474,271,402**. A separate Jupiter API capture has its own timestamps.
 
 - Kamino’s seven xStocks collateral spot routes in the xStocks pool, plus the Sentora pool’s NVDAx route, take a multiplier-adjusted Chainlink Scope anchor as both cap and floor. The Backpack routes combine a Pyth equity share price with a direct mint multiplier. SNDK’s **76.67538 USD/share** input and roughly **8 shares per base token** produced a stored **613.403070 USD/base token** mark. It was about 19 hours old at the pricing anchor.
 - Kamino uses independently priced debt reserves. Stored USDC marks were **0.99985012 USD** in xStocks and **0.99986760 USD** in Backpack. Stored PYUSD was **0.99997278 USD** in Sentora. The three debt routes have separate reserve state and caps.
@@ -117,9 +135,21 @@ The 2026-11-26 Solana replay covers **11 Kamino routes across three pools** and 
 
 [Route-by-route prices, caps, controls, diagrams and unknowns](SOLANA-PRICING.md)
 
+## Opening Bell and STRCx pricing
+
+At finalized slot **474,287,774**, Opening Bell priced each stock by multiplying a Pyth equity/USD quote by a Pyth redemption rate of **1 share per token**. Those cached Scope products were **3.415 USD/FWDI** and **12.05 USD/GLXY**. The respective reserve marks were **3.38499** and **21.04502 USD per base token** with older timestamps. STRCx’s Scope clamp took the adjusted Chainlink anchor of **108.609373178363 USD per base token** as both floor and ceiling. The Raydium reference reproduced **108.629174999706 USDC per STRCx** before the clamp.
+
+| Confirmed stock route | Stored debt USD per USDC | Stored debt tokens per collateral base token | Scope spot cross quote, USDC per collateral base token |
+| --- | ---: | ---: | ---: |
+| Opening Bell / FWDI | 0.99985310 | 3.385487328088 | 3.415512053567 |
+| Opening Bell / GLXY | 0.99985310 | 21.048111967648 | 12.051806806876 |
+| STRCx / STRCx | 0.99989869 | 108.620377508808 | 108.625658337061 |
+
+The cross quotes use corresponding collateral and debt inputs without risk weighting. Both pools’ USDC Scope marks were **0.99985008 USD/USDC**. Reserve marks and Scope inputs have individual timestamps. [Detailed prices, ages, caps, control roles and diagrams](SOLANA-PRICING.md#opening-bell-and-strcx-at-slot-474287774)
+
 ## Supplemental market coverage
 
-The closing checks raised the observed lower bound to **29 distinct markets** across the same three chains on 2026-11-26. The count is **23 original keys + 1 Morpho Blue market + 2 Kamino pools + 3 Morpho Midnight markets**. The detailed pricing replays cover the original **23-market** inventory. The new checks establish collateral eligibility and pool activity at their respective pins. The supplemental paths still need dedicated pricing and change-control reads.
+The six additional keys are one Morpho Blue market, two Kamino pools and three Morpho Midnight markets. They bring the coverage from the initial **23** to **29** across the same three chains. The eligibility records below and the pinned pricing evidence are both replayable.
 
 | Additional market | Pin | Verified collateral | Debt-side evidence |
 | --- | --- | --- | --- |

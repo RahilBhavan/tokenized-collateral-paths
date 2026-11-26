@@ -138,3 +138,80 @@ Jupiter’s API displayed **0.999563164523 USD/USDC** and **0.999308076004 USD/J
 3. **Onchain fact.** The inventory identifies the sampled markets. The later finalized batch provides account owners, mappings, configuration, balances used in cToken rates, price fields, mint state and timestamps. The Jupiter API is a separate protocol publication without an onchain slot. [Replay method](METHOD.md#solana-pricing-method)
 4. **Arithmetic.** Decode mantissa/decimal exponent and binary fixed-point marks, derive native-unit ratios and compare onchain cache quotes to published fields. The reader exposes stored state and computes the displayed ratios without invoking a program. [Reader instructions](../README.md#reproduce-solana-pricing)
 5. **Interpretation.** Shared providers and anchors create shared price dependencies across distinct lending keys. Reserve and cache values can stay unchanged across updates, so matching values alone do not establish freshness or current borrowing availability. The effective deployment-specific timelocks, scoped signer rules for newer Jupiter cache handlers, and live accrued Jupiter tick marks remain open. No signed report payload was collected, and a published source revision or IDL is not binary verification for a deployed program.
+
+## Opening Bell and STRCx at slot 474,287,774
+
+One `finalized pricing batch` at **20:48:48 UTC** includes both pools, their stock and USDC reserves, the mints, the Scope price and mapping accounts, the Raydium pool and Clock. The eligibility pins were **474,282,785** for Opening Bell and **474,283,211** for STRCx. The three routes share Scope prices `3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH` and mappings `4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg`. Individual entries and stored reserve price timestamps remain independently dated.
+
+### Opening Bell equity and redemption rate
+
+```mermaid
+flowchart LR
+    Share["Pyth equity USD per listed share"] --> Product["Scope multiplication, USD per base token"]
+    Rate["Pyth redemption rate, shares per base token"] --> Product
+    Product --> Spot["KLend spot input"]
+    Product --> TWAP["Scope 1h TWAP"] --> Spot
+    Mint["Direct Superstate mint, stored cToken accounting"] --> Value["KLend collateral value"]
+    Spot --> Value
+    USDC["Independent USDC/USD reserve mark"] --> Debt["KLend adjusted debt"]
+```
+
+| Stock | Pyth equity leg, USD/share | Pyth redemption leg, shares/base token | Scope spot / TWAP | Spot / TWAP USD per base token |
+| --- | ---: | ---: | --- | ---: |
+| FWDI | Feed 2948, **3.415** | Feed 2988, **1** | 495 / 496 | 3.415 / 3.410768560571 |
+| GLXY | Feed 2288, **12.05** | Feed 2329, **1** | 497 / 498 | 12.05 / 12.075715586117 |
+
+Pyth identifies the second leg as a Superstate redemption rate. Scope uses it in the direction of underlying shares per base token, multiplying by USD per share. Both products replay exactly from cached mantissas and exponents. The product takes the older source timestamp and the configured source-age limit for a refresh is **600 s**. The two equity legs use bid/ask and confidence factors of 50. The redemption legs use a confidence factor of 100 and have the bid/ask check disabled. The public verifier checks Pyth-signed publications. The individual publishers, how they obtain the issuer rate, and any upstream jump bounds or change delays for these two redemption-rate feeds are unverified. [Pyth and Scope sources](SOURCES.md#supplemental-pricing-and-controls)
+
+The issuer mints represent direct shares through Superstate. Both use six decimals and have a configured Token-2022 scaled-UI authority. The effective mint display multiplier was **1** for each. The configured reserve follows the Pyth redemption leg and has no separate mint-multiplier leg or external collateral wrapper. The native underlying units per native cToken were **1** for both at the pin. Superstate and the issuers publish onboarding and wallet allowlisting, while Kamino’s GLXY listing describes access for eligible ex-US investors. That access control applies separately from price publication and valuation. Effective delays for changes to the transfer-agent allowlist or issuer mint settings were unverified. [Issuer and listing evidence](SOURCES.md#closing-inventory-coverage), [access and pricing sources](SOURCES.md#supplemental-pricing-and-controls)
+
+### STRCx with a Chainlink anchor and Raydium candidate
+
+```mermaid
+flowchart LR
+    Share["Chainlink v10 STRC USD per share"] --> Anchor["Scope 302, USD per STRCx base token"]
+    Mult["v10 report multiplier, shares per base token"] --> Anchor
+    Pyth["Pyth STRC USD per share × fixed 1.10"] --> Ref["Scope 84 reference, 1,000 bps tolerance"]
+    Ref --> Anchor
+    Anchor --> Recent["Scope 393, MostRecentOf"]
+    Ray["Raydium A→B, USDC per STRCx"] --> Recent
+    Recent --> Clamp["Scope 394, floor = ceiling = entry 302"]
+    Anchor --> Clamp
+    Anchor --> TWAP["Scope 303, 1h TWAP"]
+    Clamp --> K["KLend reserve USD per base token"]
+    TWAP --> K
+```
+
+The v10 report feed is `0x000a968f79058f73e24ba7d546882160d440634412e5ac2dc491f58bea5bea38`. Scope’s published ChainlinkX calculation multiplies the equity price by the report’s current shares-per-base-token multiplier. The cached **108.609373178362658 USD per STRCx** is the anchor. The mint’s own active UI multiplier was **1.1080327808443446**, effective **10:30:00 UTC**. It equaled the cached approval reference and is useful corroboration at this slot. The signed report and its exact raw equity price and current multiplier were uncollected. The mint multiplier enters display balances. The configured KLend valuation uses Scope’s already adjusted base-token mark. No external wrapper enters this path. The native cToken accounting ratio was **1** at the pin. [Scope, Chainlink and xStocks sources](SOURCES.md#supplemental-pricing-and-controls)
+
+Raydium pool `DU9dgBU6Yh2JjsYcjtRY21G14dhQxn6Xm5PT949Sa4tA` quotes token A (8-decimal STRCx) in token B (6-decimal USDC). The whole-token formula is `(sqrtPriceX64 / 2^64)^2 × 10^(8 − 6)`, with the source's integer truncation before decimal output. The pinned pool state reproduces Scope entry 391’s exact mantissa **108629174999705878** at exponent 15. Entry 393 held that candidate. The configured spread band was **1,200 bps** and the composite and clamp source-age limits were **600 s**. Both bounds point to entry 302, so the accepted spot equals that anchor. The Raydium input is still a dependency of the composite’s checks. The TWAP uses the anchor. Separate upstream reference entry 84 holds **107.805665 USD per base token**, computed as Pyth STRC at **98.00515 USD per share** times a fixed **1.10 shares per base token**, with a **7,200 s** source-age setting and a **1,000 bps** ChainlinkX reference tolerance. This is a validation reference. [Scope source and snapshot](SOURCES.md#supplemental-pricing-and-controls)
+
+### Reserve marks, USDC inputs and change controls
+
+The stored cross quote divides the two Q60 reserve marks. For positions, each side is valued in USD as `native units / 10^mint decimals × stored mark`. KLend converts deposits from cToken units first, applies the LTV or liquidation threshold to collateral, and applies the borrow factor to debt. The Scope cross quote divides the two cached spot values as a reference. Its inputs can exceed freshness limits.
+
+| Collateral | Scope USD spot | Scope spot age (s) | KLend stored USD | Stored price age (s) | Stored USDC per token | Scope USDC per token | LTV / liquidation | Deposit cap (base tokens) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| FWDI | 3.415 | 85,729 | 3.38499 | 172,129 | 3.385487328088 | 3.415512053567 | 25% / 40% | 6,000,000 |
+| GLXY | 12.05 | 71,406 | 21.04502 | 4,267,030 | 21.048111967648 | 12.051806806876 | 30% / 45% | 600,000 |
+| STRCx | 108.609373178363 | 60 | 108.609373178363 | 2,384 | 108.620377508808 | 108.625658337061 | 50% / 65% | 20,000 |
+
+Opening Bell spot and TWAP max ages were **185 s**, with **500 bps** spot/TWAP divergence and USD heuristic bands of **3.00–10.32** for FWDI and **10–30** for GLXY. STRCx had **300 s** max spot and TWAP ages, **200 bps** divergence and a **95–112 USD** heuristic. All three stored price ages exceeded their reserve limits. GLXY also had its stored stale flag set. Current Scope and last stored reserve values are separate observations. These reads establish neither a position’s realized value nor the outcome of any refresh or lending action.
+
+The active Opening Bell USDC reserve is `BnYNV7TdhwASUab7mQCRhzHvasjp8o8xmmvVtKnPe3Zi`. STRCx uses `8trJaNUfkP9pNgrwzByfsuwVtZ5TmZpq568UkCpjFWbi`. Both use 6-decimal USDC, a **100%** borrow factor, Scope spot/EMA **13/456** and the existing Chainlink/Pyth Lazer composite with **0.97–1.00 USD** bounds. The composite uses **50 bps** spread and **7,200 s** input age. At this slot the common Scope spot/EMA were **0.99985008 / 0.99985858 USD**.
+
+| Pool | Stored USDC USD | Stored price age (s) | Max spot/TWAP ages (s) | USD heuristic | Borrow cap (USDC) |
+| --- | ---: | ---: | --- | --- | ---: |
+| Opening Bell | 0.99985310 | 111,172 | 180 / 240 | 0.98–1.05 | 40,000,000 |
+| STRCx | 0.99989869 | 28,474 | 300 / 300 | 0.98–1.01 | 1,000,000 |
+
+Both use **300 bps** spot/TWAP divergence. Each market records a **45,000,000 USD** per-obligation allowed borrow ceiling. Replay retains the reserve-level flow caps and intervals. Opening Bell also listed a second USDC reserve and, in the GLXY launch announcement, CASH. Both reserves had **zero borrow cap** at the Opening Bell eligibility pin. The consolidated route uses the eligible USDC reserve.
+
+| Control | Published role and observed bounds | Delay or evidence gap |
+| --- | --- | --- |
+| Opening Bell Pyth stock and redemption legs | Pyth publishes signed feeds. Scope validates them and applies per-feed confidence and product source-age checks. Superstate is the published transfer agent. | Feed-specific publisher identity, redemption-rate source methodology, jump cap and update delay remain unknown. The mint display multiplier has the same immediate or scheduled extension semantics as the other scaled-UI mints. |
+| STRCx Chainlink, Scope and mint multiplier | Chainlink signs v10 reports. Scope admin can change mappings. Admin or designated resume authority handles suspended multipliers, and the published emergency role can freeze. The ChainlinkX setting permits auto-approval within **80 bps** of its rolling reference. Its session setting is **0** (all updates in the published enum). Backed’s configured mint authority supplies the separate UI multiplier. | Published Scope source uses a **24 h** reference period, a potential **24 h** pre-activation blackout for larger changes and **120 s** signed-report age on refresh. These settings do not cap stock-price moves. Effective mapping and resume timelocks, feed-specific signer procedures and the deployment’s binary equivalence to the source remain unverified. |
+| STRCx Raydium candidate and upstream reference | Trades update the Raydium pool price under its AMM rules. Scope admin controls the pool mapping, fixed **1.10**, guard and clamp. The configured clamp bounds the final spot to the adjusted feed when validation passes. | The public decoder uses pool spot. No separate mapping-change delay was verified. The reserve’s own TWAP is computed from ChainlinkX. |
+| Both pools' debt and KLend reserve controls | Scope chooses the Chainlink/Pyth stablecoin inputs and bounds. The published market owner controls ordinary reserve settings. The emergency role can take specified restrictive actions. cToken conversion depends on reserve accounting. | Published Kamino disclosures describe a **12 h** market-admin timelock for the stated scope and program-upgrade delays of **24 h** in the June disclosure or **72 h** for the newer product announcement. The exact deployment-specific routing and upgrade delay for the two pools remain unverified. The flow intervals and reserve age budgets govern lending quantities or price freshness. |
+
+[Reproduction method](METHOD.md#supplemental-pricing-method), [source register](SOURCES.md#supplemental-pricing-and-controls)

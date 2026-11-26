@@ -21,7 +21,24 @@ price = floor(scale × baseAssets × baseAnswer1 × baseAnswer2
                     / (quoteAssets × quoteAnswer1 × quoteAnswer2))
 ```
 
-The sum of the active feed precisions is `dQuoteFeeds` or `dBaseFeeds`. A missing feed contributes answer 1 and precision 0. A missing vault contributes sample and converted assets of 1. A collateral vault's converted underlying goes in the numerator. A quote-side conversion goes in the denominator. In the nine observed Base V2 markets both vaults are absent. The sole feed already includes the issuer multiplier, so Blue prices raw token units. [Reference V2 oracle](https://github.com/morpho-org/morpho-blue-oracles/blob/198d2b149f191d4a07affc8727d27adbaef9ec4d/src/morpho-chainlink/MorphoChainlinkOracleV2.sol), [Chainlink Coinbase methodology](https://docs.chain.link/data-feeds/tokenized-equity-feeds/coinbase)
+The sum of the active feed precisions is `dQuoteFeeds` or `dBaseFeeds`. A missing feed contributes answer 1 and precision 0. A missing vault contributes sample and converted assets of 1. A collateral vault's converted underlying goes in the numerator. A quote-side conversion goes in the denominator. Both vaults are absent in the nine Base Blue V2 markets and the Ethereum STRCon market. The sole feed already includes the issuer multiplier, so Blue prices raw token units. [Reference V2 oracle](https://github.com/morpho-org/morpho-blue-oracles/blob/198d2b149f191d4a07affc8727d27adbaef9ec4d/src/morpho-chainlink/MorphoChainlinkOracleV2.sol), [Chainlink Coinbase methodology](https://docs.chain.link/data-feeds/tokenized-equity-feeds/coinbase)
+
+The same diagram applies to Ethereum STRCon with Ondo’s synthetic shares value in the issuer input. STRCon uses one calculated Chainlink feed and the fixed USDC denominator. `STRCon deployed adapter and feed sources`
+
+## Midnight with two independently priced collateral slots
+
+```mermaid
+flowchart LR
+    Equity["B20 calculated stock USD per base token"] --> SV2["Stock V2: fixed USDC denominator"]
+    U["USDC collateral"] --> UV2["Identity V2: 1 USDC per USDC"]
+    SV2 --> Stock["Stock native units × oracle price ÷ 1e36 × stock LLTV"]
+    UV2 --> Stable["USDC native units × oracle price ÷ 1e36 × USDC LLTV"]
+    Stock --> Cap["Add per-slot debt capacity"]
+    Stable --> Cap
+    Debt["Compare with position debt units in USDC native units"] --> Cap
+```
+
+Midnight keys include maturity and the full collateral-slot configuration. The contract values each active collateral slot in loan native units using its own oracle and applies that slot’s LLTV with a second integer division. The two METAc maturities share a stock adapter. SPCXc has a different stock adapter. All three keys use the same USDC collateral adapter, whose raw price is `1e36`. Loan units are denominated directly in USDC. No stablecoin USD feed divides either slot’s quote. `Verified source map`, [Midnight concepts](https://docs.morpho.org/learn/concepts/midnight/)
 
 ## Morpho selector with two V2 legs
 

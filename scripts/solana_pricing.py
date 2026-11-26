@@ -39,7 +39,8 @@ VAULT_STATES = {
     84: "G776BHhz6i8eXasGRspkJqeexvpm6yHNDVU6muDMbec",
 }
 SCOPE_TYPES = {
-    12: "ScopeTwap1h", 23: "FixedPrice", 26: "Chainlink", 28: "MostRecentOf",
+    12: "ScopeTwap1h", 15: "RaydiumAmmV3AtoB", 16: "RaydiumAmmV3BtoA",
+    23: "FixedPrice", 26: "Chainlink", 28: "MostRecentOf",
     29: "PythLazer", 33: "CappedFloored", 37: "ChainlinkX",
     43: "MultiplicationChain", 48: "PythLazerEMA", 50: "Token2022Multiplier",
 }
@@ -246,7 +247,7 @@ def scope_config(kind, generic, selector):
         return {"daily_auto_approval_bps": uint(generic, 0, 2)}, []
     if kind == 23:
         return {"fixed_value": uint(generic, 0, 8), "fixed_exponent": uint(generic, 8, 8)}, []
-    if kind == 26:
+    if kind in (15, 16, 26):
         return {}, []
     raise ValueError(f"Unsupported Scope price type {kind}")
 
@@ -375,16 +376,19 @@ def plan(rows, accounts=None):
 
 
 def capture(directory, url):
-    rows = routes(directory)
-    keys = plan(rows)
+    return capture_rows(routes(directory), url)
+
+
+def capture_rows(rows, url, dependencies=plan):
+    keys = dependencies(rows)
     # Discover pointers, then reread the entire converged address set atomically.
-    for _ in range(4):
+    for _ in range(5):
         batch = fetch_accounts(url, keys)
         retrieved_at = now()
         accounts = solana_accounts(batch)
         if any(value is None for value in accounts.values()):
             raise ValueError("RPC returned a missing pricing account")
-        required = plan(rows, accounts)
+        required = dependencies(rows, accounts)
         if required == keys:
             break
         keys = required
@@ -456,8 +460,7 @@ def jupiter_market_report(accounts, config, row, api, unix_time):
     }
 
 
-def replay(directory):
-    saved = load(FILE, directory)
+def pricing_accounts(saved):
     accounts = solana_accounts(saved)
     slot = saved["result"]["context"]["slot"]
     if saved["blockTime"]["request"]["params"] != [slot]:
@@ -467,22 +470,46 @@ def replay(directory):
     if clock["owner"] != SYSVAR or len(data) != 40 or uint(data, 0, 8) != slot:
         raise ValueError("Unexpected Clock sysvar layout or slot")
     unix_time = struct.unpack_from("<q", data, 32)[0]
+    return accounts, {
+        "slot": slot, "block_time": saved["blockTime"]["result"], "clock_time": unix_time,
+        "retrieved_at": saved["retrievedAt"], "source": saved["url"],
+    }
+
+
+def replay(directory):
+    accounts, snapshot = pricing_accounts(load(FILE, directory))
     rows = routes(directory)
     if set(accounts) != plan(rows, accounts) or any(value is None for value in accounts.values()):
         raise ValueError("Pricing capture does not contain the complete account set")
     mints = direct_stock_mints(directory)
     jup_api = load("jupiter-pricing-api", directory)
     jup_api_rows = {row["id"]: row for row in jup_api["data"]}
-    indices, reserves, markets, jupiter, kamino = {}, {}, {}, [], []
+    jupiter = []
+    for row in rows:
+        if row["venue"] != "Jupiter Lend":
+            continue
+        market = row["market_id"]
+        vault_id = int(row["route_id"])
+        config = vault(accounts, market, vault_id)
+        if mints[config["collateral_mint"]] != row["collateral"]:
+            raise ValueError(f"Unexpected issuer mint for Jupiter vault {vault_id}")
+        jupiter.append(jupiter_market_report(accounts, config, row, jup_api_rows[vault_id],
+                                            snapshot["clock_time"]))
+    return {
+        "inventory_slot": load("solana-rpc", directory)["result"]["context"]["slot"],
+        "pricing_account_snapshot": snapshot,
+        "jupiter_api_snapshot": {"retrieved_at": jup_api["retrievedAt"],
+                                 "source": jup_api["url"]},
+        "kamino": kamino_report(accounts, [row for row in rows if row["venue"] == "Kamino"],
+                               mints, snapshot["clock_time"]),
+        "jupiter": sorted(jupiter, key=lambda row: int(row["route_id"])),
+    }
+
+
+def kamino_report(accounts, rows, mints, unix_time):
+    indices, reserves, markets, kamino = {}, {}, {}, []
     for row in rows:
         market = row["market_id"]
-        if row["venue"] == "Jupiter Lend":
-            vault_id = int(row["route_id"])
-            config = vault(accounts, market, vault_id)
-            if mints[config["collateral_mint"]] != row["collateral"]:
-                raise ValueError(f"Unexpected issuer mint for Jupiter vault {vault_id}")
-            jupiter.append(jupiter_market_report(accounts, config, row, jup_api_rows[vault_id], unix_time))
-            continue
         if market not in markets:
             data = account(accounts, market, KLEND, "LendingMarket", 4664)
             markets[market] = {
@@ -504,19 +531,10 @@ def replay(directory):
         kamino.append({**row, "stored_debt_per_collateral_before_factors": decimal(cross)})
     books = {key: scope_entries(accounts, key, entries) for key, entries in sorted(indices.items())}
     return {
-        "inventory_slot": load("solana-rpc", directory)["result"]["context"]["slot"],
-        "pricing_account_snapshot": {
-            "slot": slot, "block_time": saved["blockTime"]["result"], "clock_time": unix_time,
-            "retrieved_at": saved["retrievedAt"], "source": saved["url"],
+        "routes": kamino, "markets": markets, "scope_feeds": books, "reserves": {
+            key: kamino_market_report(accounts, info, books[info["scope"]], unix_time)
+            for key, info in sorted(reserves.items())
         },
-        "jupiter_api_snapshot": {"retrieved_at": jup_api["retrievedAt"], "source": jup_api["url"]},
-        "kamino": {
-            "routes": kamino, "markets": markets, "scope_feeds": books, "reserves": {
-                key: kamino_market_report(accounts, info, books[info["scope"]], unix_time)
-                for key, info in sorted(reserves.items())
-            },
-        },
-        "jupiter": sorted(jupiter, key=lambda row: int(row["route_id"])),
     }
 
 
