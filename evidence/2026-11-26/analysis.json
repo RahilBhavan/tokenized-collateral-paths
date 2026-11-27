@@ -1,0 +1,36 @@
+{
+  "as_of_utc": "2026-11-26",
+  "market_counts": {
+    "initial": 23,
+    "added": 6
+  },
+  "cohorts": [
+    {"name": "aave_mag7", "routes": 8, "controls": ["debt_quote_bound"]},
+    {"name": "base_aftermarket", "routes": 1, "controls": ["stock_quote_acceptance"]},
+    {"name": "base_direct", "routes": 9, "controls": []},
+    {"name": "base_midnight", "routes": 3, "controls": []},
+    {"name": "ethereum_direct", "routes": 1, "controls": ["issuer_multiplier"]},
+    {"name": "ethereum_selector", "routes": 4, "controls": ["feed_selection", "issuer_multiplier"]},
+    {"name": "jupiter_cache", "routes": 4, "controls": ["absolute_pair_ratio"]},
+    {"name": "kamino_backpack", "routes": 3, "controls": ["scope_multiplier", "stock_reserve_validation", "debt_quote_bound"]},
+    {"name": "kamino_opening_bell", "routes": 2, "controls": ["stock_reserve_validation", "debt_quote_bound"]},
+    {"name": "kamino_strcx", "routes": 1, "controls": ["stock_quote_anchor", "scope_multiplier", "stock_reserve_validation", "debt_quote_bound"]},
+    {"name": "kamino_xstocks", "routes": 8, "controls": ["stock_quote_anchor", "scope_multiplier", "stock_reserve_validation", "debt_quote_bound"]},
+    {"name": "unresolved", "routes": 1, "controls": ["unknown"]}
+  ],
+  "debt_bins": [
+    {"venue": "Aave V4", "chain": 8453, "under_1": 0, "from_1_under_100": 0, "at_least_100": 1},
+    {"venue": "Jupiter Lend", "chain": "solana", "under_1": 0, "from_1_under_100": 0, "at_least_100": 4},
+    {"venue": "Kamino", "chain": "solana", "under_1": 0, "from_1_under_100": 0, "at_least_100": 5},
+    {"venue": "Morpho Blue", "chain": 1, "under_1": 4, "from_1_under_100": 1, "at_least_100": 0},
+    {"venue": "Morpho Blue", "chain": 8453, "under_1": 4, "from_1_under_100": 2, "at_least_100": 5},
+    {"venue": "Morpho Midnight", "chain": 8453, "under_1": 0, "from_1_under_100": 3, "at_least_100": 0}
+  ],
+  "selected_findings": {
+    "base_blue_nvdac_usdc_per_token": "151.53047041",
+    "mag7_nvdac_usd_per_token": "151.53047041",
+    "mag7_usdc_usd_per_token": "0.99987619",
+    "mag7_usdc_debt": "8272284.261566",
+    "base_level_1_queue_delay_s": 86400
+  }
+}

@@ -1,7 +1,10 @@
+import base64
 import unittest
+from unittest.mock import patch
 
 from check_pricing import coverage, solana_rows
-from solana_supplemental import EVIDENCE, cohort, replay
+from solana_pricing import CLOCK
+from solana_supplemental import EVIDENCE, FILE, cohort, load, replay
 
 
 class SupplementalSolanaPricingTests(unittest.TestCase):
@@ -11,6 +14,29 @@ class SupplementalSolanaPricingTests(unittest.TestCase):
         cls.kamino = cls.report["kamino"]
         cls.routes = {row["collateral"]: row for row in cls.kamino["routes"]}
         cls.entries, = [book["entries"] for book in cls.kamino["scope_feeds"].values()]
+
+    def test_replay_rejects_corrupt_reserve_owner(self):
+        saved = load(FILE, EVIDENCE)
+        index = saved["request"]["params"][0].index(self.routes["STRCx"]["route_id"])
+        saved["result"]["value"][index]["owner"] = "11111111111111111111111111111111"
+        with patch("solana_supplemental.load", side_effect=lambda name, directory:
+                   saved if name == FILE else load(name, directory)):
+            with self.assertRaisesRegex(ValueError, "unexpected program owner"):
+                replay(EVIDENCE)
+
+    def test_replay_rejects_slot_before_eligibility(self):
+        saved = load(FILE, EVIDENCE)
+        early_slot = 474282784
+        saved["result"]["context"]["slot"] = early_slot
+        saved["blockTime"]["request"]["params"] = [early_slot]
+        index = saved["request"]["params"][0].index(CLOCK)
+        clock = saved["result"]["value"][index]
+        data = base64.b64decode(clock["data"][0])
+        clock["data"][0] = base64.b64encode(early_slot.to_bytes(8, "little") + data[8:]).decode()
+        with patch("solana_supplemental.load", side_effect=lambda name, directory:
+                   saved if name == FILE else load(name, directory)):
+            with self.assertRaisesRegex(ValueError, "slot predates the eligibility pins"):
+                replay(EVIDENCE)
 
     def test_opening_bell_replays_redemption_rate_and_equity_legs(self):
         for symbol, rate_id, equity_id, scope, stored in (

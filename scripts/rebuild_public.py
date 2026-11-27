@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Recompute published aggregates and optionally fetch five pinned Base observations."""
+
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+from decimal import Decimal, ROUND_DOWN, localcontext
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from urllib.request import Request, urlopen
+
+
+EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "2026-11-26"
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def rebuild(analysis):
+    with localcontext() as ctx:
+        ctx.prec = 50
+        selected = analysis["selected_findings"]
+        blue = Decimal(selected["base_blue_nvdac_usdc_per_token"])
+        cross = Decimal(selected["mag7_nvdac_usd_per_token"]) / Decimal(selected["mag7_usdc_usd_per_token"])
+        delta = cross - blue
+        counts = Counter()
+        cohorts = {}
+        for row in analysis["cohorts"]:
+            if row["name"] in cohorts or len(set(row["controls"])) != len(row["controls"]) or row["routes"] <= 0:
+                raise ValueError(f"Invalid route cohort {row['name']}")
+            cohorts[row["name"]] = row["routes"]
+            for control in row["controls"]:
+                counts[control] += row["routes"]
+        debt = analysis["debt_bins"]
+        markets = sum(analysis["market_counts"].values())
+        if sum(row[field] for row in debt for field in ("under_1", "from_1_under_100", "at_least_100")) != markets:
+            raise ValueError("Published debt bins must cover the full market count")
+        stock_controls = {"stock_quote_anchor", "stock_quote_acceptance", "stock_reserve_validation"}
+        stock_routes = sum(row["routes"] for row in analysis["cohorts"]
+                           if stock_controls.intersection(row["controls"]))
+        return {
+            "observation_date_utc": analysis["as_of_utc"],
+            "initial_market_count": analysis["market_counts"]["initial"],
+            "confirmed_market_count": markets,
+            "priced_route_count": sum(cohorts.values()),
+            "route_cohorts": cohorts,
+            "control_counts": dict(sorted(counts.items())),
+            "stock_quote_bound_or_gate": stock_routes,
+            "absolute_pair_ratio_only": counts["absolute_pair_ratio"],
+            "no_stock_quote_classified_bound_or_gate": sum(
+                row["routes"] for row in analysis["cohorts"]
+                if not set(row["controls"]) & (stock_controls | {"unknown", "absolute_pair_ratio"})),
+            "keys_at_least_100_debt_units": sum(row["at_least_100"] for row in debt),
+            "morpho_keys_below_one_loan_unit": sum(row["under_1"] for row in debt if row["venue"].startswith("Morpho ")),
+            "nvdac_computed_aave_usdc_per_token": str(cross.quantize(Decimal("0.00000001"), rounding=ROUND_DOWN)),
+            "nvdac_aave_minus_blue_usdc_per_token": str(delta.quantize(Decimal("0.00000001"))),
+            "nvdac_aave_minus_blue_bps": str((delta / blue * 10_000).quantize(Decimal("0.000001"))),
+            "mag7_pooled_usdc_debt": selected["mag7_usdc_debt"],
+            "base_level_1_queue_delay_s": selected["base_level_1_queue_delay_s"],
+        }
+
+
+def rpc(endpoint, method, params):
+    request = Request(endpoint, data=json.dumps(
+        {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    ).encode(), headers={"Content-Type": "application/json"})
+    with urlopen(request, timeout=15) as response:
+        payload = json.load(response)
+    if payload.get("id") != 1 or "error" in payload or payload.get("result") is None:
+        raise ValueError(f"{method} unavailable from the pinned RPC origin: {payload.get('error')}")
+    return payload["result"]
+
+
+def checked_word(result, call):
+    if not isinstance(result, str) or not re.fullmatch(r"0x(?:[0-9a-fA-F]{64})+", result):
+        raise ValueError(f"Invalid ABI response for {call['label']}")
+    offset = 2 + 64 * call["result_word"]
+    word = result[offset:offset + 64]
+    if len(word) != 64:
+        raise ValueError(f"Missing ABI word for {call['label']}")
+    value = int(word, 16)
+    if sha256(str(value).encode("ascii")).hexdigest() != call["sha256_decimal_ascii"]:
+        raise ValueError(f"Pinned response checksum differs for {call['label']}")
+    return value
+
+
+def fetch(manifest):
+    origin, block = manifest["rpc_origin"], manifest["block"]
+    observed_block = rpc(origin, "eth_getBlockByNumber", [block["number"], False])
+    if any(observed_block[field] != block[field] for field in ("number", "hash", "timestamp")):
+        raise ValueError("Pinned Base block differs")
+    stamp = datetime.fromtimestamp(int(block["timestamp"], 16), timezone.utc)
+    if stamp.date().isoformat() != manifest["observation_date_utc"]:
+        raise ValueError("Pinned Base date differs")
+    values = {}
+    for call in manifest["calls"]:
+        result = rpc(origin, "eth_call", [{"to": call["contract"], "data": call["calldata"]}, block["number"]])
+        values[call["label"]] = checked_word(result, call)
+    return {
+        "rpc_origin": origin, "block": block, "observed_at_utc": stamp.isoformat(),
+        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "values": values,
+    }
+
+
+def compare_private(analysis, report, debt, prices):
+    groups = [{"venue": row["venue"], "chain": row["chain"], "under_1": row["below_1"],
+               "from_1_under_100": row["below_100"] - row["below_1"], "at_least_100": row["at_least_100"]}
+              for row in debt["groups"]]
+    for field in ("confirmed_market_count", "priced_route_count", "control_counts", "route_cohorts"):
+        if report[field] != prices[field]:
+            raise ValueError(f"Private replay disagrees on {field}")
+    tags = {row["name"]: set(row["controls"]) for row in analysis["cohorts"]}
+    if any(set(route["control_classes"]) != tags[route["control_cohort"]] for route in prices["routes"]):
+        raise ValueError("Private replay disagrees on a route control class")
+    if groups != analysis["debt_bins"]:
+        raise ValueError("Private replay disagrees on debt-size cohorts")
+    aave, = (row for row in debt["markets"] if row["venue"] == "Aave V4")
+    if aave["amounts"]["USDC"]["whole_loan_token_units"] != report["mag7_pooled_usdc_debt"]:
+        raise ValueError("Private replay disagrees on MAG7 pooled USDC debt")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fetch", action="store_true", help="Check fixed Base views with keyless archive RPC")
+    parser.add_argument("--status", action="store_true", help="List original-file availability and provenance")
+    parser.add_argument("--compare-private", type=Path, nargs=2, metavar=("DEBT_JSON", "PRICING_JSON"),
+                        help="Reconcile analytical aggregates with two locally replayed reports")
+    args = parser.parse_args()
+    analysis = read_json(EVIDENCE / "analysis.json")
+    report = rebuild(analysis)
+    if args.status:
+        report["original_file_status"] = {
+            name: {
+                "exact_public_replay": "PROJECT_REBUILD_REQUIRES_PRIVATE_INPUTS" if name == "inventory.json"
+                else "ORIGINAL_FILE_UNAVAILABLE",
+                "accessed": entry["accessed"], "sha256": entry["sha256"],
+                "origins": entry.get("urls", []),
+            }
+            for name, entry in read_json(EVIDENCE / "provenance.json").items()
+        }
+    if args.fetch:
+        result = fetch(read_json(EVIDENCE / "public-fetch.json"))
+        values = result["values"]
+        selected = analysis["selected_findings"]
+        for label, series, exponent in (
+            ("base_blue_price_raw", "base_blue_nvdac_usdc_per_token", -34),
+            ("mag7_nvdac_price_raw", "mag7_nvdac_usd_per_token", -8),
+            ("mag7_usdc_price_raw", "mag7_usdc_usd_per_token", -8),
+            ("mag7_usdc_debt_raw", "mag7_usdc_debt", -6),
+            ("base_level_1_queue_delay_s", "base_level_1_queue_delay_s", 0),
+        ):
+            # Shift the published mantissa, preserving all digits of the Blue observation.
+            with localcontext() as ctx:
+                ctx.prec = 50
+                expected = Decimal(selected[series]).scaleb(-exponent)
+            if values[label] != expected:
+                raise ValueError(f"Rebuilt input disagrees with published analysis for {label}")
+        report["verified_pinned_base_reads"] = result
+    if args.compare_private:
+        compare_private(analysis, report, *(read_json(path) for path in args.compare_private))
+        report["private_debt_and_route_aggregates_match"] = True
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

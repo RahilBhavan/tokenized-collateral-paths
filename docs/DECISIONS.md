@@ -51,3 +51,11 @@ The independent reviewer reproduced the count and quote arithmetic. The single r
 7. Remove stale incident-lead wording. Replace the 404 Cantina URL with the working PDF linked by Ondo’s audit index. Deployed code and pinned values establish the observed control settings.
 
 Residuals include bounded market discovery, incomplete position attribution in pooled or mixed-collateral configurations, one unresolved Blue implementation, effective changes and delays for some deployed roles, offchain publisher details and independent incident-series verification. The Aftermarket holiday error and regular-session quote remain separate observations.
+
+## 2026-11-27 UTC — Round 1 rubric repair
+
+- Count controls by the input they constrain. Count reserve price heuristics, stock mark anchors and session-specific mark acceptance as stock-side controls. Count absolute stock-to-debt ratio guards and feed switching separately. Keep the unresolved oracle out of known-control categories.
+- Measure every verified key using the available venue-specific debt basis. Apply the 100-unit floor to the measured loan asset. Keep pool debt, isolated vault debt and Midnight repayment obligations distinct. Round the four dated Jupiter API observations to the nearest hundred tokens in the public table.
+- Document institutional change authority and observed or published delays. Include the Base Level 1 payload queue delay at the original block. Leave per-caller execution paths and undocumented controller types open.
+- Reproduce principal results from authored analytical aggregates and a bounded five-view Base archive check. Retain the exact-input blocker for historical state and venue/API projections. MIT applies to project code.
+- Private-disclosure gate did not trigger during this round’s passive evidence review. The original independent rubric files remain historical.

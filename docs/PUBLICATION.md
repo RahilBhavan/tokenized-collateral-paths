@@ -10,10 +10,10 @@ The original refs were bundled with `git bundle create … --all` and checked wi
 
 - **Third-party prose and source code.** Removed the captured address-book excerpt with the issuer identity snapshot. Retained upstream source references and recorded digests. No third-party documents, code files or ABIs are vendored. The readers encode the interface signatures and offsets needed to read the cited deployments. The historical review retains its findings with the source quotations paraphrased.
 - **Venue, issuer and pricing data.** Removed the dated API projections, governance-address projection and Pyth catalog projection. No affirmative grant was established for redistribution of these exact artifacts. Provider documentation describes access and licensing separately. [Morpho API reference](https://docs.morpho.org/api/) · [Kamino terms](https://kamino.com/terms) · [Pyth data licensing](https://www.pyth.network/price-feeds?cluster=mainnet-beta)
-- **Chain responses and derived inventory.** Removed all saved EVM responses and Solana account bytes from the public ref. The bundle mixes archived chain state, oracle data and venue metadata. The generated inventory depends on those inputs and is rebuildable locally. Independently written result tables retain the study's selected observations and calculations. [Evidence manifest](../evidence/README.md)
-- **Dependencies.** The npm lockfile is registry metadata. Install obtains viem and transitive dependencies from the registry under their own terms. The checkout contains the project's code and original analysis. A project license is pending.
+- **Chain responses and derived inventory.** Removed all saved EVM responses and Solana account bytes from the public ref. The bundle mixes archived chain state, oracle data and venue metadata. The generated inventory depends on those inputs and is rebuildable locally. Selected findings, class counts and debt bins are original analytical outputs. The public rebuild checks their arithmetic and optionally fetches five fixed Base observations from the upstream RPC. [Evidence manifest](../evidence/README.md)
+- **Dependencies.** The npm lockfile is registry metadata. Install obtains viem and transitive dependencies from the registry under their own terms. The checkout contains the project's code and original analysis. MIT applies to project code only. Analysis and third-party materials carry no new license grant from this repository.
 
-Each input has a file digest, access date and source URLs or rebuild command in the [provenance register](../evidence/2026-11-26/provenance.json). Solana account RPC and venue endpoints provide current observations. The original historical batches are required for exact replay. The public reproducibility limit needs to be accepted before publication if the full replay remains a gate.
+Each input has a file digest, access date and source URLs or rebuild command in the [provenance register](../evidence/2026-11-26/provenance.json). Solana account RPC and venue endpoints provide current observations. The original historical batches are required for exact replay. Exact raw-input replay from a public checkout remains blocked. Before publication, Astra must verify the candidate and obtain acceptance of the narrower public reproducibility scope if exact replay remains required.
 
 ## Passive security and privacy review
 
@@ -21,7 +21,7 @@ Enumerated refs, commits and paths with `git for-each-ref`, `git rev-list --all`
 
 Read the research documents, review artifacts and read-only code for the disclosure gate. The passive pass did not identify material that triggered it. The local disclosure path is ignored. No live state calls, probing or attack development were performed for this slice.
 
-## Local verification
+## Pre-repair local verification
 
 Validation uses a scratch clone of a main-only bundle. The [README commands](../README.md#run-it) cover the fixture-free checks and the full offline replay with the saved inputs. The publication scan enumerates every object reachable from main in the clean clone. Check Git integrity with `git fsck --strict --full` and tree whitespace with `git diff --check`.
 
@@ -35,3 +35,10 @@ Validation uses a scratch clone of a main-only bundle. The [README commands](../
 | Markdown relative links, `bash -n scripts/evm/cast-check.sh` and `git diff --check` | Passed. The Foundry live spot check was outside this passive slice. |
 
 Local verification used Python 3.14.8, Node 24.22.0 and npm 11.20.0.
+
+
+## Round 1 candidate verification
+
+The public repeatable result is narrower than the private replay. A clean checkout rebuilds totals, control counts, the materiality threshold and the same-block NVDAc comparison from authored analysis. Five Base values can be fetched from the public archive RPC and checked without original snapshots. [Public replay and original input status](../evidence/README.md)
+
+Before any publication, revalidate the final main tip in a clean main-only clone. Repeat the history and passive security/privacy scans, the publication rights review, checksums and the local tests. Preserve the ignored private-disclosure path. Astra alone holds conditional GitHub publication authority. Exact public reconstruction of the unavailable historical inputs remains an explicit gate unless the narrower replay scope is accepted. X drafts and a public evidence URL remain Rahil’s decision.

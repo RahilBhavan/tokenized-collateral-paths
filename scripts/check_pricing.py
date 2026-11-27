@@ -8,8 +8,9 @@ import subprocess
 
 from check_coverage import morpho_extension, supplemental_routes
 from count_markets import EVIDENCE, inventory, market_key
-from solana_pricing import replay as solana_replay
+from solana_pricing import chain_indices, replay as solana_replay
 from solana_supplemental import replay as supplemental_solana_replay
+from route_controls import with_controls
 
 
 def route_key(row):
@@ -61,10 +62,31 @@ def evm_rows(baseline, supplemental):
 
 def solana_rows(report):
     anchor = report["pricing_account_snapshot"]
-    for route in report["kamino"]["routes"]:
+    kamino = report["kamino"]
+
+    def spot(reserve_address):
+        reserve = kamino["reserves"][reserve_address]
+        index, = chain_indices(reserve["spot_chain"])
+        entries = kamino["scope_feeds"][reserve["scope"]]["entries"]
+        return entries[index], entries
+
+    for route in kamino["routes"]:
+        equity, _ = spot(route["route_id"])
+        reserve = kamino["reserves"][route["route_id"]]
+        if not (0 < reserve["heuristic"]["lower"] < reserve["heuristic"]["upper"]
+                and reserve["max_spot_age_s"] and reserve["twap_divergence_bps"]):
+            raise ValueError("Unexpected Kamino stock reserve mark validation")
+        debt, entries = spot(route["debt_reserve"])
+        if (debt["type"] != "CappedFloored"
+                or any((entries[debt[field]]["fixed_value"], entries[debt[field]]["fixed_exponent"])
+                       != (value, 12) for field, value in
+                       (("floor", 970_000_000_000), ("cap", 1_000_000_000_000)))):
+            raise ValueError("Unexpected Kamino debt quote band")
         detail = route.get("price_path", {})
+        anchored = equity["type"] == "CappedFloored" and equity["cap"] == equity["floor"]
         yield {
             **route, "anchor": anchor, "pattern": detail.get("pattern", "klend_scope"),
+            "stock_scope_anchored": anchored,
             "quote_kind": "stored_marks_before_risk_factors",
             "debt_per_collateral": route["stored_debt_per_collateral_before_factors"],
         }
@@ -113,7 +135,7 @@ def main():
                 *solana_rows(supplemental_solana_replay(EVIDENCE))]
     strcon, _ = morpho_extension()
     expected = inventory(EVIDENCE) + supplemental_routes(strcon)
-    print(json.dumps(coverage(expected, observed), indent=2))
+    print(json.dumps(with_controls(coverage(expected, observed)), indent=2))
 
 
 if __name__ == "__main__":

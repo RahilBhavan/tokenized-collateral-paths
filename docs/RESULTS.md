@@ -1,8 +1,33 @@
 # Results, 2026-11-26
 
-The survey confirms **29 distinct market keys and 45 stock-collateral routes** across Ethereum, Base and Solana. Each confirmed route has a replayable pricing observation. One Blue implementation remains unresolved despite a pinned numeric quote. A different Blue oracle returned a typed holiday error and has a numeric quote at the regular-session pin. Solana results distinguish stored lending marks from the newer cached oracle inputs.
+On 26 November 2026, **15 of 45 stock-collateral routes** had a lending-side rule that anchored or screened the stock mark. Four other routes bounded the absolute stock-to-debt ratio. Twenty-five had neither of those stock-side controls in the classified path, and one oracle's internals remain unresolved. The survey found no route with a verified lending-layer waiting period for ordinary moves in the underlying stock price. [Route classes](#where-the-rules-apply)
 
-Of **19 Morpho keys**, **8** had observed debt below one USDC or USDT and **14** below 100. Their nominal sum is **14,708.011870 loan-token units**, combining Blue stored borrow assets with Midnight repayment obligations without USD conversion. Aave’s one Spoke has pooled USDC debt whose collateral mix was unmeasured. [Debt breakdown](#morpho-debt-size-at-the-inventory-pins)
+The 45 routes span **29 market keys**. **15 of 29** reached 100 units in the measured debt asset, including six keys measured with pooled debt. Eight of 19 Morpho keys were below one loan-token unit. [Debt size by venue](#debt-size-by-venue)
+
+## Prior art and what this adds
+
+- Aave's September B20 assessments cover the initial Base equity listings, oracle design, issuance procedures and collateral parameters for a single venue. [Aave B20 assessments](https://governance.aave.com/t/coinbase-b20-equities-on-base-assessments/25690)
+- Chainlink documents token-level pricing and corporate actions for Coinbase and Ondo. Steakhouse documents its delayed feed selector. Kamino's Scope code documents composite, clamp and provider inputs. [Chainlink Coinbase](https://docs.chain.link/data-feeds/tokenized-equity-feeds/coinbase) · [Chainlink Ondo](https://docs.chain.link/data-feeds/tokenized-equity-feeds/ondo) · [Steakhouse MetaOracle](https://www.steakhouse.financial/docs/products/infrastructure/metaoracle) · [Kamino Scope](https://github.com/Kamino-Finance/scope/tree/a09283d8dd94a96947e4eaef2903b3fad4c3bc26/programs/scope/src/oracles)
+- Galaxy reports on Ostium's derivatives incident. RWA.xyz tracks tokenized stock assets and market metrics. This study joins a dated lending inventory to valuation paths, control classes and debt measures across three chains, and publishes an analytical replay with selected independent chain checks. [Galaxy, July 17](https://www.galaxy.com/insights/research/ostium-left-an-opening-for-exploiters-and-24m-went-out-the-door) · [RWA.xyz](https://app.rwa.xyz/)
+
+## Where the rules apply
+
+| Route cohort | Routes | Stock mark or pair-ratio control | Other control counted |
+| --- | ---: | --- | --- |
+| Base Blue direct V2 | 9 | Published stock answer passes through | B20 corporate-action workflow upstream |
+| Base Midnight V2 | 3 | Published stock answer passes through | B20 corporate-action workflow upstream |
+| Ethereum Blue TSLAon selectors | 4 | Selected feed's answer passes through | Stored feed selection has challenge/heal delays. The calculated leg uses Ondo issuer multiplier limits. |
+| Ethereum Blue STRCon direct V2 | 1 | Published stock answer passes through | Ondo issuer multiplier limits |
+| Base Aftermarket NVDAc | 1 | Session-specific mark acceptance checks and a bounded haircut component | B20 corporate-action workflow upstream |
+| Base unresolved NVDAc | 1 | Unknown | Unknown |
+| Aave MAG7 | 8 | Published stock answer passes through | USDC debt mark has a USD 1.04 ceiling. |
+| Kamino xStocks and Sentora xStocks | 8 | Scope forces the composite to the adjusted Chainlink anchor | Scope multiplier approvals and Scope debt-price band |
+| Kamino Backpack | 3 | Reserve validation covers age, spot/TWAP and price heuristics | Scope mint multiplier approvals and Scope debt-price band |
+| Kamino Opening Bell | 2 | Reserve validation covers age, spot/TWAP and price heuristics | Scope debt-price band |
+| Kamino STRCx | 1 | Scope forces the composite to the adjusted Chainlink anchor | Scope multiplier approvals and Scope debt-price band |
+| Jupiter Lend | 4 | Vault source checks absolute stock-to-debt ratio and bounds the accounting ratio used in ticks | Same cache per stock across debt assets |
+
+The 15 comprise 14 Kamino routes with reserve price bands and spot/TWAP checks, plus one Aftermarket session-acceptance path. Nine of the 14 Kamino routes also force the stock composite to a Scope anchor. An anchor can move with its feed. A price band or spot/TWAP check can reject a mark. The survey found no direct cap on the change between successive marks. The four Jupiter routes have published ratio sanity bounds. Executed program binaries were outside the source check. The **22 debt-quote bounds** include eight Aave routes and 14 Kamino routes with a configured **USD 0.97–1.00** Scope debt band. **Four** routes have delayed stored feed selection, **five** have an Ondo routine issuer multiplier limit on at least one leg, and **12** have Scope multiplier approval bands. Categories can overlap. [Method](METHOD.md#route-control-classification) · [EVM change authority](EVM-TRUST.md#institutional-authority-and-effective-delays) · [Solana roles and controls](SOLANA-PRICING.md#change-controls-and-trust)
 
 ## Who can change the price?
 
@@ -10,9 +35,9 @@ Of **19 Morpho keys**, **8** had observed debt below one USDC or USDT and **14**
 | --- | --- | --- |
 | Morpho Blue and Midnight V2 | Market creator fixes oracle wiring. Upstream publishers set the feed answer. | The sampled V2 adapters themselves add no jump cap or wait. The four TSLAon Blue keys use public selector challenges and heals at **2 h / 8 h** or **72 h / 24 h** across a **2%** threshold. Read fallback on a reverting leg is immediate. |
 | Ondo TSLAon and STRCon shares per token | Ondo routine setter and default admin | Routine upward limits **100 / 200 bps**, respectively, with a **24 h** cooldown. Applying a staged value requires a pinned **30 min** minimum pause. The provider's **24 h** advance notice describes its workflow. |
-| Coinbase B20 multiplier and stock feed | Coinbase token operator and registry pauser, Chainlink publishers, and feed proxy owners where verified | Token operator can change the multiplier immediately or schedule it. The pause setter and verified proxy replacement steps have no built-in wait. Feed deviation triggers govern publication. Effective upstream delays remain open. |
+| Coinbase B20 multiplier and stock feed | Coinbase token operator and registry pauser, Chainlink publishers, and feed proxy owners where verified | The operator can schedule updates. Base labels the immediate setter deprecated and reserves it for emergency overrides. The pause setter and verified proxy replacement steps have no built-in wait. Feed deviation triggers govern publication. Effective upstream delays remain open. |
 | Morpho Aftermarket NVDAc | Fixed adapter and calendar. Chainlink publishes the anchor and market trading drives the pool observation. | Session-specific checks include a **30 min** TWAP window and a **500 bps** haircut ceiling. The separate unresolved NVDAc oracle has unknown bounds and delays. |
-| Aave MAG7 Spoke | Role **400** on the source-replacement selector. Aave V3 ACL risk or pool admins set the USDC ceiling. | The debt quote was capped at **USD 1.04**. The oracle and ceiling setters have no internal delay. Published DAO payload delays are **1 / 7 days** by level. Effective caller delays remain open. |
+| Aave MAG7 Spoke | Role **400** on the source-replacement selector. Aave V3 ACL risk or pool admins set the USDC ceiling. | The debt quote was capped at **USD 1.04**. The oracle and ceiling setters have no internal delay. The Base DAO Level 1 payload queue delay was **24 h** at the pin. Effective direct-caller delays remain open. |
 | Kamino Scope and lending reserves | Chainlink and Pyth publishers, mint authorities, Scope admin/resume authority, and KLend market owner | Captured ChainlinkX and direct mint multiplier bands are **80 / 2 bps**. The sampled xStocks and STRCx spot clamps use the adjusted Chainlink anchor as both bounds. Opening Bell multiplies equity and redemption feeds. Kamino publishes **12 h** for the market admin within its stated scope. Deployment-specific admin delays and upstream redemption-rate bounds remain open. |
 | Jupiter Lend | Chainlink reports, cache refresh and configuration roles, and authorized vault admins | Published vault code bounds the absolute ratio. Fluid documents **12 h** for program upgrades. Exact deployed cache refresh checks and per-role change delays remain open. |
 
@@ -33,19 +58,55 @@ The initial kill test cleared the threshold of **five** with **23** keys. The si
 
 The commands `python3 scripts/count_markets.py` and `python3 scripts/count_markets.py --inventory` reproduce the initial kill test. Run `python3 scripts/check_coverage.py` for the expanded count and the full supplemental IDs. The `frozen inventory` retains the original evaluated route rows. See the [method](METHOD.md) for pins and inclusion rules.
 
-## Morpho debt size at the inventory pins
+## Debt size by venue
 
-| Venue and chain | Loan token | Keys | Below 1 | Below 100 | Whole-token units |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Blue, Ethereum | USDC | 3 | 2 | 3 | 97.155265 |
-| Blue, Ethereum | USDT | 2 | 2 | 2 | 1.842244 |
-| Blue, Base | USDC | 11 | 4 | 6 | 14,559.294979 |
-| Midnight, Base | USDC | 3 | 0 | 3 | 49.719382 |
-| All Morpho keys | Nominal sum | **19** | **8** | **14** | **14,708.011870** |
+| Venue and chain | Keys | Below 1 | At least 100 | Measure |
+| --- | ---: | ---: | ---: | --- |
+| Morpho Blue, Ethereum | 5 | 4 | 0 | 97.155265 USDC across three keys and 1.842244 USDT across two |
+| Morpho Blue, Base | 11 | 4 | 5 | 14,559.294979 USDC across 11 keys |
+| Morpho Midnight, Base | 3 | 0 | 0 | 49.719382 USDC in repayment units across three maturities |
+| Aave V4, Base | 1 | 0 | 1 | 8,272,284.261566 USDC pooled Spoke debt |
+| Kamino, Solana | 5 | 0 | 5 | Active pooled stablecoin reserve debt by pool |
+| Jupiter Lend, Solana | 4 | 0 | 4 | Vault API debt by stock/debt pair |
+| **Total keys** | **29** | **8** | **15** | Count uses each key's measured debt asset. |
 
-Run `python3 scripts/check_coverage.py --debt-size` for each full key, raw integer and measurement basis. Blue contributes stored `totalBorrowAssets`, including interest booked through the last accrual. The replay adds no interest from that accrual to the snapshot block. Midnight contributes repayment units from observed positions with a positive stock balance. Such positions can also hold USDC collateral, and the measured amount is their full repayment obligation. Divide both raw USDC and raw USDT amounts by one million. The thresholds are strict and cumulative. The nominal sum combines different tokens and accounting measures without a USD quote. It only contextualizes the market count. [Debt-size method](METHOD.md#debt-size-replay)
+### Per-key amounts
 
-At the same Base block, Aave's `getReserveTotalDebt(7)` returned **8,272,284.261566 USDC** for the MAG7 Spoke’s debt reserve. The same pooled value appears on each eligible stock row as activity evidence. The study does not allocate it among the eight stock reserves or include it in the Morpho sum. `Aave RPC snapshot`
+The full-key report `python3 scripts/check_coverage.py --debt-size` supplies the raw integer, decimals, basis and pin per key. For the 16 isolated Blue markets, amounts below one unit are shown as a band. The four Jupiter API figures are rounded to the nearest hundred loan tokens. The table uses the eligible stablecoin reserve only for each pooled key.
+
+| Venue / key prefix or label | Stock or pool | Measured debt in loan-token units | Basis / anchor |
+| --- | --- | ---: | --- |
+| Blue Ethereum `0x0fa9c07baf…` | TSLAon | <1 USDT | Stored borrow assets, block 26,501,494 |
+| Blue Ethereum `0x46f331182a…` | TSLAon | <1 USDC | Stored borrow assets, block 26,501,494 |
+| Blue Ethereum `0xd414335506…` | STRCon | <1 USDC | Stored borrow assets, block 26,501,494 |
+| Blue Ethereum `0xeffa583f87…` | TSLAon | 95.344652 USDC | Stored borrow assets, block 26,501,494 |
+| Blue Ethereum `0xfb91f18d2b…` | TSLAon | <1 USDT | Stored borrow assets, block 26,501,494 |
+| Blue Base `0x0cc78b1f49…` | GOOGLc | <1 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0x44b343b508…` | METAc | 363.288403 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0x4f9329a87a…` | MSFTc | 25.124657 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0x91360eea26…` | NVDAc | <1 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xa3913d896b…` | GOOGLc | 4,868.018891 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xae1a304862…` | AAPLc | 3,110.586868 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xb4b42dd66c…` | NVDAc | 500.369547 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xc819df1685…` | TSLAc | <1 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xcca091ada0…` | AMZNc | 25.145280 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xce983b9ee6…` | SPCXc | 5,666.598689 USDC | Stored borrow assets, block 62,656,321 |
+| Blue Base `0xfef5641f70…` | NVDAc | <1 USDC | Stored borrow assets, block 62,656,321 |
+| Midnight `0x0309374bf4…` | METAc | 30.293138 USDC | Repayment units, block 62,656,321 |
+| Midnight `0xc5a22d34eb…` | METAc | 15.332211 USDC | Repayment units, block 62,656,321 |
+| Midnight `0xd49ed98637…` | SPCXc | 4.094033 USDC | Repayment units, block 62,656,321 |
+| Aave MAG7 | Pooled Spoke | 8,272,284.261566 USDC | Pooled Spoke reserve, block 62,656,321 |
+| Kamino xStocks | Pooled reserve | 5,990,478.181673 USDC | Stored reserve debt, slot 474,271,402 |
+| Kamino Sentora xStocks | Pooled reserve | 3,358,631.589901 PYUSD | Stored reserve debt, slot 474,271,402 |
+| Kamino Backpack | Pooled reserve | 217,889.553455 USDC | Stored reserve debt, slot 474,271,402 |
+| Kamino Opening Bell | Pooled reserve | 3,522,376.841106 USDC | Stored reserve debt, slot 474,282,785 |
+| Kamino STRCx | Pooled reserve | 83,654.665831 USDC | Stored reserve debt, slot 474,283,211 |
+| Jupiter vault 77 | TSLAx / USDC | ≈266,100 USDC | Vault API, 19:50:08 UTC |
+| Jupiter vault 80 | NVDAx / USDC | ≈303,700 USDC | Vault API, 19:50:08 UTC |
+| Jupiter vault 81 | TSLAx / JupUSD | ≈153,600 JupUSD | Vault API, 19:50:08 UTC |
+| Jupiter vault 84 | NVDAx / JupUSD | ≈26,200 JupUSD | Vault API, 19:50:08 UTC |
+
+Blue records borrow assets through the last accrual. Midnight records the full repayment obligation for observed positions with stock collateral, including positions that also hold USDC collateral. Aave and Kamino record pooled debt, so the study cannot allocate those amounts across stocks or separate stocks from other collateral. Jupiter's four vault amounts are collateral-specific at the separately dated API observation. The 100-unit floor applies within each asset. There is no cross-venue sum or conversion to USD. [Debt-size method](METHOD.md#debt-size-replay) · [Evidence provenance](../evidence/README.md)
 
 ## Pooled market IDs
 
@@ -84,7 +145,7 @@ The open items above do not reduce the verified lower bound. See [sources](SOURC
 
 The read-only replays cover **16 Morpho Blue markets**, **three Morpho Midnight markets** and the **Aave V4 MAG7 Spoke**. Verified source explains **18 Morpho paths** and all **eight Aave stock reserve paths**. The remaining Morpho market has a pinned quote with an unresolved implementation. A second Base block captures a regular-session quote for the Aftermarket market that returned a typed error at the inventory pin.
 
-- **Same feeds, different loan quote.** Nine Base Blue markets use the same eight stock feed addresses as the Aave Spoke. Midnight uses two of those stock feeds. The sampled Morpho V2 adapters treat one USDC as one USD. Aave independently valued USDC at **USD 0.99987619** at the Base pin, below the debt source's **USD 1.04** cap. For the direct V2 NVDAc market `0xb4b42dd66c…`, the Morpho quote was **151.53047041 USDC per NVDAc**. Dividing Aave’s NVDAc/USD answer by its USDC/USD answer gives a computed **151.54923372 USDC per NVDAc** before risk weighting.
+- **Same feeds, different loan quote.** Nine Base Blue markets use the same eight stock feed addresses as the Aave Spoke. Midnight uses two of those stock feeds. The sampled Morpho V2 adapters treat one USDC as one USD. Aave independently valued USDC at **USD 0.99987619** at the Base pin, below the debt source's **USD 1.04** cap. For the direct V2 NVDAc market `0xb4b42dd66c…`, the Morpho quote was **151.53047041 USDC per NVDAc**. Dividing Aave’s NVDAc/USD answer by its USDC/USD answer gives a computed **151.54923372 USDC per NVDAc** before risk weighting. The study-computed Aave ratio was **0.01876331 USDC per NVDAc higher** (about **1.24 bps**).
 - **Feed selection has a distinct delay.** Both Ethereum oracle selectors use the calculated TSLAon/USD leg as active primary. Each returned **381.825** in its loan token. The Ondo API-labelled backup returned **382.115**. Deviation was **0.0758933828821166%** relative to the backup, below **2%**. Neither selector had an active challenge or heal. The selectors have different challenge/healing periods. Their source also provides immediate read fallback if the selected leg reverts.
 - **Multipliers are already in the published stock answer.** Coinbase's registry showed four non-unit multipliers across the eight reserves and eight clear publication-pause flags. The provider describes the Coinbase answers and the calculated Ondo answer as USD per raw whole token inclusive of the issuer's shares-per-token ratio. The lending adapters use that answer once. Ondo's TSLAon `sValue` was **1.0**, unpaused, with no pending value. Both Ethereum adapters take whole-token USD answers and have no ERC-4626 conversion in the price path.
 - **None of the sourced lending paths uses an external ERC-4626 collateral wrapper.** The Aave Hub converts internal supply shares to underlying token amounts during position valuation. The Aftermarket route tests the live B20 multiplier as a status guard while consuming a token-level price already adjusted by the feed.
@@ -169,7 +230,7 @@ The original Solana pricing pin covers **11 Kamino routes across three pools** a
 
 ## Opening Bell and STRCx pricing
 
-At finalized slot **474,287,774**, Opening Bell priced each stock by multiplying a Pyth equity/USD quote by a Pyth redemption rate of **1 share per token**. Those cached Scope products were **3.415 USD/FWDI** and **12.05 USD/GLXY**. The respective reserve marks were **3.38499** and **21.04502 USD per base token** with older timestamps. STRCx’s Scope clamp took the adjusted Chainlink anchor of **108.609373178363 USD per base token** as both floor and ceiling. The Raydium reference reproduced **108.629174999706 USDC per STRCx** before the clamp.
+At finalized slot **474,287,774**, Opening Bell priced each stock by multiplying a Pyth equity/USD quote by a Pyth redemption rate of **1 share per token**. Those cached Scope products were **3.415 USD/FWDI** and **12.05 USD/GLXY**. The respective reserve marks were **3.38499** and **21.04502 USD per base token** with ages of **172,129 s** and **4,267,030 s** respectively. The GLXY reserve mark was about **49.4 days** old and carried the stale flag. STRCx’s Scope clamp took the adjusted Chainlink anchor of **108.609373178363 USD per base token** as both floor and ceiling. The Raydium reference reproduced **108.629174999706 USDC per STRCx** before the clamp.
 
 | Confirmed stock route | Stored debt USD per USDC | Stored debt tokens per collateral base token | Scope spot cross quote, USDC per collateral base token |
 | --- | ---: | ---: | ---: |
@@ -228,12 +289,12 @@ Each stock slot has a **62.5%** LLTV and a configured price adapter. Each market
 
 ### Edel Lending wGOOGLx
 
-**July 1, 2026.** Edel reported that its lending deployment used an inflated conversion rate between wrapped Alphabet xStock, wGOOGLx, and its underlying GOOGLx. CoinDesk reported that the resulting inflated collateral value supported borrowing and attributed to Edel the account that Chainlink was reporting the correct underlying Alphabet share price of about **USD 357**. The date and affected pricing layer are supported by Edel's same-day statement. The assessment of the underlying quote rests on attributed reporting, with no independent incident-period series here. [Historical sources](SOURCES.md#historical-incident-references)
+**July 1, 2026 UTC.** At **03:04:58 UTC**, Edel reported “manipulation of the wrapped xStocks exchange rate” between wGOOGLx and GOOGLx and an “approximately 78x” valuation of the collateral. That magnitude is Edel’s account. The statement placed the event earlier that day, so the U.S.-local date may be June 30. CoinDesk reported that the resulting inflated collateral value supported borrowing and attributed to Edel the account that Chainlink was reporting the correct underlying Alphabet share price of about **USD 357**. The date and affected pricing layer are supported by Edel's same-day statement. The assessment of the underlying quote rests on attributed reporting, with no independent incident-period series here. [Historical sources](SOURCES.md#historical-incident-references)
 
 - **Issuer statement.** Backed identifies GOOGLx as the Alphabet Class A tracker and documents the wrapped xStocks share-to-token conversion. Edel is the primary source for its own lending incident.
 - **Offering terms.** Backed describes GOOGLx as a tracker certificate. The wrapper represents deposited tokens and adds a conversion input to lending valuation.
 - **Onchain fact.** The review uses public accounts of the historical lending deployment. It has no independently pinned incident-period price or wrapper-rate series.
-- **Arithmetic.** In unit terms, `USD per underlying token × underlying tokens per wrapper share = USD per wrapper share`. An overstated conversion input raises the computed wrapper value even if the underlying quote is held fixed. The equation illustrates the dependency and supplies no historical magnitude.
+- **Arithmetic.** In unit terms, `USD per underlying token × underlying tokens per wrapper share = USD per wrapper share`. An overstated conversion input raises the computed wrapper value even if the underlying quote is held fixed. The equation illustrates the dependency. The ~78× figure comes from Edel’s statement.
 - **Interpretation.** A lender using wrapper shares trusts the wrapper conversion along with the underlying quote. The historical case is distinct from Edel's current Canton perpetuals product and its planned stock-margin layer.
 
 ### Ostium signed prices
@@ -242,6 +303,6 @@ Each stock slot has a **62.5%** LLTV and a configured price adapter. Each market
 
 - **Issuer statement.** Ostium, the venue operator, published the incident and recovery updates. BTC/USD was the affected reference market.
 - **Offering terms.** Ostium describes perpetual-like instruments using USDC margin and a liquidity-provider vault. The incident involved derivatives settlement. It contributes no market key to the stock-backed lending inventory.
-- **Onchain fact.** Ostium reports that **23,752,746 USDC** was withdrawn from the public liquidity-provider vault. That is a reported gross withdrawal, with no independent transaction reconciliation in this review.
+- **Operator-reported onchain activity.** Ostium reports that **23,752,746 USDC** was withdrawn from the public liquidity-provider vault. That is a reported gross withdrawal, with no independent transaction reconciliation in this review.
 - **Arithmetic.** The reported quantity divided by one million rounds to **23.75 million USDC** to two decimals, consistent with Galaxy's approximate magnitude. Any final net-loss number would need a separate recovery ledger.
 - **Interpretation.** A verifier can recognize a report's authorized signer while the reported price is wrong. The historical case illustrates why price publication and governance over feed replacement are distinct trust assumptions.

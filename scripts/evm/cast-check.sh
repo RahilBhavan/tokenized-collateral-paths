@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Compare a saved successful view response with an independent Foundry read.
-# Run from the repository root with Foundry cast and jq on PATH.
+# Compare a saved successful view response with a keyless archive read.
+# Run from the repository root with jq and either Foundry cast or curl.
 if [[ $# != 3 || ! $2 =~ ^0x[0-9a-fA-F]{40}$ || ! $3 =~ ^0x([0-9a-fA-F]{2}){4,}$ ]]; then
   echo 'Usage: scripts/evm/cast-check.sh <1|8453|regularSession> <target> <calldata>' >&2
   exit 2
@@ -25,8 +25,20 @@ expected=$(jq -er --arg key "${2,,}/${3,,}" '.calls[$key].result' <<<"$entry") |
   exit 2
 }
 
-actual_hash=$(cast rpc --rpc-url "$endpoint" eth_getBlockByNumber "$block" false | jq -er .hash)
+rpc() {
+  local method=$1 params=$2
+  if command -v cast >/dev/null; then
+    cast rpc --rpc-url "$endpoint" --raw "$method" "$params"
+  else
+    jq -cn --arg method "$method" --argjson params "$params" \
+      '{jsonrpc:"2.0", id:1, $method, $params}' |
+      curl -fsS --max-time 20 -H 'Content-Type: application/json' --data-binary @- "$endpoint" |
+      jq -ce 'if .error then error(.error.message) else .result end'
+  fi
+}
+
+actual_hash=$(rpc eth_getBlockByNumber "$(jq -cn --arg block "$block" '[$block, false]')" | jq -er .hash)
 [[ "$actual_hash" == "$hash" ]] || { echo 'Pinned block hash differs' >&2; exit 1; }
-actual=$(cast rpc --rpc-url "$endpoint" --raw eth_call "$(jq -cn --argjson call "$call" --arg block "$block" '[$call, $block]')" | jq -er .)
+actual=$(rpc eth_call "$(jq -cn --argjson call "$call" --arg block "$block" '[$call, $block]')" | jq -er .)
 [[ "$actual" == "$expected" ]] || { echo 'Pinned response differs' >&2; exit 1; }
 printf '%s\n' "$actual"

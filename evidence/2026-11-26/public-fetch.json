@@ -1,0 +1,47 @@
+{
+  "chain": "Base",
+  "rpc_origin": "https://base-rpc.publicnode.com",
+  "block": {
+    "number": "0x3bc0f41",
+    "hash": "0x500379a778a1a01830633b4f47ada1f1b49e1a1dd6bd17d968812a925e203b5c",
+    "timestamp": "0x6b0889a7"
+  },
+  "observation_date_utc": "2026-11-26",
+  "calls": [
+    {
+      "label": "base_blue_price_raw",
+      "contract": "0x4f698c04d01d9cebcdd9494c189abdd6c5453f84",
+      "calldata": "0xa035b1fe",
+      "result_word": 0,
+      "sha256_decimal_ascii": "4a7be1cde77c65bb7cf618dfd3c15418cb3e8471812f0490d858762708fe1e8e"
+    },
+    {
+      "label": "mag7_nvdac_price_raw",
+      "contract": "0xabaf048fd7675ea34a84332371ffd5d55e322a47",
+      "calldata": "0xd45c35ff0000000000000000000000000000000000000000000000000000000000000005",
+      "result_word": 0,
+      "sha256_decimal_ascii": "f2c35a71b0ea45f97013fae8a4c968618ec2d81eab44f50143aba3d153ed60d3"
+    },
+    {
+      "label": "mag7_usdc_price_raw",
+      "contract": "0xabaf048fd7675ea34a84332371ffd5d55e322a47",
+      "calldata": "0xd45c35ff0000000000000000000000000000000000000000000000000000000000000007",
+      "result_word": 0,
+      "sha256_decimal_ascii": "4b0719ee759aa204527e055d5ce95aac80dfef431a57a94a18a12402ac04e1ab"
+    },
+    {
+      "label": "mag7_usdc_debt_raw",
+      "contract": "0x17905db0e4a3514467539956c084180616ae7b8d",
+      "calldata": "0x1cdc762c0000000000000000000000000000000000000000000000000000000000000007",
+      "result_word": 0,
+      "sha256_decimal_ascii": "52d2fc1aa9174022c719a96ea56ae0d11374054bca430798490ef222a50d14d5"
+    },
+    {
+      "label": "base_level_1_queue_delay_s",
+      "contract": "0x2dc219e716793fb4b21548c0f009ba3af753ab01",
+      "calldata": "0xf80281fb0000000000000000000000000000000000000000000000000000000000000001",
+      "result_word": 1,
+      "sha256_decimal_ascii": "b045dd9c18caa8be1e17a4b902152cc1fd292b242b7b9dd74ba8c40896239424"
+    }
+  ]
+}

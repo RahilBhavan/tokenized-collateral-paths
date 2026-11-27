@@ -1,10 +1,12 @@
 """Check the read-only Solana reader against observed account and API outputs."""
 
+import base64
 from collections import Counter
 from fractions import Fraction
 import unittest
+from unittest.mock import patch
 
-from solana_pricing import EVIDENCE, Q60, chain_price, replay, routes
+from solana_pricing import EVIDENCE, FILE, Q60, chain_price, load, replay, routes
 
 
 class SolanaPricingTests(unittest.TestCase):
@@ -23,6 +25,32 @@ class SolanaPricingTests(unittest.TestCase):
                 if row["debt"] == asset:
                     return self.kamino["reserves"][row["debt_reserve"]]
         self.fail(f"No {asset} in {pool_prefix}")
+
+    def test_replay_rejects_account_owner_size_discriminator_and_missing(self):
+        key = self.kamino["routes"][0]["route_id"]
+        for defect, error in (
+            ("owner", "unexpected program owner"),
+            ("size", "Unexpected Reserve layout"),
+            ("discriminator", "Unexpected Reserve layout"),
+            ("missing", "Missing account"),
+        ):
+            with self.subTest(defect=defect):
+                saved = load(FILE, EVIDENCE)
+                index = saved["request"]["params"][0].index(key)
+                entries = saved["result"]["value"]
+                entry = entries[index]
+                if defect == "owner":
+                    entry["owner"] = "11111111111111111111111111111111"
+                elif defect == "missing":
+                    entries[index] = None
+                else:
+                    data = base64.b64decode(entry["data"][0])
+                    data = data[:-1] if defect == "size" else bytes([data[0] ^ 1]) + data[1:]
+                    entry["data"][0] = base64.b64encode(data).decode()
+                with patch("solana_pricing.load", side_effect=lambda name, directory:
+                           saved if name == FILE else load(name, directory)):
+                    with self.assertRaisesRegex(ValueError, error):
+                        replay(EVIDENCE)
 
     def test_inventory_and_slots(self):
         self.assertEqual(self.report["inventory_slot"], 474271402)
