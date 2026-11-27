@@ -1,8 +1,94 @@
 # Quality reviews
 
-The current round comes first. Round 1 is kept unchanged below as history.
+The current round comes first. Rounds 2 and 1 are kept unchanged below as history.
 
-# Round 2
+# Round 3 (final)
+
+- Rubric: v1
+- Reviewer: claude-opus-5-5. The builder was GPT-6.2 Sol, so the reviewer is from a different model family. This was an independent pass. It reran every check rather than relying on the round 2 conclusions.
+- Reviewed HEAD: `f9d26411231e41bb9540b07ee0258d424440c12a`, clean tree, equal to public `origin/main`
+- Reviewed at: 2026-11-27T04:52:35Z
+
+The reviewer wrote only `QUALITY.json` and this file. No commit, push, post, outreach, transaction, key, paid API, timer, Tenderly or subagent. The network reads were the documented keyless Base archive calls, nine extra MAG7 Spoke view calls at the existing pin, the pinned Aave V4 Spoke source from GitHub, the public Edel syndication record, the public GitHub page for the draft anchors, and the npm registry for `twitter-text@3.1.0`. There was no probing, operator or signer mapping, simulation or attack reproduction.
+
+## Scores
+
+| Dimension | Score | Why |
+| --- | ---: | --- |
+| Answer | 9 | The title and bold lead now give the plain split: 25 of 45 routes pass the feed's stock price through, 15 add a lending-side stock rule, 4 bound only the stock/debt ratio, 1 is unresolved, and no lending-layer wait was verified. The 2–5% and USD 10–30 widths sit next to it. Residual: the question asks "who", and the lead never names who sets the price. "Moving feed as the stock-price anchor" is still jargon. |
+| Evidence | 9 | Every number I recomputed matched a replay output, a pinned read or a primary source. The new MAG7 attribution holds against both state and source (below). Layers are kept apart. Residuals: RESULTS keeps a stale hedge ("a position may carry an earlier dynamic key") that the pinned state now rules out. Draft 5 credits Edel with "its actual value", which the available primary record does not show. |
+| Reproducibility | 9 | Clean public export: `--status`, `--fetch` (five pinned values, block hash `0x5003…3b5c`) and both suites pass, with explicit skips. Clean export plus authorized inputs: 23/23 checksums, byte-identical inventory, all four replays, private reconciliation, 26 Python and 9 Node tests, and `debt.json` and `coverage.json` byte-identical to the earlier verification run. Residual: the stock-only MAG7 claim used in Draft 2 depends on manual Foundry calls and is not covered by the scripted fetch or a test. |
+| Usefulness | 9 | Prior art is named with a delta. The cross-venue route-class, debt-size and control tables are something a risk team would cite. The MAG7 8.27M USDC is now shown to be borrowed in a pool where only stock reserves count as collateral, the strongest size figure available without borrower-level mapping. Residual: effective delays for the upstream immediate-effect setters are still mostly unverified. The revised brief excludes per-account mapping. An optional account-independent bound is listed. |
+| Completeness | 10 | Against the brief at this head, every deliverable is present: valuation paths across Morpho (Base and Ethereum), Kamino, Aave, Jupiter and the Aftermarket; wrapper, multiplier and debt-quote layers; institutions, roles, bounds and verified delays; both incidents; read-only viem and Python checks; trust tables; 12 pattern diagrams; a dated inventory with pins; five drafts; and this review. Nothing is half-built. The unresolved oracle is reported as unresolved. |
+| Documentation | 9 | README, METHOD, RESULTS, SOURCES, DECISIONS, PUBLICATION and evidence/README agree with the code and with each other on 23 / 29 / 45 / 25 / 15 / 4 / 1 / 22 / 15 / 8, on 8,272,284.261566 USDC and 86,400 s, and on the 9 + 17 skipped / 26 and 4 + 5 skipped / 9 test counts. Residual: HANDOFF, STATE and PUBLICATION still describe the repair as local work based on `e128b5a` awaiting review. It is published as `f9d2641`. |
+| Post kit | 9 | Five text-only drafts, one point each, each linked to a GitHub anchor that resolves (checked on the public page). Weighted lengths with the real URLs are 268 / 263 / 224 / 255 / 241, all valid and matching PUBLICATION. With no cards, the 20-word card rule holds. Draft 1 now carries the headline. Draft 2's stock-only claim is true at the pin. Residuals: Draft 5's "its actual value" attribution, and Draft 3 buries its point behind an opening fragment. |
+| Code | 9 | `route_controls.classify` has direct tests for every pattern, both Kamino branches, both v2 chains and unknown-pattern rejection, plus a fixture-backed cohort assertion. Input-dependent tests skip cleanly when the directory is absent and fail closed when it is present but broken. No dead or faked code was found. Residual: the Node fixture tests use a path relative to the working directory, so running them from outside the repository root skips all five while the inputs exist and still reports green. |
+
+**Overall = min = 9.** Only small wording, currency and coverage items remain. Every one has an owner and a fix in `QUALITY.json`.
+
+## What I ran
+
+I made two clean `git archive f9d2641` exports in my own scratch directory outside the repository. One had no inputs. The other had a copy of the authorized original inputs in the ignored `data/evidence/2026-11-26/`. For Node I linked an existing install whose `package-lock.json` is byte-identical to the tracked one, without modifying it. The environment was Python 3.14.8 and Node 24.22.0. The authorized replay ran under the shared workload gate.
+
+### Public tree, no original inputs
+
+| Command | Result |
+| --- | --- |
+| `python3 scripts/rebuild_public.py --status` | exit 0. 23 initial / 29 markets, 45 routes. Stock-side 15, ratio-only 4, none 25, unknown 1. Debt-quote bounds 22. 15 keys ≥100 units, 8 Morpho keys <1. NVDAc delta 0.01876331 USDC (1.238253 bps). MAG7 debt 8,272,284.261566 USDC, Level 1 delay 86,400 s |
+| `python3 scripts/rebuild_public.py --fetch` | exit 0. Base block 62,656,321, hash `0x500379a7…203b5c`, timestamp 2026-11-26T19:33:59Z. All five values match the manifest and analysis.json |
+| `python3 -m unittest discover -s scripts -v` | 26 run, 9 pass, 17 skipped with a message naming the missing directory |
+| `node --test <run>/*.test.mjs` | 9 tests, 4 pass, 5 skipped, 0 fail |
+| `cast-check.sh regularSession 0x1e2b…0b02 0xa035b1fe` (curl path) | exit 0. The result decodes to 143.58419809 USDC per NVDAc, the RESULTS regular-session quote |
+
+### Clean export with authorized original inputs (README "Exact historical replay")
+
+| Command | Result |
+| --- | --- |
+| `sha256sum -c ../../../evidence/2026-11-26/SHA256SUMS` | 23/23 OK, 0 failures |
+| `count_markets.py`, then `--inventory` and `cmp` | lower bound 23, decision `continue_broader_coverage`. Inventory byte-identical |
+| `check_coverage.py`, `check_coverage.py --debt-size` | exit 0 |
+| `read.mjs --replay`, `supplemental.mjs --replay`, `solana_pricing.py --replay`, `solana_supplemental.py --replay`, `check_pricing.py --evm-reader-dir …` | all exit 0 |
+| `rebuild_public.py --compare-private debt.json coverage.json` | `private_debt_and_route_aggregates_match: true` |
+| `python3 -m unittest discover -s scripts` | 26 OK, no skips. Also OK when run from outside the repository root |
+| `node --test <run>/*.test.mjs` from the repository root | 9 pass, 0 fail, 0 skipped |
+| Same `node --test` from `scripts/` | 4 pass, 5 skipped, exit 0, with the inputs present. See the code gap |
+| `debt.json`, `coverage.json` vs the earlier verification outputs | byte-identical |
+
+### Independent checks
+
+- **Route split.** I recomputed it from the per-route `control_classes` in the replayed `coverage.json` without using `rebuild_public.py`. A route counts as a stock rule if it has an anchor, reserve-validation or acceptance tag, as ratio-only if it has only the absolute pair-ratio tag, then unknown, then none. The result is 15 / 4 / 1 / 25 of 45. The 25 are Aave 8, Base direct 9, Midnight 3, Ethereum direct 1 and Ethereum selector 4. This matches the RESULTS table and the METHOD definitions.
+- **MAG7 stock-only eligibility vs allocation.** I re-read the Spoke at block 62,656,321 with viem over keyless PublicNode. The block hash matched. `getReserveCount()` = 9. Reserves 0–6 and 8 are `0xb200…` B20 stock tokens with factors 7,800 / 7,300 / 7,600 / 6,500 / 7,900 / 7,000 / 6,500 / 5,500 bps. Reserve 7 is Base USDC `0x8335…2913` at factor 0. All nine are at dynamic key 0. The pinned Aave V4 `Spoke.sol` (`c1856d5`) starts keys at 0 and increments on add. `_validateUpdateDynamicReserveConfig` requires `collateralFactor > 0` on any in-place update, so USDC's key 0 was created at 0 bps. Health accounting counts a reserve only if its factor is above 0. Stock-only collateral eligibility for the 8,272,284.261566 USDC therefore holds at the pin. RESULTS, HANDOFF and Draft 2 correctly leave per-stock and per-borrower allocation open.
+- **Arithmetic.** With 50-digit `Decimal`, 151.53047041 / 0.99987619 = 151.549233720627. The gap is 0.018763310627 USDC, or 1.238253 bps, so "about 2 cents" is a fair rounding. The README table sums are 16+3+1+5+4 = 29 keys and 5+0+1+5+4 = 15 at ≥100 units. The six pooled keys are Aave 1 and Kamino 5. The control widths (200–500 bps spot/TWAP, USD 10–30 GLXY and USD 3.00–10.32 FWDI bands, 2 h / 72 h selector challenges, USD 1.04 cap, 0.97–1.00 debt band) match SOLANA-PRICING and EVM-TRUST.
+- **Historical attribution.** The Edel syndication record for status 2072154468058022033 is dated 2026-07-01T03:04:58Z, author `edeldotfinance`. Its text reads "manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx, causing wGOOGLx collateral to be valued at approximately 78x its" and is truncated there. The full note body is not in the keyless response. RESULTS and SOURCES quote this correctly and credit the "should have been worth" comparison to CoinDesk. Draft 5 does not. The Ostium and Galaxy text is unchanged since round 1, which verified it.
+- **Post kit.** I checked `twitter-text@3.1.0` with each draft's actual URL: 268 / 263 / 224 / 255 / 241, all valid. All five anchors appear on the public GitHub RESULTS page.
+
+## Challenges to the conclusions
+
+1. **"Pass through" is the right headline.** It is fair only because METHOD excludes basic validity checks such as a positive answer, and RESULTS says so. Keep that qualifier next to the claim in any public summary.
+2. **Eligibility is not allocation.** The MAG7 result shows that only stocks could count as collateral at the pin. It does not show which stocks back the debt, the collateral mix when loans were made, or recoverability. The repo keeps that distinction everywhere I checked. Draft 2 keeps it too.
+3. **The brief was revised in the reviewed commit.** The original asked "who can change each input … what the timelock is". The revision asks for institutions, roles and verified delays, and excludes live signer or operator mapping. That matches the instructions for this round, so completeness is scored against it. Effective upstream delays remain the main open item for a risk reader, as noted under usefulness.
+
+**Private-disclosure gate.** The gate in BRIEF.md is preserved and HANDOFF records that it was not triggered. Nothing I read or re-read warrants it. A passive scan of the tracked files at this head found no local paths, email addresses, credential patterns or historical input bytes. Commit identities are a GitHub noreply address and a neutral history identity. These review files name no private paths or identifiers.
+
+## Residuals not counted against the project
+
+- Posting, and design approval of any future card, belong to Rahil. The MIT license, the public repository and the narrower public replay scope are already accepted.
+- Exact historical replay stays local because the historical Solana bytes and dated API captures can't be fetched again and lack redistribution rights.
+- Offchain publisher internals, signer sets, redemption-rate methods and per-account execution delays are outside public state or outside the brief.
+
+## Path to 10
+
+Every fix is in the `QUALITY.json` gaps and owned by an agent:
+
+1. Re-attribute Draft 5's comparison and lead Draft 3 with its claim.
+2. Name upstream price setters in the README lead and plain-word the anchor line.
+3. Remove the stale dynamic-key hedge and align the METHOD wording.
+4. Script and test the MAG7 eligibility reads in `--fetch`.
+5. Add a strict no-skip mode for the exact replay.
+6. Update the HANDOFF, STATE and PUBLICATION head references to `f9d2641`.
+7. Optionally add the account-independent AccessManager delay bound, through the disclosure gate.
+
+# Round 2 (historical)
 
 - Rubric: v1
 - Reviewer: claude-opus-5-5. The builder was GPT-6.2 Sol, so the reviewer is from a different model family. This was a fresh pass that did not rely on the round 1 conclusions.

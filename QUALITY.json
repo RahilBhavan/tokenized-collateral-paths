@@ -1,94 +1,195 @@
 {
   "rubric_version": 1,
-  "round": 2,
+  "round": 3,
   "reviewer": "claude-opus-5-5",
-  "reviewed_head": "b7412fd715096c433ada987ea4d5ea889d692026",
-  "reviewed_at": "2026-11-27T04:13:27Z",
+  "reviewed_head": "f9d26411231e41bb9540b07ee0258d424440c12a",
+  "reviewed_at": "2026-11-27T04:52:35Z",
   "scores": {
-    "answer": 8,
+    "answer": 9,
     "evidence": 9,
     "reproducibility": 9,
-    "usefulness": 8,
-    "completeness": 8,
-    "documentation": 8,
-    "post_kit": 7,
-    "code": 8
+    "usefulness": 9,
+    "completeness": 10,
+    "documentation": 9,
+    "post_kit": 9,
+    "code": 9
   },
-  "overall": 7,
+  "overall": 9,
   "gaps": [
     {
       "dimension": "post_kit",
-      "issue": "The kit has no draft that carries the project's headline answer: 15 of 45 routes had a lending-side check on the stock price, and none had a verified lending-layer waiting period. Draft 5 uses the 22 debt-quote bounds instead and ends on 'The stock mark follows its own rules.' A reader can't check that sentence. It also hides that 14 of those 22 routes (Kamino) do have stock-side checks and that the 8 Aave routes have none.",
-      "fix": "Replace Draft 5 with the headline as one claim, linked to RESULTS#where-the-rules-apply. Example: 'I traced 45 routes where a lender takes tokenized stock as collateral. 15 checked the stock price itself. None had a verified waiting period on ordinary price moves.' If the debt-bound angle is kept, make it one checkable claim, such as 'Aave's 8 stock routes cap the USDC debt price at $1.04 but pass the stock price through.' Re-run the twitter-text length check.",
+      "issue": "Draft 5 says 'Edel reported a wGOOGLx collateral mark of about 78× its actual value'. The public syndication record (2026-07-01T03:04:58Z) ends at 'valued at approximately 78x its', and SOURCES itself says the record cuts off after the multiple and that CoinDesk supplies the comparison to what the collateral should have been worth. The draft therefore credits Edel with words the repo's own evidence can't show.",
+      "fix": "Quote only what the record shows and credit the comparison to CoinDesk. For example: 'Edel said \"manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx\" caused wGOOGLx collateral to be \"valued at approximately 78x\". The conversion rate is a separate input from the stock price.' Re-run the HANDOFF length check.",
       "owner": "agent"
     },
     {
       "dimension": "post_kit",
-      "issue": "Draft 4 paraphrases Edel as 'manipulation of its wrapper exchange rate'. 'Its' reads as Edel's own wrapper. Edel's statement (syndication record, 2026-07-01T03:04:58Z) says 'manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx', and SOURCES documents wrapped xStocks as the issuer's wrapper product. The draft therefore implies an ownership, and possibly a fault, that the source does not state. The phrase 'valued at roughly 78×' also has no reference value.",
-      "fix": "Quote Edel directly and finish the comparison as Edel wrote it, e.g. 'Edel said \"manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx\" valued the collateral at about 78× its [Edel's wording].' Say nothing about which party's code or integration failed. Keep the link to RESULTS#edel-lending-wgooglx.",
+      "issue": "Minor wording issue. Draft 3 opens with 'About 2 cents more per NVDAc at the same Base block.' The reader doesn't learn what is higher than what until the third sentence, so the point isn't visible at a glance.",
+      "fix": "Lead with the claim, e.g. 'At the same Base block, Aave's NVDAc quote in USDC was about 2 cents higher than a direct Morpho market's. Aave priced USDC at $0.99988; the Morpho adapter fixes it at $1.' Re-run the length check.",
       "owner": "agent"
     },
     {
       "dimension": "answer",
-      "issue": "The README's bold lead counts the minority: 15 routes that 'anchored or screened the stock mark'. Both verbs are jargon, and the implication is never stated: 25 of 45 routes pass the published stock price into the loan with no lending-side stock check, 4 have only a stock/debt ratio sanity bound, and 1 is unknown. 'Screened' also groups very different controls: 200-500 bps spot/TWAP deviation checks sit with absolute USD heuristic bands as wide as 10-30 USD for GLXY. The title ('control different price inputs') is generic.",
-      "fix": "Lead with the plain split: '25 of 45 routes take the feed's stock price as-is; 15 add a lending-side check on it; 4 only sanity-check the stock-to-debt ratio; none had a verified waiting period on ordinary price moves.' Add one line giving the range of check widths from SOLANA-PRICING and RESULTS. Retitle around that answer.",
-      "owner": "agent"
-    },
-    {
-      "dimension": "completeness",
-      "issue": "Round 1 asked for holder addresses or controller types and their effective delays for the EVM roles that can change a price input. The repair added the institutional procedures and one pinned delay (Base DAO Level 1 queue, 86,400 s). Several rows still stop at role names: B20 OPERATOR_ROLE including the deprecated immediate setter, registry PAUSER_ROLE, the Chainlink EAC proxy owners, the direct execution delay for Aave AccessManager role 400, and the Ondo admin. For those roles it remains open whether the controller is a contract, a multisig with what threshold, or a timelock with what minimum delay. The brief's 'who' and 'what timelock' are therefore only partly answered.",
-      "fix": "Classify each controller by type at the existing pins using ordinary view calls: contract or EOA, Safe threshold, TimelockController getMinDelay, AccessManager getRoleAdmin/getTargetFunctionRole/execution delay. Publish the type and delay only, not signer identities. Before any public text, run each result through the BRIEF private-disclosure gate: an immediate-effect price control held by a single key on a live market goes to data/PRIVATE-DISCLOSURE.md and to Rahil, not into docs. Mark anything the evidence can't settle as open.",
-      "owner": "agent"
-    },
-    {
-      "dimension": "usefulness",
-      "issue": "The README, RESULTS and Draft 1 say the 8.27M USDC MAG7 debt 'can't separate stocks from other collateral'. That may be stronger than it needs to be. At the pin, the complete MAG7 reserve list is eight stock reserves plus USDC (reserve 7) with a 0 bps factor. If no position's dynamic configuration key gives a non-stock reserve a positive factor, the whole 8.27M is backed by stock collateral in aggregate. That is a much more citable figure than 'pool total'.",
-      "fix": "From the pinned Spoke state, check whether any non-stock reserve has a positive collateral factor under any dynamic configuration key that positions can still carry. If none does, state that the 8,272,284.261566 USDC is borrowed against stock collateral only, with the per-stock split still open. If one does, keep the current wording and say why.",
+      "issue": "The README asks 'who can change its price and how quickly?' The bold answer covers what the lender checks (25 / 15 / 4 / 1, no verified wait) but never names who sets the price. 'Who' only appears later, as a list of controls. 'Nine routes used a moving feed as the stock-price anchor' is jargon.",
+      "fix": "Add one plain sentence to the lead: the stock price is set upstream by the feed publisher (Chainlink or Pyth) and the issuer's shares-per-token multiplier (Coinbase, Ondo, Backed), and lenders mostly accept it. Reword the anchor line, e.g. 'Nine Kamino routes pin the price to a Chainlink-based reference, which itself moves with the market.'",
       "owner": "agent"
     },
     {
       "dimension": "evidence",
-      "issue": "The README says a clean checkout 'reproduces the principal counts'. In fact 23/29/45/15/15/4/25/8 are re-summed from authored analysis.json aggregates. Only five values are independently re-read from pinned Base RPC: the two MAG7 NVDAc and USDC legs, the direct Blue NVDAc price, MAG7 USDC debt, and the Level 1 delay. Inventory discovery, route classification and Solana state can't be rediscovered publicly. evidence/README.md states this correctly, but the README headline replay sentence blurs the three levels.",
-      "fix": "Add a three-row table in README#run-it: (1) pinned RPC re-read: NVDAc 151.53047041 and 0.99987619 legs, Blue raw price, 8,272,284.261566 USDC, 86,400 s; (2) arithmetic over authored aggregates: market, route, control and debt-bin counts; (3) exact private replay only: issuer matching, market discovery, Solana bytes, venue/API captures. Replace 'reproduces the principal counts' with 're-checks the arithmetic of the published counts'.",
-      "owner": "agent"
-    },
-    {
-      "dimension": "code",
-      "issue": "route_controls.classify maps venue patterns to the control tags behind the headline 15 / 4 / 25 / 1. It has no direct test. compare_private only checks that the replay agrees with analysis.json, and both are produced by this same function. No test covers the Kamino anchored-vs-unanchored branch, the Ethereum-vs-Base split of the 'v2' pattern, or the 'Unclassified route pattern' raise.",
-      "fix": "Add test_route_controls.py: one case per pattern asserting cohort and tags; the klend_scope branch with stock_scope_anchored true and false; the v2 pattern on chain 1 and on chain 8453; and assertRaises for an unknown pattern. Also add one fixture-backed assertion of specific routes' cohorts from the replay, e.g. Backpack MU to kamino_backpack and an xStocks route to kamino_xstocks.",
+      "issue": "RESULTS#aave-v4-base-stock-reserves still says 'A position may carry an earlier dynamic key.' At block 62,656,321 all nine MAG7 reserves had latest dynamic key 0 (re-read in this round), so no earlier key existed. This contradicts the new stock-only attribution two sections up. METHOD also calls the attribution 'a separate attribution check', which reads like scripted code, but it is a set of manual cast calls in SOURCES.",
+      "fix": "Replace the sentence with 'All nine reserves were at dynamic key 0 at the pin, so no position could carry an earlier key.' In METHOD, describe the attribution as the documented view calls in SOURCES#round-2-mag7-collateral-attribution, or as the scripted command once the reproducibility gap below is fixed.",
       "owner": "agent"
     },
     {
       "dimension": "reproducibility",
-      "issue": "In a clean public clone, `python3 -m unittest discover -s scripts` gives 7 errors (FileNotFoundError on data/evidence) and `node --test` gives 3 failures. These are input-dependent tests that fail instead of skipping. The README tells public users to run only test_rebuild_public.py, so this is documented, but a stranger running the conventional command sees red.",
-      "fix": "Guard the fixture-dependent Python classes with unittest.skipUnless(EVIDENCE exists) and the Node cases with { skip: !existsSync(...) }. Each skip message should name the missing ignored directory. The full suite then reports 3 Python passes and 4 Node passes, with the rest skipped, on a public clone, and unchanged counts on a hydrated one.",
+      "issue": "The MAG7 stock-only eligibility claim (RESULTS, HANDOFF and Draft 2) is outside the scripted public check. `rebuild_public.py --fetch` re-reads five values, but not the reserve count, reserve 7's underlying and key, or its collateral factor. A public user has to run manual Foundry cast commands that have no curl fallback, and no test covers the claim.",
+      "fix": "Add getReserveCount(), getReserve(7) and getDynamicReserveConfig(7,0) on the MAG7 Spoke at block 62,656,321 to evidence/2026-11-26/public-fetch.json and to `rebuild_public.py --fetch`. Assert count 9, the Base USDC underlying, key 0 and factor 0. Add a test that a changed value is rejected, matching test_fetch_stops_on_wrong_block. Update the README verification table to list eight pinned values.",
+      "owner": "agent"
+    },
+    {
+      "dimension": "code",
+      "issue": "The Node fixture tests find the inputs through a path relative to the working directory (data/evidence/2026-11-26). If the README's exact-replay `node --test` runs from any directory other than the repository root, all five input-dependent tests skip and the suite still reports success, with the inputs present. The Python tests resolve their path from __file__ and are not affected.",
+      "fix": "Add an opt-in strict mode, for example REQUIRE_HISTORICAL_INPUTS=1, that turns a missing-input skip into a failure in both runtimes. Set it in the README exact-replay block. Alternatively, pass the evidence directory explicitly through an environment variable that the README sets to an absolute path. Add one test for the strict branch.",
       "owner": "agent"
     },
     {
       "dimension": "documentation",
-      "issue": "Three small currency gaps. (1) HANDOFF still says 'The working tree is based on 3e61630 and ready for Astra's verification', but the repair is committed as b7412fd. (2) docs/README.md describes QUALITY.md as the first rubric review only. (3) The PUBLICATION 'Pre-repair local verification' table carries 13 Python / 2+4 public test counts, and the 'Round 1 candidate verification' section doesn't restate the current 23 / 9 / 3-public counts, so a reader has to reconcile them with HANDOFF. Lead paragraphs in RESULTS and evidence/README remain dense with qualifiers.",
-      "fix": "Update the HANDOFF first line to name the committed head. Change the docs/README.md QUALITY entry to 'rubric reviews, current round and history'. Add the current counts and commands to the PUBLICATION round 1 verification section, keeping the pre-repair table labelled historical. Tighten the RESULTS lead to one claim per sentence.",
+      "issue": "HANDOFF line 1 ('The local changes are based on public main e128b5a'), STATE ('Next, review the Round 2 repair against public main e128b5a') and PUBLICATION#round-2-repair-verification ('local work based on public main e128b5a'; 'Public main was verified at e128b5a') describe the repair as unpublished and awaiting review. It is published as f9d2641.",
+      "fix": "Name f9d2641 as the published repair and record the round 3 score. Make STATE's next action Rahil's posting decision plus any agent repairs from this list. Keep the e128b5a verification line as history.",
+      "owner": "agent"
+    },
+    {
+      "dimension": "usefulness",
+      "issue": "A risk lead's most decision-relevant open quantity is still mostly 'unverified': how fast the upstream immediate-effect setters can act. These are the B20 emergency setter, the registry pauser, the feed proxy owners, the Aave role-400 source replacement and the USDC cap setter. The revised brief excludes live signer or operator mapping, so per-account execution delays are out of scope. This is not counted as incomplete. A short account-independent bound is still possible.",
+      "fix": "Optional. Read only account-independent AccessManager views at the existing Base pin (getTargetAdminDelay and isTargetClosed for the Spoke configurator target, getRoleGrantDelay(400)), and pass the results through the BRIEF private-disclosure gate before any public text. If this isn't pursued, add one RESULTS sentence: per-account execution delays need holder mapping, which the brief excludes.",
       "owner": "agent"
     }
   ],
   "rahil_decisions": [
-    "Exact public replay scope: accept the narrower public replay (authored-aggregate arithmetic plus five pinned Base reads, with exact historical replay private) or keep publication held until the historical Solana and API inputs can be replayed publicly. This is not scored against the project.",
-    "Which X drafts to post, if any, the public evidence URL that replaces the local RESULTS links, and the posting itself.",
-    "Design approval of any card or image if the text-only kit later adds one.",
-    "Already authorized and not scored: MIT code license, and GitHub publication by Astra after the gates pass. During that gate Astra should also confirm that the tracked BRIEF.md, which contains internal workflow and authority notes, is meant to be public."
+    "Which X drafts to post, if any, and the posting itself. The drafts now link to resolving public GitHub anchors. Not scored.",
+    "Design approval of any card or image if the text-only kit later adds one. Not scored.",
+    "Resolved since round 2: Rahil accepted the narrower public replay scope (authored-aggregate arithmetic plus pinned keyless Base reads; exact historical replay stays local because of availability and redistribution rights). Already authorized and not scored: the MIT code license and the public GitHub repository.",
+    "Transparency note, no decision required: BRIEF.md was rewritten in the reviewed commit f9d2641. The rewrite replaced internal workflow notes and narrowed 'who can change each input / what the timelock is' to institutions, protocol roles and verified delays, and excluded live signer or operator mapping. This round scores against the revised brief as instructed. If the narrowing was not Rahil's intent, the usefulness gap above becomes a completeness gap."
   ],
+  "round_2_gap_status": [
+    {
+      "dimension": "post_kit",
+      "issue": "No draft carried the headline answer",
+      "status": "fixed: Draft 1 is the full 25 / 15 / 4 / 1 split, linked to RESULTS#where-the-rules-apply"
+    },
+    {
+      "dimension": "post_kit",
+      "issue": "Draft 4 Edel attribution ('its wrapper exchange rate', no reference value)",
+      "status": "partly fixed: now Draft 5, quotes Edel directly, but adds 'its actual value', which the available primary record does not contain (see round 3 gap)"
+    },
+    {
+      "dimension": "answer",
+      "issue": "Minority framing and jargon in the README lead",
+      "status": "fixed: leads with 25 of 45 and gives the 2–5% and USD 10–30 widths; minor 'who' and jargon residue (see round 3 gap)"
+    },
+    {
+      "dimension": "completeness",
+      "issue": "Controller types and effective delays",
+      "status": "rescoped: the revised brief excludes live signer or operator mapping; verified delays and institutional procedures are reported. Residual moved to usefulness as optional"
+    },
+    {
+      "dimension": "usefulness",
+      "issue": "MAG7 8.27M attribution",
+      "status": "fixed and independently re-read: 9 reserves, 8 stocks, USDC ID 7 at key 0 with 0 bps; pinned Spoke source forbids updating a key to 0, so key 0 was created at 0"
+    },
+    {
+      "dimension": "evidence",
+      "issue": "Public 'reproduces the principal counts' overclaim",
+      "status": "fixed: README three-row verification table"
+    },
+    {
+      "dimension": "code",
+      "issue": "route_controls.classify had no direct test",
+      "status": "fixed: test_route_controls.py covers every pattern, both klend_scope branches, both v2 chains and unknown-pattern rejection, plus a fixture-backed Kamino cohort test"
+    },
+    {
+      "dimension": "reproducibility",
+      "issue": "Fixture tests errored instead of skipping in a public clone",
+      "status": "fixed: 9 Python passes with 17 explicit skips and 4 Node passes with 5 skips on a clean public export; a working-directory edge case remains (see round 3 code gap)"
+    },
+    {
+      "dimension": "documentation",
+      "issue": "HANDOFF head, docs index entry and PUBLICATION counts",
+      "status": "docs index and PUBLICATION counts fixed; the HANDOFF, STATE and PUBLICATION head references are stale again after publication (see round 3 gap)"
+    }
+  ],
+  "round_2": {
+    "reviewer": "claude-opus-5-5",
+    "reviewed_head": "b7412fd715096c433ada987ea4d5ea889d692026",
+    "reviewed_at": "2026-11-27T04:13:27Z",
+    "scores": {
+      "answer": 8,
+      "evidence": 9,
+      "reproducibility": 9,
+      "usefulness": 8,
+      "completeness": 8,
+      "documentation": 8,
+      "post_kit": 7,
+      "code": 8
+    },
+    "overall": 7
+  },
   "round_1_gap_status": [
-    {"dimension": "post_kit", "issue": "Draft 1 mixed-unit sum and Morpho-only framing", "status": "fixed"},
-    {"dimension": "post_kit", "issue": "Draft 2 gap not visible; Draft 5 no takeaway", "status": "partly fixed: Draft 2 fixed; Draft 5 replaced but its takeaway is still not checkable (see round 2 gap)"},
-    {"dimension": "usefulness", "issue": "No named prior art or delta", "status": "fixed"},
-    {"dimension": "usefulness", "issue": "Size outside Morpho not tabulated; no materiality count", "status": "fixed: 29-key table and 15 of 29 at the 100-unit floor"},
-    {"dimension": "completeness", "issue": "Role holders and effective delays", "status": "partly fixed: institutional procedures and the 86,400 s Level 1 delay added; controller types for several immediate-effect roles open"},
-    {"dimension": "answer", "issue": "Jargon one-liner listing examples", "status": "fixed to a count; residual jargon and minority framing (see round 2 gap)"},
-    {"dimension": "evidence", "issue": "Edel wording and magnitude", "status": "fixed in RESULTS and SOURCES; Draft 4 paraphrase introduces an attribution issue"},
-    {"dimension": "evidence", "issue": "B20 deprecated qualifier; Ostium mirror label", "status": "fixed"},
-    {"dimension": "code", "issue": "Debt-size and decoder rejection tests", "status": "fixed"},
-    {"dimension": "documentation", "issue": "Disclosure-gate outcome; dense prose", "status": "gate outcome fixed; prose partly tightened"},
-    {"dimension": "reproducibility", "issue": "Spot check needed Foundry", "status": "fixed: curl fallback, verified in this round"}
+    {
+      "dimension": "post_kit",
+      "issue": "Draft 1 mixed-unit sum and Morpho-only framing",
+      "status": "fixed"
+    },
+    {
+      "dimension": "post_kit",
+      "issue": "Draft 2 gap not visible; Draft 5 no takeaway",
+      "status": "partly fixed: Draft 2 fixed; Draft 5 replaced but its takeaway is still not checkable (see round 2 gap)"
+    },
+    {
+      "dimension": "usefulness",
+      "issue": "No named prior art or delta",
+      "status": "fixed"
+    },
+    {
+      "dimension": "usefulness",
+      "issue": "Size outside Morpho not tabulated; no materiality count",
+      "status": "fixed: 29-key table and 15 of 29 at the 100-unit floor"
+    },
+    {
+      "dimension": "completeness",
+      "issue": "Role holders and effective delays",
+      "status": "partly fixed: institutional procedures and the 86,400 s Level 1 delay added; controller types for several immediate-effect roles open"
+    },
+    {
+      "dimension": "answer",
+      "issue": "Jargon one-liner listing examples",
+      "status": "fixed to a count; residual jargon and minority framing (see round 2 gap)"
+    },
+    {
+      "dimension": "evidence",
+      "issue": "Edel wording and magnitude",
+      "status": "fixed in RESULTS and SOURCES; Draft 4 paraphrase introduces an attribution issue"
+    },
+    {
+      "dimension": "evidence",
+      "issue": "B20 deprecated qualifier; Ostium mirror label",
+      "status": "fixed"
+    },
+    {
+      "dimension": "code",
+      "issue": "Debt-size and decoder rejection tests",
+      "status": "fixed"
+    },
+    {
+      "dimension": "documentation",
+      "issue": "Disclosure-gate outcome; dense prose",
+      "status": "gate outcome fixed; prose partly tightened"
+    },
+    {
+      "dimension": "reproducibility",
+      "issue": "Spot check needed Foundry",
+      "status": "fixed: curl fallback, verified in this round"
+    }
   ],
   "round_1": {
     "reviewer": "claude-opus-5-5",
@@ -108,7 +209,20 @@
     "overall": 5
   },
   "history": [
-    {"round": 1, "overall": 5, "head": "b9f74ac8e85d1d60964c01d0d92d7aa8f5a554ed"},
-    {"round": 2, "overall": 7, "head": "b7412fd715096c433ada987ea4d5ea889d692026"}
+    {
+      "round": 1,
+      "overall": 5,
+      "head": "b9f74ac8e85d1d60964c01d0d92d7aa8f5a554ed"
+    },
+    {
+      "round": 2,
+      "overall": 7,
+      "head": "b7412fd715096c433ada987ea4d5ea889d692026"
+    },
+    {
+      "round": 3,
+      "overall": 9,
+      "head": "f9d26411231e41bb9540b07ee0258d424440c12a"
+    }
   ]
 }
