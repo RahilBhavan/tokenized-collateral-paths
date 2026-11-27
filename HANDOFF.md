@@ -16,6 +16,8 @@ Astra reproduced the saved inventory byte-for-byte, the 29-market and 45-route j
 
 The survey covers the deployments and issuer addresses listed in the method. Open leads include Teller's canonical funded pool IDs. One NVDAc market has a reproducible oracle quote with unresolved implementation details. A separate NVDAc market returned a holiday error and a numeric quote at the regular-session pin. Some deployment-specific administrative delays and offchain publication rules remain unknown. Solana historical replay uses saved finalized account bytes. Jupiter activity also uses separately timed API data. Pooled debt cannot be allocated to individual stock reserves from these observations. [Scope and open leads](docs/RESULTS.md#discovery-bounds-and-remaining-leads)
 
-## Rahil's decision
+## Publication and remaining review
 
-The project ends here. Rahil decides whether to publish, which draft to use, and what public evidence URL to provide. The local links in the drafts are for editorial verification. All project commits and drafts are local. [Five draft posts](posts/DRAFTS.md)
+The verification described above used the original private inputs. The first rubric review remains open for its separate repair. Astra alone has conditional GitHub publication authority. The public candidate excludes private replay inputs. The passive prepublication pass found no material that triggered the private-disclosure gate. See the [publication audit](docs/PUBLICATION.md) for scope and residual limits.
+
+Rahil retains the decision on any X draft and its public evidence URL. [Five draft posts](posts/DRAFTS.md)

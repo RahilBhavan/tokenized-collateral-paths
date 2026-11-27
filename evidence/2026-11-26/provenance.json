@@ -1,0 +1,403 @@
+{
+  "aave-proposal.json": {
+    "kind": "Governance proposal factual projection",
+    "accessed": "2026-11-26",
+    "sha256": "6ace67293d11e04750996765de586322876f8a3d9eec26c6a25b4d83cd732a3e",
+    "urls": [
+      "https://governance.aave.com/t/arfc-expand-coinbase-tokenized-equities-on-base/26441.json"
+    ],
+    "retrieved_at": "2026-11-26T19:52:35+00:00"
+  },
+  "aave-rpc.json": {
+    "kind": "Pinned EVM RPC observations",
+    "accessed": "2026-11-26",
+    "sha256": "62e514f98ec259ef171f93be08663106fe692343d2bf32e6acf2f6b13e0200b7",
+    "urls": [
+      "https://base-rpc.publicnode.com"
+    ],
+    "retrieved_at": "2026-11-26T19:50:17+00:00"
+  },
+  "euler-rpc.json": {
+    "kind": "Pinned EVM RPC observations",
+    "accessed": "2026-11-26",
+    "sha256": "9d0ca68c13e0875f6a4da70d77bab4a021623dceec8163d8f5da49bfb5434ae2",
+    "urls": [
+      "https://app.euler.finance/positions/0xAD31be884B0A20237077820318a74a02A449095C/0x69ebF644533655B5D3b6455e8E47ddE21b5993f1?network=ethereum&spy=0xF06016D822943C42e3Cb7FC3a6A3B1889C1045f8",
+      "https://ethereum-rpc.publicnode.com"
+    ],
+    "retrieved_at": "2026-11-26T19:52:21+00:00"
+  },
+  "inventory.json": {
+    "kind": "Project-generated inventory from the dated inputs",
+    "accessed": "2026-11-26",
+    "sha256": "1fd97c6b920d2361baae62258a0c4e51a044c89a0962f677c91af6785cec7f9d",
+    "urls": [],
+    "rebuild": "python3 scripts/count_markets.py --inventory"
+  },
+  "issuer-identities.json": {
+    "kind": "Issuer/API projections and an address-book excerpt",
+    "accessed": "2026-11-26",
+    "sha256": "1bcb2fa27156bfa203c0821180ff6fe2162ff028c5b6c9ee72a30891e55f4531",
+    "urls": [
+      "https://api.xstocks.fi/api/v2/public/assets/AAPLx",
+      "https://api.xstocks.fi/api/v2/public/assets/CRCLx",
+      "https://api.xstocks.fi/api/v2/public/assets/GOOGLx",
+      "https://api.xstocks.fi/api/v2/public/assets/HOODx",
+      "https://api.xstocks.fi/api/v2/public/assets/METAx",
+      "https://api.xstocks.fi/api/v2/public/assets/MSTRx",
+      "https://api.xstocks.fi/api/v2/public/assets/NVDAx",
+      "https://api.xstocks.fi/api/v2/public/assets/QQQx",
+      "https://api.xstocks.fi/api/v2/public/assets/SPYx",
+      "https://api.xstocks.fi/api/v2/public/assets/TSLAx",
+      "https://app.ondo.finance/assets/aaplon",
+      "https://app.ondo.finance/assets/amznon",
+      "https://app.ondo.finance/assets/crclon",
+      "https://app.ondo.finance/assets/googlon",
+      "https://app.ondo.finance/assets/metaon",
+      "https://app.ondo.finance/assets/msfton",
+      "https://app.ondo.finance/assets/nvdaon",
+      "https://app.ondo.finance/assets/qqqon",
+      "https://app.ondo.finance/assets/spcxon",
+      "https://app.ondo.finance/assets/spyon",
+      "https://app.ondo.finance/assets/tslaon",
+      "https://governance.aave.com/t/arfc-deploy-aave-v4-on-base/25427.json",
+      "https://governance.aave.com/t/coinbase-b20-equities-on-base-assessments/25690.json",
+      "https://governance.aave.com/t/direct-to-aip-asset-listing-spcxc-to-the-aave-v4-equities-hub-on-base/25850.json",
+      "https://raw.githubusercontent.com/bgd-labs/aave-address-book/main/src/AaveV4Base.sol",
+      "https://wallet.backpack.exchange/tokenized-stocks/assets",
+      "https://www.base.org/assets"
+    ]
+  },
+  "jupiter-api.json": {
+    "kind": "Dated lending API projection",
+    "accessed": "2026-11-26",
+    "sha256": "8b3bca19427a19136b3bcd3fbca2f7fdae644abb6ff52649ab0747010917a367",
+    "urls": [
+      "https://lite-api.jup.ag/lend/v1/borrow/vaults"
+    ],
+    "retrieved_at": "2026-11-26T19:50:08+00:00"
+  },
+  "kamino-api.json": {
+    "kind": "Dated market and reserve API projection",
+    "accessed": "2026-11-26",
+    "sha256": "8950270c3e9a5bcfb763f4ddad9d79460bb7ffe268b0217786be0cf6f3ad9064",
+    "urls": [
+      "https://api.kamino.finance/kamino-market/4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy/reserves/metrics",
+      "https://api.kamino.finance/kamino-market/5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua/reserves/metrics",
+      "https://api.kamino.finance/kamino-market/8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr/reserves/metrics",
+      "https://api.kamino.finance/v2/kamino-market"
+    ]
+  },
+  "loopscale-api.json": {
+    "kind": "Dated lending quote API projection",
+    "accessed": "2026-11-26",
+    "sha256": "b74a105e68c5c893a55d0b74598e62c00bdb0abd1bccae38708710020ad93358",
+    "urls": [
+      "https://tars.loopscale.com/v1/markets/quote"
+    ],
+    "retrieved_at": "2026-11-26T19:52:36+00:00"
+  },
+  "morpho-api.json": {
+    "kind": "Dated GraphQL response projection",
+    "accessed": "2026-11-26",
+    "sha256": "b18f9d47a1363d46ea1fb526097151a1e9b19c62e856c0e96b2b375ca447b1cb",
+    "urls": [
+      "https://api.morpho.org/graphql"
+    ]
+  },
+  "morpho-rpc.json": {
+    "kind": "Pinned EVM RPC observations",
+    "accessed": "2026-11-26",
+    "sha256": "093458554b01022576c581a87050d556689a7a22fb32fef68bd97d8935521328",
+    "urls": [
+      "https://base-rpc.publicnode.com",
+      "https://ethereum-rpc.publicnode.com"
+    ],
+    "retrieved_at": "2026-11-26T19:50:19+00:00"
+  },
+  "solana-rpc.json.gz": {
+    "kind": "Finalized Solana account bytes",
+    "accessed": "2026-11-26",
+    "sha256": "7023e99cd47babd5c44ce63a50f82927eea5a6d80acd08fa2de73916ea35b068",
+    "urls": [
+      "https://api.mainnet-beta.solana.com"
+    ],
+    "retrieved_at": "2026-11-26T19:50:18+00:00"
+  },
+  "evm-pricing-rpc.json": {
+    "kind": "Pinned EVM RPC observations",
+    "accessed": "2026-11-26",
+    "sha256": "b9ca25f866b3e3b2258c54bd599cc7172059bb5a59bd2119a69af72210065800",
+    "urls": [
+      "https://base-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ]
+  },
+  "evm-pricing-sources.json": {
+    "kind": "Deployed-code references and source digests",
+    "accessed": "2026-11-26",
+    "sha256": "aa7855576b9db9cbc575ba46bc43b5c71195e30a094106b904ce9e47ae8b84ba",
+    "urls": [
+      "https://basescan.org/address/0xe0ae3137a30393410b595e1c1d572a1449a969ea#code",
+      "https://etherscan.io/address/0x4d2ec03e519470a66a3cf5bb780cb2373c3ee6c8#code",
+      "https://etherscan.io/address/0x7e5a0f4a0ca67d283469b2dbcde13bf7fe08e253#code",
+      "https://etherscan.io/address/0x9BC39DB6fbB44B91a48b8D5A6C208B82B1741bE6#code",
+      "https://etherscan.io/address/0xe495fb2dc9e142c8cf86efccebb0097fdebb33a4#code",
+      "https://etherscan.io/address/0xeccf43900d96c79fb36122818b42f40bde01597c#code",
+      "https://sourcify.dev/server/v2/contract/8453/0x1e2b20b4703f97710c2600ea73179c6cd1e00b02?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x24dc11055aa5b2c5692e4b77d7285c4f0fd9cf99?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x4752b27dfc1931eb9a5dfefc7fbc9d0af9020dc7?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x4f698c04d01d9cebcdd9494c189abdd6c5453f84?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x52ce337ec871ec8f3490285b70a42aab07814769?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x5a4ceb3240d50a16a8bbbbc0f72c53018b8e38be?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x9079857a2b5fffc3d87052b11b866a185b4a6483?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0xc7d0f8dcc1f860ca752054c59ea82ba2a5aab50c?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0xecc5c9bf18cb2cfc94c2f7eff8bdd5837a60ab0e?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0xfdd26bc94502a281f333e9593501d9a3c5a9905c?fields=compilation,sources"
+    ],
+    "source_sha256": {
+      "MetaOracleDeviationTimelock.sol": "df7900bc6763ef9ed77f62c099fb7dc9429d2ac7c0628791b26418404096d3c6",
+      "SyntheticSharesOracle.sol": "b71609d00fb2bbc885e1e28c171d09d562776f42cbb22ed773051ec57bc593ac",
+      "AftermarketOracle.sol": "540d00bdbf48dc9bb6ca1be5996c5904fcbbe125b800af4358e739e68e14ee27",
+      "TradingCalendar.sol": "28639d755a456026f019ac0f2de3a7b2981dc5004a55bc99998290ec8423aedc",
+      "OracleRegistry.sol": "21e53dfe5b4aa67d34cfb0b72948e5a85b5518cee0dfe14a604308aa7cc07097",
+      "MorphoChainlinkOracleV2.sol (eight Base adapters and both Ethereum legs)": "c8b4ca1b94aec573fb14a7b1de76f3890c7e08b6b2b38d96afbd722c59b85321"
+    }
+  },
+  "jupiter-pricing-api.json": {
+    "kind": "Dated lending and oracle API projection",
+    "accessed": "2026-11-26",
+    "sha256": "14faed4f52ca6e5b7122ef3b41c233e5ba0747062fc3caddcc9e164aede7c9dd",
+    "urls": [
+      "https://lite-api.jup.ag/lend/v1/borrow/vaults"
+    ],
+    "retrieved_at": "2026-11-26T20:21:22+00:00"
+  },
+  "solana-pricing.json.gz": {
+    "kind": "Finalized Solana account bytes",
+    "accessed": "2026-11-26",
+    "sha256": "e6f6bf229966d066f72174b17728695a0bea34619016120b772b70756fb86a6d",
+    "urls": [
+      "https://api.mainnet-beta.solana.com"
+    ],
+    "retrieved_at": "2026-11-26T20:21:22+00:00"
+  },
+  "morpho-coverage.json": {
+    "kind": "Dated issuer and market API projections and pinned EVM reads",
+    "accessed": "2026-11-26",
+    "sha256": "ed2cbc53a3131ccdd8b60dd83741cf33bfc930131f3d736c03adaba2ad5eef52",
+    "urls": [
+      "https://api.morpho.org/graphql",
+      "https://api.xstocks.fi/api/v2/public/assets?page=0",
+      "https://api.xstocks.fi/api/v2/public/assets?page=1",
+      "https://api.xstocks.fi/api/v2/public/assets?page=10",
+      "https://api.xstocks.fi/api/v2/public/assets?page=11",
+      "https://api.xstocks.fi/api/v2/public/assets?page=2",
+      "https://api.xstocks.fi/api/v2/public/assets?page=3",
+      "https://api.xstocks.fi/api/v2/public/assets?page=4",
+      "https://api.xstocks.fi/api/v2/public/assets?page=5",
+      "https://api.xstocks.fi/api/v2/public/assets?page=6",
+      "https://api.xstocks.fi/api/v2/public/assets?page=7",
+      "https://api.xstocks.fi/api/v2/public/assets?page=8",
+      "https://api.xstocks.fi/api/v2/public/assets?page=9",
+      "https://eth.drpc.org",
+      "https://raw.githubusercontent.com/ondoprotocol/ondo-global-markets-token-list/main/tokenlist.json",
+      "https://superstate.com/assets/sbet"
+    ],
+    "retrieved_at": "2026-11-26T20:31:32+00:00"
+  },
+  "strcx-coverage.json": {
+    "kind": "Dated issuer/API projections and finalized Solana account bytes",
+    "accessed": "2026-11-26",
+    "sha256": "8ecd525dc7cdf580833c78c8c7123309ef18018f897bfbf33f90f8c41ba684bc",
+    "urls": [
+      "https://api.kamino.finance/kamino-market/B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD/reserves/metrics",
+      "https://api.kamino.finance/v2/kamino-market",
+      "https://api.mainnet-beta.solana.com",
+      "https://api.xstocks.fi/api/v2/public/assets/STRCx",
+      "https://solscan.io/address/Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH"
+    ],
+    "retrieved_at": "2026-11-26T20:32:28+00:00"
+  },
+  "superstate-coverage.json": {
+    "kind": "Dated issuer/API projections and finalized Solana account bytes",
+    "accessed": "2026-11-26",
+    "sha256": "2d5139c24fa596efd4d3cf8592c1d09bc55cf6050b8c792ff37323ce9c16cec2",
+    "urls": [
+      "https://api.kamino.finance/kamino-market/CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw/reserves/metrics",
+      "https://api.kamino.finance/v2/kamino-market",
+      "https://api.mainnet-beta.solana.com",
+      "https://etherscan.io/address/0x139c3d0d52c58FD1ea10b44981Aaf21976F7FF51",
+      "https://lineascan.build/address/0x139c3d0d52c58FD1ea10b44981Aaf21976F7FF51",
+      "https://solscan.io/address/2HehXG149TXuVptQhbiWAWDjbbuCsXSAtLTB5wc2aajK",
+      "https://solscan.io/address/3DBudkWQNbXGAjzEAtpjMKorb76sjozcHCzc8ZtkHDAQ",
+      "https://solscan.io/address/7GzQgf6DPo6ZANjnbhe9tNCpkGTv3zqHbsDx74jyQf9",
+      "https://superstate.com/assets/exod",
+      "https://superstate.com/assets/fwdi",
+      "https://superstate.com/assets/glxy",
+      "https://superstate.com/assets/sbet"
+    ],
+    "retrieved_at": "2026-11-26T20:30:57+00:00"
+  },
+  "midnight-coverage.json": {
+    "kind": "Dated market and position API projection and pinned EVM reads",
+    "accessed": "2026-11-26",
+    "sha256": "c97539d945f6784893644263c7e5ae9646d9b24edb4e519e708d6b2a519edbbd",
+    "urls": [
+      "https://api.morpho.org/v0/midnight/markets/0x0309374bf4484c91b96b749eb39e0110d3bf18afb617161fcb6f245e2097e711/positions?debt_gte=1&limit=5",
+      "https://api.morpho.org/v0/midnight/markets/0x360146c649059bdbd396a2bffe4160c28de5a816873812df1867ece7d3a81476/positions?debt_gte=1&limit=5",
+      "https://api.morpho.org/v0/midnight/markets/0xc5a22d34eb6d213a1a33093775a5b791bdae4fec394525a5616d036dff2ee1cf/positions?debt_gte=1&limit=5",
+      "https://api.morpho.org/v0/midnight/markets/0xd49ed986378153a934fb2c7aa0377db8a156e9b536c2463e61dc459d0348f942/positions?debt_gte=1&limit=5",
+      "https://api.morpho.org/v0/midnight/markets?chain_ids=1%2C8453&active_only=true&total_units_gte=1&limit=1000",
+      "https://base-rpc.publicnode.com"
+    ],
+    "retrieved_at": "2026-11-26T20:36:35+00:00"
+  },
+  "supplemental-evm-rpc.json": {
+    "kind": "Pinned EVM RPC observations",
+    "accessed": "2026-11-26",
+    "sha256": "1e9aec0dd5a4cb8a3f1bef7500b4ad4e3cc22af796ef70a8e14f5c22f461035b",
+    "urls": [
+      "https://base-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ]
+  },
+  "supplemental-evm-sources.json": {
+    "kind": "Deployed-code references and source digests",
+    "accessed": "2026-11-26",
+    "sha256": "6f010d9d5f0e9cc15f2bb6f7606e2bc007044884b6fdd71df5658c9654414dac",
+    "urls": [
+      "https://sourcify.dev/server/v2/contract/1/0x23158237799f082b411dc78ff508d86ddc04cbd1?fields=compilation,sources,abi,deployment",
+      "https://sourcify.dev/server/v2/contract/1/0xc353ac4b425f818ad87e228bf816e15c2173ac07?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x4429112b3c00b40cf295db81cfcde39d7d5adc1d?fields=compilation,sources,abi,deployment",
+      "https://sourcify.dev/server/v2/contract/8453/0x4752b27dfc1931eb9a5dfefc7fbc9d0af9020dc7?fields=compilation,sources,abi,deployment",
+      "https://sourcify.dev/server/v2/contract/8453/0x6526ae6797a76123638b863aee4dd27ba4e4b27d?fields=compilation,sources",
+      "https://sourcify.dev/server/v2/contract/8453/0x9079857a2b5fffc3d87052b11b866a185b4a6483?fields=compilation,sources,abi,deployment",
+      "https://sourcify.dev/server/v2/contract/8453/0xadedd8ab6de832766fedf0fac4992e5c4d3ea18a?fields=compilation,sources,abi,deployment"
+    ],
+    "source_sha256": [
+      {
+        "url": "https://sourcify.dev/server/v2/contract/1/0x23158237799f082b411dc78ff508d86ddc04cbd1?fields=compilation,sources,abi,deployment",
+        "files": {
+          "IOracle.sol": {
+            "sha256": "757c9870385af7a880cb12ae47b4aba8a936bab4a7bdeff50647d605237fc178"
+          },
+          "VaultLib.sol": {
+            "sha256": "39c06adb7cd787cf783bb9e44dd17851190ad95ea4414eb074a50b88aad1fdba"
+          },
+          "MorphoChainlinkOracleV2.sol": {
+            "sha256": "c8b4ca1b94aec573fb14a7b1de76f3890c7e08b6b2b38d96afbd722c59b85321"
+          },
+          "ChainlinkDataFeedLib.sol": {
+            "sha256": "82b18d00ba9c278686f5483df5ca3881f3bc2200d7532500c80b7ea81359ae06"
+          }
+        }
+      },
+      {
+        "url": "https://sourcify.dev/server/v2/contract/8453/0x4752b27dfc1931eb9a5dfefc7fbc9d0af9020dc7?fields=compilation,sources,abi,deployment",
+        "files": {
+          "IOracle.sol": {
+            "sha256": "757c9870385af7a880cb12ae47b4aba8a936bab4a7bdeff50647d605237fc178"
+          },
+          "VaultLib.sol": {
+            "sha256": "39c06adb7cd787cf783bb9e44dd17851190ad95ea4414eb074a50b88aad1fdba"
+          },
+          "MorphoChainlinkOracleV2.sol": {
+            "sha256": "c8b4ca1b94aec573fb14a7b1de76f3890c7e08b6b2b38d96afbd722c59b85321"
+          },
+          "ChainlinkDataFeedLib.sol": {
+            "sha256": "82b18d00ba9c278686f5483df5ca3881f3bc2200d7532500c80b7ea81359ae06"
+          }
+        }
+      },
+      {
+        "url": "https://sourcify.dev/server/v2/contract/8453/0x9079857a2b5fffc3d87052b11b866a185b4a6483?fields=compilation,sources,abi,deployment",
+        "files": {
+          "IOracle.sol": {
+            "sha256": "757c9870385af7a880cb12ae47b4aba8a936bab4a7bdeff50647d605237fc178"
+          },
+          "VaultLib.sol": {
+            "sha256": "39c06adb7cd787cf783bb9e44dd17851190ad95ea4414eb074a50b88aad1fdba"
+          },
+          "MorphoChainlinkOracleV2.sol": {
+            "sha256": "c8b4ca1b94aec573fb14a7b1de76f3890c7e08b6b2b38d96afbd722c59b85321"
+          },
+          "ChainlinkDataFeedLib.sol": {
+            "sha256": "82b18d00ba9c278686f5483df5ca3881f3bc2200d7532500c80b7ea81359ae06"
+          }
+        }
+      },
+      {
+        "url": "https://sourcify.dev/server/v2/contract/8453/0x4429112b3c00b40cf295db81cfcde39d7d5adc1d?fields=compilation,sources,abi,deployment",
+        "files": {
+          "IOracle.sol": {
+            "sha256": "757c9870385af7a880cb12ae47b4aba8a936bab4a7bdeff50647d605237fc178"
+          },
+          "VaultLib.sol": {
+            "sha256": "39c06adb7cd787cf783bb9e44dd17851190ad95ea4414eb074a50b88aad1fdba"
+          },
+          "MorphoChainlinkOracleV2.sol": {
+            "sha256": "c8b4ca1b94aec573fb14a7b1de76f3890c7e08b6b2b38d96afbd722c59b85321"
+          },
+          "ChainlinkDataFeedLib.sol": {
+            "sha256": "82b18d00ba9c278686f5483df5ca3881f3bc2200d7532500c80b7ea81359ae06"
+          }
+        }
+      },
+      {
+        "url": "https://sourcify.dev/server/v2/contract/8453/0xadedd8ab6de832766fedf0fac4992e5c4d3ea18a?fields=compilation,sources,abi,deployment",
+        "files": {
+          "Midnight.sol": {
+            "sha256": "52682c51aef502c75962d62ac0d723421fb57a585748b467d3a543136e164f8f"
+          },
+          "IdLib.sol": {
+            "sha256": "ddb47ad8ccf81a3a9a3432963f0afac72d4d726796cd8f09c25861318b0df948"
+          },
+          "IOracle.sol": {
+            "sha256": "11a746b5cbbc5de3b2abc1e792eeeaf93e8ed4c07eb6ba97614e9d52207011c0"
+          },
+          "ConstantsLib.sol": {
+            "sha256": "4d21a31c154f8b40d8eb7d9fc764aa45444f462e0c98f627dca927c6b14ec387"
+          }
+        }
+      },
+      {
+        "url": "https://sourcify.dev/server/v2/contract/1/0xc353ac4b425f818ad87e228bf816e15c2173ac07?fields=compilation,sources",
+        "files": {
+          "AggregatorProxy.sol": {
+            "sha256": "ff4ead426e0e037289a83bfbc4485be63e65d428f599a683eece8bd3c01c2968"
+          },
+          "EACAggregatorProxy.sol": {
+            "sha256": "e3b24adfaed698c60882cf4d12fb7f36debde80129ada2d1a9690eeb13d0d479"
+          }
+        }
+      },
+      {
+        "url": "https://sourcify.dev/server/v2/contract/8453/0x6526ae6797a76123638b863aee4dd27ba4e4b27d?fields=compilation,sources",
+        "files": {
+          "EACAggregatorProxy.sol": {
+            "sha256": "35094332d97ddaaca67c0b0c63c72a52f2ca2227573e3aeb91ae92b41eee3f60"
+          }
+        }
+      }
+    ]
+  },
+  "supplemental-pyth-symbols.json": {
+    "kind": "Dated Pyth symbol catalog projection",
+    "accessed": "2026-11-26",
+    "sha256": "100fff211a1d996f28052b1f034696e46b5a8810fe6da637622b3c3e5592f77e",
+    "urls": [
+      "https://history.pyth-lazer.dourolabs.app/v1/symbols"
+    ],
+    "upstream_response_sha256": "17e5d42268d4ca7dc185f249046c496e24ae7683031317ffa374cf16bab689c4"
+  },
+  "supplemental-solana-rpc.json.gz": {
+    "kind": "Finalized Solana account bytes",
+    "accessed": "2026-11-26",
+    "sha256": "82a4552604bc08aa47e61735d7707318b06dc4fe5eb6c303c20a418a9317bd79",
+    "urls": [
+      "https://api.mainnet-beta.solana.com"
+    ],
+    "retrieved_at": "2026-11-26T20:48:48+00:00"
+  }
+}

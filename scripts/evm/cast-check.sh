@@ -14,7 +14,7 @@ case "$1" in
   *) echo 'Choose 1, 8453 or regularSession' >&2; exit 2 ;;
 esac
 
-snapshot='evidence/2026-11-26/evm-pricing-rpc.json'
+snapshot='data/evidence/2026-11-26/evm-pricing-rpc.json'
 entry=$(jq -ce --arg chain "$1" "$selection" "$snapshot")
 endpoint=$(jq -r .endpoint <<<"$entry")
 block=$(jq -r .anchor.number <<<"$entry")

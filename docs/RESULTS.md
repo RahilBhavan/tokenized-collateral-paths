@@ -20,7 +20,7 @@ Of **19 Morpho keys**, **8** had observed debt below one USDC or USDT and **14**
 
 ## Verified inventory
 
-The initial kill test cleared the threshold of **five** with **23** keys. The six keys added in the bounded eligibility pass are included below. [Complete keyed replay](../README.md#verify-complete-pricing-coverage), [scope limits](#discovery-bounds-and-remaining-leads)
+The initial kill test cleared the threshold of **five** with **23** keys. The six keys added in the bounded eligibility pass are included below. [Complete keyed replay](../README.md#run-it), [scope limits](#discovery-bounds-and-remaining-leads)
 
 | Venue | Chain | Markets | Qualifying collateral in this sample |
 | --- | --- | ---: | --- |

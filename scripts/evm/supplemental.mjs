@@ -6,7 +6,7 @@ import { morphoMarket, ondoMultiplier } from './read.mjs';
 import { v2, wholeTokenQuote } from './pricing.mjs';
 import { endpoints, pinnedReader } from './rpc.mjs';
 
-const folder = 'evidence/2026-11-26';
+const folder = 'data/evidence/2026-11-26';
 const json = name => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'));
 const { contracts } = json('supplemental-evm-sources');
 const profiles = json('evm-pricing-sources');

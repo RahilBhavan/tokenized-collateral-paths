@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 
-EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "2026-11-26"
+EVIDENCE = Path(__file__).resolve().parents[1] / "data" / "evidence" / "2026-11-26"
 THRESHOLD = 5
 KLEND = "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
 JUPITER = "jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi"

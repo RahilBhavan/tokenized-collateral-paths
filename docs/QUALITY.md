@@ -5,6 +5,8 @@
 - Reviewed HEAD: `b9f74ac8e85d1d60964c01d0d92d7aa8f5a554ed`, clean tree
 - Reviewed at: 2026-11-27T03:35:04Z
 
+This review covers the original private tree and its bundled inputs. The [publication audit](PUBLICATION.md#history-and-originals) maps that commit to its rewritten counterpart. The equivalent rewritten commit has a different tree. Scores and observations below remain historical.
+
 The reviewer wrote only `QUALITY.json` and this file. No commit, push, transaction, outreach, paid key. No subagents.
 
 ## Scores

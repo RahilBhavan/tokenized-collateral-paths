@@ -1,83 +1,89 @@
-# Tokenized-stock collateral
+# Tokenized-stock collateral: issuers, feed publishers and lenders control different price inputs
 
-Who can change the oracle price, wrapper exchange rate or multiplier used to value tokenized stock collateral? Which controls cap a change or delay it?
-
-**Feed publishers move the stock quote, issuer roles can change the shares-per-token input, and venue admins can change certain price sources or debt caps. The observed controls include immediate B20 multiplier changes, 2–72 h Morpho selector challenges and a USD 1.04 Aave debt-quote ceiling.** [Role, cap and delay summary](docs/RESULTS.md#who-can-change-the-price)
-
-The 2026-11-26 survey confirms **29 market keys and 45 stock-collateral routes** on Ethereum, Base and Solana. Of the **19 Morpho keys**, **8** had observed debt below one USDC or USDT and **14** below 100. The nominal sum was **14,708.011870 loan-token units** across Blue stored borrow assets and Midnight repayment obligations. This sum uses token quantities without USD conversion. Aave’s Spoke debt is pooled and collateral-level attribution is unavailable. [Debt breakdown](docs/RESULTS.md#morpho-debt-size-at-the-inventory-pins)
-
-The count is a dated lower bound. Each route has a replayable pricing observation, including one Morpho quote with unresolved oracle internals and one typed holiday error with a separate numeric regular-session quote. Solana reserve marks and oracle cache inputs have separate timestamps. Effective deployment-specific delays and offchain publication details remain open. [Coverage limits](docs/RESULTS.md#discovery-bounds-and-remaining-leads)
-
-## Reproduce the inventory
-
-From the repository root, use Python 3.10 or later.
-
-```sh
-python3 scripts/count_markets.py
-python3 scripts/count_markets.py --inventory
-python3 scripts/check_coverage.py
-python3 scripts/check_coverage.py --debt-size
-(cd evidence/2026-11-26 && sha256sum -c SHA256SUMS)
+```mermaid
+flowchart LR
+    accTitle: Observed stock-collateral markets
+    accDescr: The November 26, 2026 inventory found 29 market keys and 45 stock-collateral routes across Ethereum, Base and Solana.
+    A["23 initial market keys"] --> C["29 verified market keys"]
+    B["6 supplemental market keys"] --> C
+    C --> D["45 stock-collateral routes"]
 ```
 
-## Reproduce EVM pricing
+This independent survey traces how lending markets on Ethereum, Base and Solana value tokenized stocks pledged as collateral. It follows the stock quote, the shares-per-token multiplier and the loan-token quote, then records who can change each input and which limits or delays apply.
 
-Use Node.js 22 or later and npm. From the repository root, copy the reader to a task-specific disk directory for dependency installation. The replay and tests then run offline.
+## Results
 
-```sh
+- On 26 November 2026, the survey verified **29 market keys and 45 stock-collateral routes**. A shared borrowing pool counts once and can accept several stocks. [Inventory results](docs/RESULTS.md#verified-inventory)
+- **8 of 19 Morpho markets** had observed debt below one unit of their respective USDC or USDT loan token. Aave's stock reserves share a pooled USDC debt figure. [Debt breakdown](docs/RESULTS.md#morpho-debt-size-at-the-inventory-pins)
+- The sampled controls included an immediate B20 issuer-multiplier path, **2–72 hour** Morpho challenges for switching price sources and a **USD 1.04** ceiling on Aave's USDC debt quote. [Role, cap and delay summary](docs/RESULTS.md#who-can-change-the-price)
+
+## How it works
+
+`scripts/count_markets.py` matches issuer token identities to observed lending state and deduplicates market keys. The EVM readers and Solana decoders replay saved observations and recompute quotes from the inputs each venue uses. `scripts/check_pricing.py` joins verified collateral routes to the pricing observations.
+
+## Run it
+
+Use Python 3.10 or later, Node.js 22 or later, npm and GNU sha256sum. The npm install uses the public registry. From the repository root, copy the EVM reader to a task directory and run the six tests that require no historical inputs.
+
+```bash
 mkdir -p "$HOME/scratch/tokenized-collateral-paths"
 evm_run=$(mktemp -d "$HOME/scratch/tokenized-collateral-paths/replay.XXXXXX")
 cp scripts/evm/{package.json,package-lock.json,*.mjs} "$evm_run/"
 npm ci --prefix "$evm_run" --ignore-scripts --no-audit --no-fund
+python3 -m unittest discover -s scripts -p test_count_markets.py -k InventoryLogicTest -v
+node --test --test-name-pattern='^(Morpho uses|V2 multiplies|session mark|reserve ratio)' "$evm_run/pricing.test.mjs"
+```
+
+With an authorized local copy of the [historical inputs](evidence/README.md) in `data/evidence/2026-11-26/`, run the full offline replay and tests. The suites contain **13 Python tests and nine Node tests**. The coverage report should give **29** for `confirmed_market_count` and **45** for `priced_route_count`.
+
+```bash
+(cd data/evidence/2026-11-26 && sha256sum -c ../../../evidence/2026-11-26/SHA256SUMS)
+python3 scripts/count_markets.py
+python3 scripts/count_markets.py --inventory > "$evm_run/inventory.json"
+cmp data/evidence/2026-11-26/inventory.json "$evm_run/inventory.json"
+python3 scripts/check_coverage.py
+python3 scripts/check_coverage.py --debt-size
 node "$evm_run/read.mjs" --replay > "$evm_run/baseline.json"
 node "$evm_run/supplemental.mjs" --replay > "$evm_run/supplemental.json"
+python3 scripts/solana_pricing.py --replay > "$evm_run/solana.json"
+python3 scripts/solana_supplemental.py --replay > "$evm_run/solana-supplemental.json"
+python3 scripts/check_pricing.py --evm-reader-dir "$evm_run" > "$evm_run/coverage.json"
+python3 -m unittest discover -s scripts -v
 node --test "$evm_run/"*.test.mjs
 ```
 
-Optional live comparison against a keyless archive endpoint uses the same pinned block hashes. The Foundry spot check requires `cast` and `jq` on PATH and accepts any successful target/calldata entry from the snapshot.
+The [evidence manifest](evidence/README.md) lists the read-only recapture options and their historical limits.
 
-```sh
-node "$evm_run/read.mjs" --capture > "$evm_run/recapture.json"
-cmp evidence/2026-11-26/evm-pricing-rpc.json "$evm_run/recapture.json"
-node "$evm_run/supplemental.mjs" --capture > "$evm_run/supplemental-recapture.json"
-cmp evidence/2026-11-26/supplemental-evm-rpc.json "$evm_run/supplemental-recapture.json"
-scripts/evm/cast-check.sh regularSession 0x1e2b20b4703f97710c2600ea73179c6cd1e00b02 0xa035b1fe
-```
+## Repository layout
 
-## Reproduce Solana pricing
+- `docs/` contains the method, results, price-path diagrams and source register.
+- `evidence/` contains provenance and hashes of the original inputs.
+- `posts/` contains editorial drafts with source links.
+- `scripts/` contains the read-only readers, replay checks and tests.
 
-The Python 3.10+ readers replay 14 stock routes across five Kamino pools and four Jupiter vaults with the standard library. The original pricing batch is slot 474,280,106. Opening Bell and STRCx share a separate pricing batch at slot 474,287,774. The Jupiter API evidence has its own timestamp.
+## Documentation
 
-```sh
-python3 scripts/solana_pricing.py --replay
-python3 scripts/solana_supplemental.py --replay
-```
+- [Results](docs/RESULTS.md) reports market coverage, debt and pricing controls.
+- [Method](docs/METHOD.md) describes the inclusion rules, pins and arithmetic.
+- [EVM controls](docs/EVM-TRUST.md) and [pattern diagrams](docs/EVM-PATTERNS.md) trace the EVM price paths.
+- [Solana pricing](docs/SOLANA-PRICING.md) traces reserve marks, caches and governance inputs.
+- [Documentation index](docs/README.md) links to the source, decision and review records.
 
-An optional keyless recapture records a new finalized account batch and API observation. Keep the original pins for comparison. Solana’s public account endpoint serves current state, so use the saved evidence to replay the original slot.
+## Sources
 
-```sh
-mkdir -p "$HOME/scratch/tokenized-collateral-paths"
-sol_run=$(mktemp -d "$HOME/scratch/tokenized-collateral-paths/solana-recapture.XXXXXX")
-cp evidence/2026-11-26/{inventory.json,kamino-api.json,issuer-identities.json,solana-rpc.json.gz} "$sol_run/"
-python3 scripts/solana_pricing.py --capture > "$sol_run/solana-pricing.json"
-python3 scripts/solana_pricing.py --capture-api > "$sol_run/jupiter-pricing-api.json"
-python3 scripts/solana_pricing.py --replay --evidence "$sol_run" > "$sol_run/report.json"
-cp evidence/2026-11-26/{superstate-coverage.json,strcx-coverage.json,supplemental-pyth-symbols.json} "$sol_run/"
-python3 scripts/solana_supplemental.py --capture > "$sol_run/supplemental-solana-rpc.json"
-python3 scripts/solana_supplemental.py --replay --evidence "$sol_run" > "$sol_run/supplemental-report.json"
-```
+The survey uses issuer and protocol documentation, public APIs, deployed source references and keyless chain reads gathered on 26 November 2026 UTC. The [source register](docs/SOURCES.md) maps claims to sources. The [provenance register](evidence/2026-11-26/provenance.json) records source URLs, access dates and SHA-256 hashes for the original inputs.
 
-## Verify complete pricing coverage
+## Scope and limits
 
-After installing the EVM reader dependency above, run the following from the repository root. The coverage report joins the four offline replays to the confirmed inventory by full market and route keys. It prints **29** for `confirmed_market_count` and **45** for `priced_route_count`.
+- Independent research. The project has no affiliation with the issuers, protocols or data providers studied.
+- The market count is a dated lower bound. One observed oracle quote has unresolved internals. Some role holders, effective delays and offchain publication details remain open.
+- A public checkout can run the six input-free tests. Exact historical replay requires the original captures. Fresh Solana and venue API reads observe new state.
+- The readers perform state reads and local calculations. The reports describe valuation mechanisms and their controls.
 
-```sh
-python3 scripts/check_pricing.py --evm-reader-dir "$evm_run" > "$evm_run/coverage.json"
-python3 -m unittest discover -s scripts -v
-(cd evidence/2026-11-26 && sha256sum -c SHA256SUMS)
-git diff --check
-```
+## License
 
-See the `inventory`, [results](docs/RESULTS.md), [method](docs/METHOD.md) and [source register](docs/SOURCES.md). The [Solana report](docs/SOLANA-PRICING.md) explains the route prices, governance evidence and open questions. The [EVM trust table](docs/EVM-TRUST.md) and [EVM patterns](docs/EVM-PATTERNS.md) include one Morpho NVDAc path with a pinned oracle quote and unresolved internals.
+No license file yet
 
-The [draft posts](posts/DRAFTS.md) link back to the corresponding results.
+The publication scope covers this project's code and original analysis. Third-party documents, code excerpts and data snapshots remain outside that scope.
+
+Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).

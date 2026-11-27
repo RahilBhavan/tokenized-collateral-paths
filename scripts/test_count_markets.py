@@ -45,6 +45,8 @@ class InventoryTest(unittest.TestCase):
         for outcome in ("identity_unknown", "loan_only", "unfunded", "no_outstanding_debt"):
             self.assertIn(outcome, {row["status"] for row in morpho})
 
+
+class InventoryLogicTest(unittest.TestCase):
     def test_threshold_ignores_duplicate_and_unknown_rows(self):
         rows = [
             evidence_row("Aave V4", 8453, f"0x{i:040x}", "AAPLc", "USDC", "verified", "")

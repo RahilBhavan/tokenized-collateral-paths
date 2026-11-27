@@ -1,6 +1,6 @@
 # Source register
 
-All sources were accessed on **2026-11-26 UTC**. The `evidence directory` holds compact JSON projections and raw RPC response values. The files retain URLs and capture times. `SHA256SUMS` checks the frozen bytes.
+All sources were accessed on **2026-11-26 UTC**. The [evidence manifest](../evidence/README.md) links exact URLs and hashes to the original filenames named below. Named captures refer to the private, dated inputs used for this study.
 
 ## Issuer identity and terms
 

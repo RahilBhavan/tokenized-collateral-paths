@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { run } from './supplemental.mjs';
 
-const snapshot = JSON.parse(readFileSync('evidence/2026-11-26/supplemental-evm-rpc.json', 'utf8'));
+const snapshot = JSON.parse(readFileSync('data/evidence/2026-11-26/supplemental-evm-rpc.json', 'utf8'));
 
 test('STRCon uses the whole-token calculated feed with a fixed USDC leg', async () => {
   const { report: { strcon } } = await run(snapshot);

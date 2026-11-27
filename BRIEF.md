@@ -10,8 +10,9 @@ Purpose: a public-quality, reproducible finding Rahil can post on X (RWA & token
 
 Authority:
 - Allowed: local code, local git commits, keyless public RPC reads (PublicNode, chain public endpoints), public web pages and filings, read-only copies of approved internal research data.
-- Not allowed without Rahil: posting or scheduling on X, creating or pushing GitHub repos (public or private), emailing or contacting any protocol, issuer or person, any onchain transaction (including testnet with real keys), paid APIs or keys, recurring timers or scheduled tasks (a passive logger may be written and run manually or in a bounded foreground/background session; installing a timer needs Rahil).
-- Approved internal research data: read only. Copy its SQLite DB into this repo's ignored `data/` before querying. Never write to it, never touch its timers. Paid tracing is outside this project's authority.
+- GitHub publication of this project is authorized only for Astra after all publication gates pass. If anything concerning or uncertain turns up in the passive publication security check, flag it privately to Rahil and hold publication. The implementation role may prepare local commits and rewrite unpublished history for that gate. This authority applies only to publication of this project.
+- Separate approval from Rahil is required for X posting or scheduling, outreach, transactions, paid APIs or keys, and timers. Read-only scripts may run manually in a bounded session. This slice has no such approval.
+- Approved internal research copies are read only. Copy the SQLite database into ignored `data/` before querying. Leave the source database and timers untouched. Paid tracing is outside this project's authority.
 - Heavy test suites or long data pulls: use the shared workload scheduler for local validation.
 - Keep large scratch work on disk in a task-specific directory. Delete only the directory created for the task.
 

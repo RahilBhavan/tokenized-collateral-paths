@@ -3,9 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { zeroAddress } from 'viem';
 import { borrowMark, priceRatio, v2Price, v2Scale, wholeTokenQuote } from './pricing.mjs';
-import { run } from './read.mjs';
 
-const snapshot = JSON.parse(readFileSync('evidence/2026-11-26/evm-pricing-rpc.json', 'utf8'));
+const snapshot = () => JSON.parse(readFileSync('data/evidence/2026-11-26/evm-pricing-rpc.json', 'utf8'));
 
 test('Morpho uses loan base units per collateral base unit, scaled by 1e36', () => {
   assert.equal(wholeTokenQuote(381825n * 10n ** 21n, 18, 6), '381.825');
@@ -32,7 +31,8 @@ test('reserve ratio divides by the debt USD quote', () => {
 });
 
 test('offline replay covers every EVM market and reserve at its pinned block', async () => {
-  const { report } = await run(snapshot);
+  const { run } = await import('./read.mjs');
+  const { report } = await run(snapshot());
   const { morpho, aave, regularSession } = report;
   assert.equal(new Set(morpho.map(row => row.marketId)).size, 15);
   assert.equal(aave.reserves.length, 9);
@@ -83,7 +83,8 @@ test('offline replay covers every EVM market and reserve at its pinned block', a
 });
 
 test('replay fails closed on a missing response or changed block hash', async () => {
-  const altered = structuredClone(snapshot);
+  const { run } = await import('./read.mjs');
+  const altered = snapshot();
   const calls = altered.chains[1].calls;
   delete calls[Object.keys(calls)[0]];
   await assert.rejects(run(altered), /Missing pinned response/);

@@ -6,7 +6,7 @@ import { endpoints, pinnedReader } from './rpc.mjs';
 import { aftermarket, meta, priceRatio, round, v2, wholeTokenQuote } from './pricing.mjs';
 
 const date = '2026-11-26';
-const folder = `evidence/${date}`;
+const folder = `data/evidence/${date}`;
 const json = name => JSON.parse(readFileSync(`${folder}/${name}.json`, 'utf8'));
 const stringify = value => JSON.stringify(value, (_, field) =>
   typeof field === 'bigint' ? field.toString() : field, 2);
