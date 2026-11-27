@@ -1,13 +1,11 @@
-import unittest
 from collections import Counter
+import unittest
 
 from count_markets import EVIDENCE, evidence_row, inventory, market_key, summarize
+from historical_input_tests import historical_inputs
 
 
-@unittest.skipUnless(
-    EVIDENCE.exists() or EVIDENCE.is_symlink(),
-    "Missing ignored historical inputs directory data/evidence/2026-11-26/",
-)
+@historical_inputs(EVIDENCE)
 class InventoryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

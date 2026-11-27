@@ -1,6 +1,8 @@
 # Tokenized-stock collateral pricing
 
-For lending markets that accept tokenized stocks, trace the full valuation path from the published equity quote to the lender’s collateral price. Identify any wrapper conversion, issuer multiplier or debt quote. Determine which institution or protocol role controls each input, what bounds apply and which delays are verified. Cover Morpho on Base and Ethereum, Kamino on Solana, Aave where listed, and other qualifying venues. Use Edel Lending’s wGOOGLx incident and Ostium’s pricing incident as historical references, with attribution to the available primary statements.
+For each lending market that accepts tokenized stocks, what is the full price path from the equity quote through any wrapper exchange rate, issuer multiplier or debt quote? Who can change each input, are price jumps capped, and what timelocks apply?
+
+Answer using measured onchain controls and published institutional roles and procedures. Report gaps in effective execution delay and real-world enforcement wherever the evidence does not establish them. Cover Morpho on Base and Ethereum, Kamino on Solana, Aave where listed, and other qualifying venues. Use Edel Lending’s wGOOGLx incident and Ostium’s pricing incident as historical references, with attribution to the available primary statements.
 
 If fewer than five qualifying markets are verified, narrow the research to Coinbase Base stock tokens. Otherwise deliver read-only Foundry or viem checks, trust-assumption tables, one diagram per pricing pattern and a dated inventory with source and pin references.
 

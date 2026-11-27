@@ -65,3 +65,10 @@ Residuals include bounded market discovery, incomplete position attribution in p
 - Attribute MAG7 collateral eligibility using the pinned non-stock reserve’s complete dynamic-key range. Pool debt and reserve settings remain insufficient to allocate debt by stock or borrower.
 - Use official institutional procedures, scoped role IDs and the pinned DAO queue setting to describe who can change what. Effective controller arrangements and direct execution delays remain open where those sources do not establish them.
 - Record the accepted public replay scope and keep the original captures private. Keep the earlier scores as historical results for their reviewed trees.
+
+## 2026-11-27 UTC — Close the three-review loop
+
+- The independent review scores were **5 → 7 → 9**, reaching the three-review cap. The **9** applies to the published Round 2 repair `f9d2641`. The final local repair on `5535922` resolves the agent-owned findings without a new score. [Review history](QUALITY.md)
+- Restore the full valuation-path question. Report measured contract controls, published governance procedures and unknown real-world enforcement. The pinned **24 h** Base Level 1 delay applies to a queued DAO payload. Direct execution delays and offchain approvals remain unverified. [Authority and timing](RESULTS.md#who-can-change-the-price)
+- Keep the approved public replay to authored-aggregate arithmetic and eight pinned Base views checking nine fields. The new views verify the MAG7 reserve count and reserve 7’s USDC identity, latest key and key-0 factor. The full reserve enumeration is documented separately. Exact historical replay stays local and uses strict fixture tests. The passive repair did not trigger the private-disclosure gate. [Replay scope](../evidence/README.md) · [Verification](PUBLICATION.md#round-3-final-repair-verification)
+- Astra retains the publication handoff. Once verified, no further project task remains. Rahil decides whether to post any draft and does the posting. Any future card requires his design approval and is limited to 20 words. [Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)

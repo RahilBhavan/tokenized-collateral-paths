@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recompute published aggregates and optionally fetch five pinned Base observations."""
+"""Recompute published aggregates and optionally fetch selected pinned Base observations."""
 
 import argparse
 from collections import Counter
@@ -74,16 +74,16 @@ def rpc(endpoint, method, params):
     return payload["result"]
 
 
-def checked_word(result, call):
+def checked_word(result, check):
     if not isinstance(result, str) or not re.fullmatch(r"0x(?:[0-9a-fA-F]{64})+", result):
-        raise ValueError(f"Invalid ABI response for {call['label']}")
-    offset = 2 + 64 * call["result_word"]
+        raise ValueError(f"Invalid ABI response for {check['label']}")
+    offset = 2 + 64 * check["result_word"]
     word = result[offset:offset + 64]
     if len(word) != 64:
-        raise ValueError(f"Missing ABI word for {call['label']}")
+        raise ValueError(f"Missing ABI word for {check['label']}")
     value = int(word, 16)
-    if sha256(str(value).encode("ascii")).hexdigest() != call["sha256_decimal_ascii"]:
-        raise ValueError(f"Pinned response checksum differs for {call['label']}")
+    if sha256(str(value).encode("ascii")).hexdigest() != check["sha256_decimal_ascii"]:
+        raise ValueError(f"Pinned response checksum differs for {check['label']}")
     return value
 
 
@@ -98,7 +98,8 @@ def fetch(manifest):
     values = {}
     for call in manifest["calls"]:
         result = rpc(origin, "eth_call", [{"to": call["contract"], "data": call["calldata"]}, block["number"]])
-        values[call["label"]] = checked_word(result, call)
+        for check in call["checks"]:
+            values[check["label"]] = checked_word(result, check)
     return {
         "rpc_origin": origin, "block": block, "observed_at_utc": stamp.isoformat(),
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),

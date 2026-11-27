@@ -137,11 +137,11 @@ Reviewed 2026-11-27 UTC against the dated study pins.
 
 ## Round 2 MAG7 collateral attribution
 
-Rechecked on **2026-11-27 UTC**. The additional reads use Base PublicNode at block **62,656,321** and the block hash in the [Base fetch manifest](../evidence/2026-11-26/public-fetch.json). The five-call public rebuild has its own fixed scope. These extra reserve reads can be repeated independently.
+Rechecked on **2026-11-27 UTC**. The additional reads use Base PublicNode at block **62,656,321** and the block hash in the [Base fetch manifest](../evidence/2026-11-26/public-fetch.json). The public rebuild checks the reserve count, reserve 7’s underlying and latest key, and its key-0 factor with `python3 scripts/rebuild_public.py --fetch`. Use the documented enumeration below to verify the remaining reserve identities and their latest keys.
 
 | Source or read | Evidence |
 | --- | --- |
-| MAG7 Spoke `getReserveCount()` and `getReserve(reserveId)` | The pinned count is 9. The reserve IDs are 0–8. Eight underlying addresses match the [Base issuer assets](https://www.base.org/assets) and the [SPCXc listing](https://governance.aave.com/t/direct-to-aip-asset-listing-spcxc-to-the-aave-v4-equities-hub-on-base/25850). The remaining underlying is Base USDC at ID 7. Its latest dynamic config key is 0. |
+| MAG7 Spoke `getReserveCount()` and `getReserve(reserveId)` | The pinned count is 9. The reserve IDs are 0–8. Eight underlying addresses match the [Base issuer assets](https://www.base.org/assets) and the [SPCXc listing](https://governance.aave.com/t/direct-to-aip-asset-listing-spcxc-to-the-aave-v4-equities-hub-on-base/25850). The remaining underlying is Base USDC at ID 7 (`0x833589fcd6edb6e08f4c7c32d4f71b54bda02913`). All nine latest dynamic keys were 0. |
 | MAG7 Spoke `getDynamicReserveConfig(7, 0)` | The returned collateral factor is 0 bps. Key 0 is the only USDC key through the pin. This is a collateral-weight check on the state, beyond listing membership. |
 | [Pinned Spoke implementation](https://github.com/aave/aave-v4/blob/c1856d565a7b63b7c7e75a2797064eb981af15f4/src/spoke/Spoke.sol) and [pinned interface](https://github.com/aave/aave-v4/blob/c1856d565a7b63b7c7e75a2797064eb981af15f4/src/spoke/interfaces/ISpoke.sol) | Primary code for key initialization, increment and lookup, the positive-factor requirement in health accounting, and the pooled debt getter. |
 

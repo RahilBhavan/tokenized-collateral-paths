@@ -1,13 +1,36 @@
 import assert from 'node:assert/strict';
-import { lstatSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { zeroAddress } from 'viem';
+import { evidenceDir, historicalInputOptions } from './historical-inputs.mjs';
 import { borrowMark, priceRatio, v2Price, v2Scale, wholeTokenQuote } from './pricing.mjs';
 
-const evidenceDir = 'data/evidence/2026-11-26';
-const privateInputs = { skip: lstatSync(evidenceDir, { throwIfNoEntry: false })
-  ? false : `Missing ignored historical inputs directory ${evidenceDir}/` };
+const privateInputs = historicalInputOptions();
 const snapshot = () => JSON.parse(readFileSync(`${evidenceDir}/evm-pricing-rpc.json`, 'utf8'));
+
+test('a missing fixture directory skips in public mode and fails in strict mode', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pricing-fixtures-'));
+  try {
+    const helper = new URL('./historical-inputs.mjs', import.meta.url).href;
+    const script = `import { historicalInputOptions } from ${JSON.stringify(helper)};
+console.log(historicalInputOptions().skip);`;
+    for (const [mode, status] of [['0', 0], ['1', 1]]) {
+      const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
+        cwd,
+        env: { ...process.env, REQUIRE_HISTORICAL_INPUTS: mode },
+        encoding: 'utf8',
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      assert.match(mode === '1' ? result.stderr : result.stdout, /Missing ignored historical inputs directory/);
+    }
+  } finally {
+    rmSync(cwd, { recursive: true });
+  }
+});
 
 test('Morpho uses loan base units per collateral base unit, scaled by 1e36', () => {
   assert.equal(wholeTokenQuote(381825n * 10n ** 21n, 18, 6), '381.825');

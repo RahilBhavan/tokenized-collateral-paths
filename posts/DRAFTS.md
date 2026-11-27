@@ -16,7 +16,7 @@ Aave’s MAG7 pool had 8.27M USDC in debt at the snapshot. Only tokenized stocks
 
 ## The stablecoin changes the quote
 
-About 2 cents more per NVDAc at the same Base block. I divided Aave’s NVDAc/USD feed by its USDC/USD feed. The resulting USDC quote was higher than one direct Morpho market’s, which valued USDC at $1.
+At the same Base block, Aave’s implied NVDAc quote in USDC was about 2 cents higher than one direct Morpho market’s. Aave priced USDC at $0.99988. The Morpho adapter valued it at $1.
 
 [Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#evm-pricing-results-2026-11-26)
 
@@ -28,6 +28,6 @@ Kamino’s sampled Backpack routes multiply the price per share by the token’s
 
 ## A wrapper conversion can dominate the quote
 
-Edel reported a wGOOGLx collateral mark of about 78× its actual value after “manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx.” The conversion rate is a separate input from the stock price.
+Edel said the exchange rate between wGOOGLx and GOOGLx was manipulated. CoinDesk reported that wGOOGLx collateral was valued at about 78× what it should have been worth. The wrapper rate is a separate input from the stock price.
 
 [Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#edel-lending-wgooglx)

@@ -3,14 +3,12 @@ import unittest
 from unittest.mock import patch
 
 from check_pricing import coverage, solana_rows
+from historical_input_tests import historical_inputs
 from solana_pricing import CLOCK
 from solana_supplemental import EVIDENCE, FILE, cohort, load, replay
 
 
-@unittest.skipUnless(
-    EVIDENCE.exists() or EVIDENCE.is_symlink(),
-    "Missing ignored historical inputs directory data/evidence/2026-11-26/",
-)
+@historical_inputs(EVIDENCE)
 class SupplementalSolanaPricingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

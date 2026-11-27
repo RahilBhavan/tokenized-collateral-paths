@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { lstatSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { evidenceDir, historicalInputOptions } from './historical-inputs.mjs';
 
-const evidenceDir = 'data/evidence/2026-11-26';
-const privateInputs = { skip: lstatSync(evidenceDir, { throwIfNoEntry: false })
-  ? false : `Missing ignored historical inputs directory ${evidenceDir}/` };
+const privateInputs = historicalInputOptions();
 const snapshot = () => JSON.parse(readFileSync(`${evidenceDir}/supplemental-evm-rpc.json`, 'utf8'));
 
 test('STRCon uses the whole-token calculated feed with a fixed USDC leg', privateInputs, async () => {

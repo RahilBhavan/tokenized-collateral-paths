@@ -1,10 +1,12 @@
 # 25 of 45 tokenized-stock lending routes pass through the stock price
 
-When a lender takes a tokenized stock as collateral, who can change its price and how quickly?
+How does a published equity quote become a tokenized stock’s collateral price, including any wrapper conversion, issuer multiplier or debt quote? Who can change each input, are price jumps capped, and what timelocks apply?
 
 **25 of 45 routes passed through the selected feed’s valid stock price on ordinary updates.** Another 15 added a lending-side stock-price rule, four bounded only the stock-to-debt price ratio, and one route was unresolved. No lending-layer waiting period for ordinary stock-price moves was verified. [Route classes](docs/RESULTS.md#where-the-rules-apply)
 
-Nine routes used a moving feed as the stock-price anchor. Kamino also tested spot prices against time-weighted averages at **2–5%** deviation thresholds and applied absolute price bands, including **USD 10–30** for GLXY. [Reserve validation](docs/SOLANA-PRICING.md#reserve-marks-usdc-inputs-and-change-controls)
+Feed publishers such as Chainlink and Pyth supply prices upstream. Issuers such as Coinbase, Ondo and Backed set the applicable shares-per-token adjustments. [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
+
+Nine Kamino routes tie their stock price to a Chainlink-based reference that moves with the market. Kamino also tested spot prices against time-weighted averages at **2–5%** deviation thresholds and applied absolute price bands, including **USD 10–30** for GLXY. [Reserve validation](docs/SOLANA-PRICING.md#reserve-marks-usdc-inputs-and-change-controls)
 
 ```mermaid
 flowchart LR
@@ -45,11 +47,11 @@ Galaxy examined the Ostium incident. RWA.xyz tracks tokenized assets and market 
 
 ## Run it
 
-Use Python 3.10 or later. Run from the repository root. A clean checkout re-checks the arithmetic of the published counts and can independently fetch five pinned Base values.
+Use Python 3.10 or later. Run from the repository root. A clean checkout re-checks the arithmetic of the published counts and can independently make eight pinned Base view calls that check nine response fields.
 
 | Verification | What it covers |
 | --- | --- |
-| Pinned Base RPC re-read | MAG7 NVDAc/USD **151.53047041**, USDC/USD **0.99987619**, the direct Morpho Blue NVDAc quote (**151.53047041 USDC** after unit conversion), MAG7 debt **8,272,284.261566 USDC**, and the Base DAO Level 1 queue delay **86,400 s**. |
+| Pinned Base RPC re-read | MAG7 NVDAc/USD **151.53047041**, USDC/USD **0.99987619**, the direct Morpho Blue NVDAc quote (**151.53047041 USDC** after unit conversion), MAG7 debt **8,272,284.261566 USDC**, and the Base DAO Level 1 queue delay **86,400 s**. Three more calls check the MAG7 reserve count **9**, reserve 7’s Base USDC address and latest dynamic key **0**, and its key-0 collateral factor **0 bps**. The remaining eight reserve identities come from the documented enumeration. [MAG7 state and source](docs/SOURCES.md#round-2-mag7-collateral-attribution) |
 | Arithmetic over published aggregates | Market and route counts, control classes, debt-size bins and the NVDAc cross-quote difference. |
 | Exact historical replay with authorized inputs | Issuer matching, market discovery, historical Solana account bytes and dated venue and API captures. |
 
@@ -59,11 +61,11 @@ python3 scripts/rebuild_public.py --fetch
 python3 -m unittest discover -s scripts -v
 ```
 
-Expect **29 markets, 45 routes, 15 keys at the 100-unit floor**, and an Aave-derived NVDAc quote about **1.24 bps** above the sampled direct Morpho quote. The fetch needs public archive RPC access. Conventional Python and Node suites report explicit skips when the ignored historical-input directory is absent. A checkout with that directory present must have valid inputs. For Node setup, use the dependency installation below, then run `node --test "$evm_run/"*.test.mjs`. Historical Solana bytes and date-specific API captures are unavailable from their current endpoints. [Public replay scope and input status](evidence/README.md)
+Expect **29 markets, 45 routes, 15 keys at the 100-unit floor**, and an Aave-derived NVDAc quote about **1.24 bps** above the sampled direct Morpho quote. The fetch needs public archive RPC access. By default, Python and Node skip fixture tests explicitly when the ignored historical-input directory is absent. Missing or malformed fixtures in a present directory fail the affected tests. For Node setup, use the dependency installation below, then run `node --test "$evm_run/"*.test.mjs`. Historical Solana bytes and date-specific API captures are unavailable from their current endpoints. [Public replay scope and input status](evidence/README.md)
 
 ### Exact historical replay with authorized local inputs
 
-Put the [historical inputs](evidence/README.md) in `data/evidence/2026-11-26/`. Use Node.js 22 or later, npm and GNU sha256sum in addition to Python. The EVM dependencies install from the registry. The full suites run **26 Python tests and nine Node tests**. Verify every input checksum before replaying.
+Put the [historical inputs](evidence/README.md) in `data/evidence/2026-11-26/`. Use Node.js 22 or later, npm and GNU sha256sum in addition to Python. The EVM dependencies install from the registry. Strict mode requires fixtures in both suites. The Node tests and EVM replay resolve inputs from the working directory, so run from the repository root. The full suites run **27 Python tests and 10 Node tests**. Verify every input checksum before replaying.
 
 ```bash
 mkdir -p "$HOME/scratch/tokenized-collateral-paths"
@@ -87,8 +89,8 @@ npm ci --prefix "$evm_run" --ignore-scripts --no-audit --no-fund
   python3 scripts/solana_supplemental.py --replay > "$evm_run/solana-supplemental.json"
   python3 scripts/check_pricing.py --evm-reader-dir "$evm_run" > "$evm_run/coverage.json"
   python3 scripts/rebuild_public.py --compare-private "$evm_run/debt.json" "$evm_run/coverage.json"
-  python3 -m unittest discover -s scripts -v
-  node --test "$evm_run/"*.test.mjs
+  REQUIRE_HISTORICAL_INPUTS=1 python3 -m unittest discover -s scripts -v
+  REQUIRE_HISTORICAL_INPUTS=1 node --test "$evm_run/"*.test.mjs
 )
 ```
 
@@ -116,7 +118,7 @@ The survey uses issuer and protocol documentation, public APIs, deployed source 
 ## Scope and limits
 
 - Independent research. The project has no affiliation with the issuers, protocols or data providers studied.
-- The market count is a dated lower bound. One observed oracle quote has unresolved internals. Some role holders, effective delays and offchain publication details remain open.
+- The market count is a dated lower bound. One observed oracle quote has unresolved internals. Contract reads establish settings at the pin. Published governance procedures describe institutional controls. Effective caller delays, unpublished approvals and real-world enforcement remain open where the available evidence stops at a role or procedure.
 - The public replay recomputes arithmetic over published aggregates and independently retrieves selected Base observations. Exact market discovery and all-route replay require the original captures. Fresh Solana and venue API reads observe new state.
 - The readers perform state reads and local calculations. The reports describe valuation mechanisms and their controls.
 
