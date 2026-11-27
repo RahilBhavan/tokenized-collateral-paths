@@ -1,4 +1,114 @@
-# Quality review, round 1
+# Quality reviews
+
+The current round comes first. Round 1 is kept unchanged below as history.
+
+# Round 2
+
+- Rubric: v1
+- Reviewer: claude-opus-5-5. The builder was GPT-6.2 Sol, so the reviewer is from a different model family. This was a fresh pass that did not rely on the round 1 conclusions.
+- Reviewed HEAD: `b7412fd715096c433ada987ea4d5ea889d692026`, clean tree
+- Reviewed at: 2026-11-27T04:13:27Z
+
+The reviewer wrote only `QUALITY.json` and this file. No commit, push, transaction, outreach, key, paid API, timer, Tenderly or subagent. The only network reads were the documented keyless Base archive calls, one public Edel statement record, and the documented spot check. There was no probing, simulation or enumeration of exploitable behaviour.
+
+## Scores
+
+| Dimension | Score | Why |
+| --- | ---: | --- |
+| Answer | 8 | The lead is now a count (15 of 45 routes with a stock-side check, 4 with a ratio bound, no verified waiting period), with a glossary line. It still leads with the minority and uses "anchored or screened". It never states plainly that 25 of 45 routes take the published stock price with no lending-side check, and "screened" groups 2–5% deviation checks with wide absolute bands. |
+| Evidence | 9 | Every number I recomputed matched the replay or a pinned read. Layers are kept apart, and limits sit beside claims. Edel, B20 and Ostium are fixed. One remaining issue: the README says the public checkout "reproduces the principal counts" when it re-sums authored aggregates. Only five values are independently re-read. |
+| Reproducibility | 9 | Clean public export: status, fetch and the 3 public tests pass. Clean export plus authorized inputs: 23/23 checksums, a byte-identical inventory, all replays, private reconciliation, and 23 Python + 9 Node tests pass. Outputs are byte-identical to the earlier private verification run. In a public clone, the fixture tests error or fail instead of skipping. The narrower public replay is Rahil's scope decision and is not scored. |
+| Usefulness | 8 | Prior art is named with a stated delta. The cross-venue, pinned control-class and debt tables (15 of 29 keys at the 100-unit floor) go beyond single-venue assessments and provider docs. Controller types for immediate-effect roles remain open. The MAG7 8.27M may be attributable to stock collateral as a whole, which would be a stronger figure than "pool total". |
+| Completeness | 8 | All brief deliverables exist, including 12 pattern diagrams, both incidents, the trust tables and read-only readers. "Who" now reaches institution, procedure and one pinned delay (86,400 s). Several roles still stop at role names. |
+| Documentation | 8 | The required files are present and agree on 23 / 29 / 45 / 15 / 15 / 4 / 25 / 8 and on the test counts. There is small drift: HANDOFF's "working tree" line, the docs index entry for this file, and mixed pre-repair counts in PUBLICATION. The prose is still dense in places. |
+| Post kit | 7 | Text-only, so the 20-words-per-card rule holds trivially. Lengths are 216/224/255/223/219, under 280 with one URL, and match HANDOFF. Drafts 1–3 each carry one claim. No draft carries the headline answer. Draft 5's takeaway can't be checked. Draft 4's "its wrapper exchange rate" misattributes Edel's "wrapped xStocks exchange rate", and "78×" has no reference value. |
+| Code | 8 | Round 1 gaps are closed: debt thresholds, decimals, duplicate and unknown-asset rejection, Solana owner/size/discriminator/missing-account rejection, fetch block mismatch and ABI rejection. The Kamino control tag is guarded by decoded reserve config and fails closed. `route_controls.classify`, which drives the headline, has no direct test. Fixture tests don't skip cleanly. |
+
+**Overall = min = 7**, capped by the post kit.
+
+## What I ran
+
+I made two clean exports with `git archive b7412fd | tar -x`. In one I put nothing. In the other I copied the authorized original inputs into the ignored `data/evidence/2026-11-26/`. I installed Node dependencies by linking an existing install whose `package-lock.json` is identical to the tracked one (viem 2.58.7). The environment was Python 3.14.8 and Node 24.22.0. The private replay ran under the shared workload gate.
+
+### Public tree, no original inputs
+
+| Command | Result |
+| --- | --- |
+| `python3 scripts/rebuild_public.py --status` | exit 0. 23 initial / 29 markets, 45 routes, 15 stock-side, 4 ratio-only, 25 none, 1 unknown, 15 keys ≥100, 8 Morpho <1, NVDAc delta 0.01876331 USDC (1.238253 bps). 22 files listed `ORIGINAL_FILE_UNAVAILABLE`, inventory `PROJECT_REBUILD_REQUIRES_PRIVATE_INPUTS` |
+| `python3 scripts/rebuild_public.py --fetch` | exit 0. Base block 62,656,321, hash `0x5003…3b5c`, timestamp 2026-11-26T19:33:59Z. Five values equal both the manifest hashes and analysis.json: Blue raw price, MAG7 NVDAc and USDC legs, MAG7 debt 8,272,284.261566 USDC, Level 1 delay 86,400 s |
+| `python3 -m unittest discover -s scripts -p test_rebuild_public.py -v` | 3 OK |
+| `python3 -m unittest discover -s scripts -v` | 9 run, 7 errors (FileNotFoundError on the ignored inputs). See the reproducibility gap |
+| `node --test evm/*.test.mjs` | 7 tests, 4 pass, 3 fail (input-dependent) |
+
+### Clean export with authorized original inputs (README "Exact historical replay")
+
+| Command | Result |
+| --- | --- |
+| `sha256sum -c ../../../evidence/2026-11-26/SHA256SUMS` | 23/23 OK |
+| `count_markets.py`, then `--inventory` and `cmp` | lower bound 23 (ETH Blue 4, Base Aave V4 1, Base Blue 11, Jupiter 4, Kamino 3). Inventory byte-identical |
+| `check_coverage.py`, `check_coverage.py --debt-size` | exit 0. 29 keys, 8 <1, 14 <100, 15 ≥100. Asset totals match RESULTS |
+| `read.mjs --replay`, `supplemental.mjs --replay`, `solana_pricing.py --replay`, `solana_supplemental.py --replay` | all exit 0 |
+| `check_pricing.py --evm-reader-dir …` | 29 markets, 45 routes. Control counts equal analysis.json |
+| `rebuild_public.py --compare-private debt.json coverage.json` | `private_debt_and_route_aggregates_match: true` |
+| `python3 -m unittest discover -s scripts -v` | 23 OK |
+| `node --test …/*.test.mjs` | 9 pass, 0 fail |
+| `debt.json` and `coverage.json` vs the builder's earlier private verification outputs | byte-identical |
+| `bash scripts/evm/cast-check.sh regularSession 0x1e2b…0b02 0xa035b1fe` (curl path, no Foundry) | block hash and result match. The value decodes to 143.58419809 USDC per NVDAc, the RESULTS regular-session quote |
+
+### Independent arithmetic
+
+I recomputed these with Python `Decimal` at 50 digits:
+
+- **All 29 per-key debt amounts** against the RESULTS table. The 8 Morpho keys below 1 are 0.932244, 0.910000, 0.900613, 0.910000, 0.000993, 0.010659, 0.000992 and 0.150000. The 5 Base Blue keys at or above 100 are 363.29, 4,868.02, 3,110.59, 500.37 and 5,666.60. The Jupiter roundings are 266,145.55 → ≈266,100, 303,682.75 → ≈303,700, 153,590.38 → ≈153,600 and 26,165.74 → ≈26,200. The Kamino USDC pools sum to 9,814,399.242065.
+- **NVDAc.** 151.53047041 / 0.99987619 = 151.549233720627. The gap is 0.018763310627 USDC, or 1.23825 bps. Draft 2's "about 2 cents" is a fair rounding.
+- **Unresolved oracle.** `floor(1e34 × 15153047041 / 99987619)` = `1515492337206269508227813685612415673`, which is exact.
+- **Ages.** GLXY 4,267,030 s = 49.39 days, so "about 49.4 days" is correct.
+- **Drafts.** The weighted lengths, with one 23-character URL, match HANDOFF.
+
+### Public-source check
+
+The Edel syndication record for status 2072154468058022033 is dated 2026-07-01T03:04:58Z. Its text reads "manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx … approximately 78x". RESULTS and SOURCES quote this correctly. Draft 4 does not.
+
+### Classification audit
+
+- The control tags come from `route_controls.classify` by pattern. Kamino routes get `stock_reserve_validation` only after `check_pricing.py` confirms that each stock reserve has a positive heuristic band (lower < upper), a spot-age limit and a spot/TWAP deviation. A mismatch raises.
+- The anchor tag requires cap == floor on the stock composite.
+- The Kamino debt band must be exactly 0.97–1.00.
+- The 15 / 4 / 25 / 1 split recomputes from the per-route output.
+- The definitions in METHOD#route-control-classification match the code.
+
+## Challenges to the conclusions
+
+1. **Minority framing.** The strongest supported plain statement is the full split: most routes (25 of 45) take the publisher's stock price as-is at the lending layer, and none had a verified waiting period. Leading with 15 is accurate but undersells the finding.
+2. **"Screened" spans very different strengths.** Spot/TWAP deviation checks of 200–500 bps act as short-horizon jump screens. The absolute heuristic bands can be wide, such as 10–30 USD for GLXY and 3.00–10.32 USD for FWDI. The headline should give that range so "screened" doesn't read as tight.
+3. **The MAG7 debt may be stock-backed in aggregate.** The pinned reserve list is eight stocks plus USDC with a 0 bps factor. If dynamic keys don't change that, the 8.27M USDC is borrowed against stock collateral only. That is the most useful single size figure in the project.
+4. **Verification levels in public output.** The public tree supports three levels, and the README should label them: pinned RPC re-reads (the NVDAc comparison, MAG7 debt, the 24 h delay), arithmetic over authored aggregates (every count), and private exact replay (discovery and Solana).
+5. **Controller types.** These are the most decision-relevant missing fact for a risk lead. They must go through the private-disclosure gate before any public text, and should be published as types and delays, not signer identities.
+
+The private-disclosure gate in BRIEF.md is preserved. HANDOFF records that it was not triggered. I found nothing in the tracked files or in my own checks that warrants it. My passive scan of tracked files found no private paths, email addresses or credential patterns. Commit identities use a GitHub noreply address.
+
+## Residuals not counted against the project
+
+- The exact public replay limit is awaiting Rahil's scope decision. The historical Solana bytes and dated API captures have no public historical source.
+- Posting, the choice of public evidence URL, and design approval of any image belong to Rahil. The MIT license and GitHub publication by Astra after the gates pass are already authorized.
+- Offchain publisher internals, signer sets and redemption-rate methods are not observable from public state.
+- The unresolved Morpho NVDAc oracle is presented as a correspondence at the pin, not as an explanation of how it works.
+
+## Path to 9–10
+
+Every fix is in the `QUALITY.json` gaps, and all are owned by an agent:
+
+1. Put the headline in the post kit and fix Draft 4's Edel attribution.
+2. Rewrite the README lead as the full plain split, with the range of check widths.
+3. Add controller types and delays through the disclosure gate.
+4. Settle MAG7 aggregate stock attribution.
+5. Label public verification levels.
+6. Add `classify` tests.
+7. Make fixture tests skip cleanly.
+8. Fix the three documentation drift items.
+
+# Round 1 (historical)
+
 
 - Rubric: v1
 - Reviewer: claude-opus-5-5. The builder was GPT-6.2 Sol, so the reviewer is from a different model family.
@@ -9,7 +119,7 @@ This review covers the original private tree and its bundled inputs. The [public
 
 The reviewer wrote only `QUALITY.json` and this file. No commit, push, transaction, outreach, paid key. No subagents.
 
-## Scores
+### Scores
 
 | Dimension | Score | Why |
 | --- | ---: | --- |
@@ -24,7 +134,7 @@ The reviewer wrote only `QUALITY.json` and this file. No commit, push, transacti
 
 **Overall = min = 5**, capped by the post kit.
 
-## What I ran
+### What I ran
 
 Every command ran from a fresh export of the tracked files: `git archive b9f74ac | tar -x -C "$review_dir"`. The environment was Python 3.14.8, Node 24.22.0 and npm 11.20.0.
 
@@ -42,7 +152,7 @@ Every command ran from a fresh export of the tracked files: `git archive b9f74ac
 | `node --test evm/*.test.mjs` | 9 pass, 0 fail |
 | `python3 scripts/check_pricing.py --evm-reader-dir evm` | `confirmed_market_count` 29, `priced_route_count` 45 |
 
-### Independent arithmetic
+#### Independent arithmetic
 
 I recomputed these with Python `Decimal` at 50 digits:
 
@@ -55,7 +165,7 @@ I recomputed these with Python `Decimal` at 50 digits:
 - **Kamino Scope cross quotes.** 3.415 / 0.99985008 and 12.05 / 0.99985008 match.
 - **Debt counts.** Recounted per key from the replay output.
 
-### Live read-only spot checks
+#### Live read-only spot checks
 
 These were keyless JSON-RPC calls with curl. Each one compared the block hash and the `eth_call` result against the snapshot at the saved pin:
 
@@ -63,7 +173,7 @@ These were keyless JSON-RPC calls with curl. Each one compared the block hash an
 - Base PublicNode, block 62,656,321, unresolved NVDAc oracle `0xe0ae…69ea.price()`: hash and result match, and the value equals the floor expression above.
 - Ethereum PublicNode, block 26,501,494, selector `0x4d2e…e6c8.price()`: hash and result match.
 
-### Public-source spot checks
+#### Public-source spot checks
 
 These were ordinary GETs:
 
@@ -73,7 +183,7 @@ These were ordinary GETs:
 - **Chainlink Ondo methodology.** At most 1% per 24-hour period for routine updates, a 24 h advance schedule, and a 30 min minimum before unpausing. This matches EVM-TRUST, which correctly separates the pinned STRCon 200 bps value from the docs' 1%.
 - **CoinDesk.** HTTP 429. The CoinDesk attribution was not re-verified in this round.
 
-## Challenges to the conclusions
+### Challenges to the conclusions
 
 1. **The count overstates usage unless size sits beside it.** 8 of 19 Morpho keys carry dust: 0.000993, 0.000992 and 0.010659 USDC, and several around 0.9, consistent with seed borrows. The disclosure is honest. But the README and Draft 1 talk about size only for Morpho. The large pools (Aave 8.27M USDC pooled, Opening Bell 3.52M outstanding, Jupiter vaults) never appear in a size table. A materiality-floor count, roughly 15 of 29 keys at ≥100 units if every non-Morpho key clears it, is the version a risk lead would quote. It needs computing, not estimating.
 2. **"Who" means role names, not holders.** The trust tables are accurate about mechanisms. A risk lead's first question is "which address, and is it a Safe, a timelock or an EOA?", and that is answerable from public view functions at the existing pins. Deferring it (DECISIONS #10) leaves the brief's "who" and "what timelock" mostly open.
@@ -83,14 +193,14 @@ These were ordinary GETs:
 
 I made no attempt to probe, simulate or enumerate exploitable behaviour. The private-disclosure gate in BRIEF.md is preserved as written: `data/` is empty, and nothing I read in the tracked files appears to warrant it. Only the builder can confirm the gate outcome, which should be written into HANDOFF.
 
-## Residuals not counted against the project
+### Residuals not counted against the project
 
 - Posting, the choice of public evidence URL, making the repo public, and image design approval belong to Rahil.
 - Offchain publisher internals (Chainlink and Pyth signer sets, the Ondo and Superstate rate methodologies) are not observable from public state. Leaving them open is correct.
 - The unresolved Morpho NVDAc oracle (`0xe0ae…69ea`) has no verified source. Its exact-match observation is presented honestly as correspondence, not mechanism.
 - Solana historical replay depends on saved finalized bytes, because the public RPC serves only current state. This is documented.
 
-## Path to 9–10
+### Path to 9–10
 
 The fixes are listed in the `QUALITY.json` gaps, all owned by an agent:
 
