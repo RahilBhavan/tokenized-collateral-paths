@@ -12,7 +12,7 @@ Among 45 stock-collateral routes, 25 passed through ordinary stock-feed updates,
 
 Aave’s MAG7 pool had 8.27M USDC in debt at the snapshot. Only tokenized stocks counted toward collateral value because USDC, the sole non-stock reserve, had a zero collateral factor. The pool total can’t tell us how much each stock backed.
 
-[Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#debt-size-by-venue)
+[Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#why-mag7-collateral-attribution-is-stock-only)
 
 ## The stablecoin changes the quote
 
@@ -22,7 +22,7 @@ At the same Base block, Aave’s implied NVDAc quote in USDC was about 2 cents h
 
 ## Where the multiplier enters
 
-Kamino’s sampled Backpack routes multiply the price per share by the token’s mint multiplier. On the sampled xStocks routes, the Chainlink anchor comes with that adjustment built in. Applying it twice would misprice the collateral.
+Kamino’s sampled Backpack routes apply the mint multiplier to the share price. In the sampled xStocks reserves, the Chainlink anchor already includes the adjustment. Kamino uses that mark without a second mint multiplier.
 
 [Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#solana-pricing-and-governance-at-slot-474280106)
 

@@ -68,7 +68,12 @@ Residuals include bounded market discovery, incomplete position attribution in p
 
 ## 2026-11-27 UTC — Close the three-review loop
 
-- The independent review scores were **5 → 7 → 9**, reaching the three-review cap. The **9** applies to the published Round 2 repair `f9d2641`. The final local repair on `5535922` resolves the agent-owned findings without a new score. [Review history](QUALITY.md)
+- The original three-round review scored **5 → 7 → 9**. The **9** applies to the published Round 2 repair `f9d2641`. Commit `5535922` recorded that review. The subsequent implementation repair was published as `946be84`. [Original review record](QUALITY.md)
 - Restore the full valuation-path question. Report measured contract controls, published governance procedures and unknown real-world enforcement. The pinned **24 h** Base Level 1 delay applies to a queued DAO payload. Direct execution delays and offchain approvals remain unverified. [Authority and timing](RESULTS.md#who-can-change-the-price)
 - Keep the approved public replay to authored-aggregate arithmetic and eight pinned Base views checking nine fields. The new views verify the MAG7 reserve count and reserve 7’s USDC identity, latest key and key-0 factor. The full reserve enumeration is documented separately. Exact historical replay stays local and uses strict fixture tests. The passive repair did not trigger the private-disclosure gate. [Replay scope](../evidence/README.md) · [Verification](PUBLICATION.md#round-3-final-repair-verification)
-- Astra retains the publication handoff. Once verified, no further project task remains. Rahil decides whether to post any draft and does the posting. Any future card requires his design approval and is limited to 20 words. [Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)
+- The designated publication agent retains the publication handoff. Rahil decides whether to post any draft and does the posting. Any future card requires his design approval and is limited to 20 words. [Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)
+
+## 2026-11-27 UTC — Follow-up on the score-only review
+
+- A subsequent independent score-only review of `946be84` awarded **9** overall, with **10** each for evidence, reproducibility and completeness. The original three-round review record is preserved. The follow-up score applies to `946be84`. [Original review record](QUALITY.md) · [Current handoff](../HANDOFF.md)
+- Rahil requested one implementation slice covering the stock-price finding, the measured-debt cross-tab, review provenance, draft evidence and the Python fixture diagnostic. Local verification precedes push and fresh review by the designated publication agent. The authorized historical inputs and keyed replay outputs stay local. The disclosure gate remains in force. [Verification](../HANDOFF.md#verification)

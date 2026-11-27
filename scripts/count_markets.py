@@ -26,6 +26,13 @@ ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
 def load(name, directory):
+    try:
+        directory.lstat()
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            f"Missing ignored historical inputs directory: {directory}. "
+            "Use authorized inputs as described in evidence/README.md."
+        ) from None
     path = directory / f"{name}.json"
     if path.exists():
         return json.loads(path.read_text())

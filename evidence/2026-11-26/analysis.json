@@ -26,6 +26,13 @@
     {"venue": "Morpho Blue", "chain": 8453, "under_1": 4, "from_1_under_100": 2, "at_least_100": 5},
     {"venue": "Morpho Midnight", "chain": 8453, "under_1": 0, "from_1_under_100": 3, "at_least_100": 0}
   ],
+  "debt_at_least_100_by_asset_and_stock_price_class": [
+    {"loan_assets": ["JupUSD"], "stock_price_classes": ["pair_ratio_only"], "market_keys": 2, "pooled_keys": 0},
+    {"loan_assets": ["PYUSD"], "stock_price_classes": ["stock_price_rule"], "market_keys": 1, "pooled_keys": 1},
+    {"loan_assets": ["USDC"], "stock_price_classes": ["pair_ratio_only"], "market_keys": 2, "pooled_keys": 0},
+    {"loan_assets": ["USDC"], "stock_price_classes": ["pass_through"], "market_keys": 6, "pooled_keys": 1},
+    {"loan_assets": ["USDC"], "stock_price_classes": ["stock_price_rule"], "market_keys": 4, "pooled_keys": 4}
+  ],
   "selected_findings": {
     "base_blue_nvdac_usdc_per_token": "151.53047041",
     "mag7_nvdac_usd_per_token": "151.53047041",

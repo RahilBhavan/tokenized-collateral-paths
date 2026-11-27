@@ -10,7 +10,7 @@ A prepublication bundle preserved the original refs and passed `git bundle verif
 
 - **Third-party prose and source code.** Removed the captured address-book excerpt with the issuer identity snapshot. Retained upstream source references and recorded digests. No third-party documents, code files or ABIs are vendored. The readers encode the interface signatures and offsets needed to read the cited deployments. The historical review retains its findings with the source quotations paraphrased.
 - **Venue, issuer and pricing data.** Removed the dated API projections, governance-address projection and Pyth catalog projection. No affirmative grant was established for redistribution of these exact artifacts. Provider documentation describes access and licensing separately. [Morpho API reference](https://docs.morpho.org/api/) · [Kamino terms](https://kamino.com/terms) · [Pyth data licensing](https://www.pyth.network/price-feeds?cluster=mainnet-beta)
-- **Chain responses and derived inventory.** Removed all saved EVM responses and Solana account bytes from the public ref. The bundle mixes archived chain state, oracle data and venue metadata. The generated inventory depends on those inputs and is rebuildable locally. Selected findings, class counts and debt bins are original analytical outputs. The public rebuild checks their arithmetic and optionally makes eight pinned Base view calls to the upstream archive RPC. [Evidence manifest](../evidence/README.md)
+- **Chain responses and derived inventory.** Removed all saved EVM responses and Solana account bytes from the public ref. The bundle mixes archived chain state, oracle data and venue metadata. The generated inventory depends on those inputs and is rebuildable locally. Selected findings, class counts, debt bins and the follow-up cross-tab are original analytical outputs. The public rebuild checks their arithmetic and optionally makes eight pinned Base view calls to the upstream archive RPC. [Evidence manifest](../evidence/README.md)
 - **Dependencies.** The npm lockfile is registry metadata. Install obtains viem and transitive dependencies from the registry under their own terms. The checkout contains the project's code and original analysis. MIT applies to project code only. Analysis and third-party materials carry no new license grant from this repository.
 
 Each input has a file digest, access date and source URLs or rebuild command in the [provenance register](../evidence/2026-11-26/provenance.json). Solana account RPC and venue endpoints provide current observations. The original historical batches are required for exact replay. Exact raw-input replay from a public checkout remains blocked. Rahil approved the narrower public replay scope on 2026-11-27. The main-only history scan, integrity check, live public replay and tests passed before the first push.
@@ -55,7 +55,7 @@ All five X evidence anchors resolved on public main. The drafts weighed **268, 2
 
 ## Round 3 final repair verification
 
-The three independent reviews scored **5 → 7 → 9** and reached the cap. The independent **9** belongs to published `f9d2641`. The final implementation repair followed the review-record commit `5535922`. Astra verified the clean export and the authorized replay before publishing the repair. [Review history](QUALITY.md) · [Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)
+The original independent reviews scored **5 → 7 → 9**. The independent **9** belongs to published `f9d2641`. The designated publication agent verified the clean export and the authorized replay before publishing repair `946be84`, which followed review-record commit `5535922`. [Original review record](QUALITY.md) · [Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)
 
 | Context | Verified result |
 | --- | --- |
@@ -64,6 +64,19 @@ The three independent reviews scored **5 → 7 → 9** and reached the cap. The 
 | Authorized checkout | All **23** input checksums matched, the inventory was byte-identical, all four pricing replays passed, and private reconciliation matched the debt bins and route controls across **29 market keys and 45 routes**. Strict Python and Node passed **27** and **10** tests without skips. |
 | X drafts | All five public evidence anchors resolve. Weighted lengths including the actual URLs were **268, 263, 206, 255 and 252** in draft order. |
 
-Public replay covers arithmetic over authored aggregates and the nine fields from eight pinned Base views. Full MAG7 reserve identity matching uses the separately documented enumeration. The original historical inputs stay local for exact discovery and replay. The passive repair checked only bounded public views and published evidence and did not trigger the private-disclosure gate. The unchanged gate applies to the designated publisher. [Public evidence scope](../evidence/README.md) · [Astra verification commands](../HANDOFF.md#verification)
+Public replay covers arithmetic over authored aggregates and the nine fields from eight pinned Base views. Full MAG7 reserve identity matching uses the separately documented enumeration. The original historical inputs stay local for exact discovery and replay. The passive repair checked only bounded public views and published evidence and did not trigger the private-disclosure gate. [Public evidence scope](../evidence/README.md)
 
-Astra retains the authorized publication handoff. Once verified, no further project task remains. Rahil decides whether and what to post on X. The kit is text only, and any future card requires his design approval and a maximum of 20 words.
+## Follow-up implementation verification
+
+The subsequent independent score-only review of `946be84` awarded **9** overall, with **10** each for evidence, reproducibility and completeness. The follow-up working tree was verified locally on 2026-11-27 UTC. The follow-up publication preserves the approved replay scope. Its independent score belongs to a separate review. [Review provenance](DECISIONS.md#2026-11-27-utc--follow-up-on-the-score-only-review)
+
+| Context | Verified result |
+| --- | --- |
+| Fixture-free working-tree export | Public status calculation reconciled the cross-tab to **15 of 29** keys. Eight keyless archive views checked nine fields at Base block **62,656,321**. Python **16 passed, 17 skipped**. Node **5 passed, 5 skipped**. Both strict suites exited nonzero with missing-input diagnostics. |
+| Python fixture policy | A subprocess test exercised actual discovery with an absent directory, a present directory missing fixtures, and invalid JSON. Default mode skipped the fixture tests for the absent directory, and strict mode gave a directory-level diagnostic. Both modes failed for partial or corrupt fixtures. |
+| Authorized local replay | All **23** checksums matched, inventory was byte-identical, and both EVM and both Solana replays passed. Private comparison reproduced the cross-tab, debt bins and route controls for **29 market keys and 45 routes**. Strict Python **33 passed** and Node **10 passed**, both without skips. |
+| X drafts | All five linked headings exist on public main. Weighted lengths with URLs were **268, 263, 206, 245 and 252** in draft order. |
+
+Local verification used Python 3.14.8 and Node 24.22.0. The public arithmetic checks the cross-tab total. Rederiving the individual cells, exact discovery and historical pricing requires authorized local inputs. The optional broader archive spot check was outside this pass. [Exact commands](../HANDOFF.md#verification) · [Public evidence scope](../evidence/README.md)
+
+The private-disclosure gate remains in force. The designated publication agent retains publication authority. Rahil decides whether and what to post on X. The kit is text only, and any future card requires his design approval and a maximum of 20 words.

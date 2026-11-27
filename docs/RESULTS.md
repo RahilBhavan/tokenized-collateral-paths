@@ -1,8 +1,8 @@
 # Results, 2026-11-26
 
-On 26 November 2026, **25 of 45 stock-collateral routes** passed through the selected feed’s valid stock price on ordinary updates. Another **15** had a lending-side rule for the stock price. **Four** bounded only the absolute stock-to-debt price ratio. **One** route’s internals remain unresolved. The survey found no verified lending-layer waiting period for ordinary stock-price moves. Effective delays remain unknown where the evidence ends at a published role or contract interface. [Route classes](#where-the-rules-apply)
+On 26 November 2026, **25 of 45 stock-collateral routes** passed through ordinary moves in the selected feed’s valid stock price without a verified lender-side jump cap. Another **15** had a lending-side rule for the stock price. **Four** bounded only the absolute stock-to-debt price ratio. **One** route’s internals remain unresolved. The survey found no verified lending-layer waiting period for ordinary stock-price updates. Delays for changing sources, issuer multipliers and other settings apply separately. Effective delays remain unknown where the evidence ends at a published role or contract interface. [Route classes](#where-the-rules-apply)
 
-The 45 routes span **29 market keys**. **15 of 29** reached 100 units in the measured debt asset, including six keys measured with pooled debt. Eight of 19 Morpho keys were below one loan-token unit. [Debt size by venue](#debt-size-by-venue)
+The 45 routes span **29 market keys**. **15 of 29** reached 100 units in the measured debt asset, including six keys measured with pooled debt. Eight of 19 Morpho keys were below one loan-token unit. [Debt size by venue](#debt-size-by-venue) · [Debt by loan asset and stock-price control](#debt-by-loan-asset-and-stock-price-control)
 
 ## Prior art and what this adds
 
@@ -115,6 +115,19 @@ Blue records borrow assets through the last accrual. Midnight records the full r
 At Base block **62,656,321**, the MAG7 Spoke returned **nine reserves**. Eight matched the verified stock token addresses. The sole non-stock reserve was **USDC (ID 7)**. Its latest dynamic configuration key was **0**, and the collateral factor at key 0 was **0 bps**.
 
 The pinned Spoke source defines key 0 as the first key and increments the key when a configuration is added. Position accounting reads the user’s stored key or the latest key on refresh, and includes a reserve in collateral valuation only when its factor is positive. USDC therefore had no older key with a positive factor at this block. The **8,272,284.261566 USDC** is pooled debt in a Spoke where only stock reserves could contribute collateral value to the health factor. The reserve debt getter gives no per-borrower or per-stock allocation and establishes neither the collateral mix at origination nor current recoverability. [State checks and source](SOURCES.md#round-2-mag7-collateral-attribution)
+
+## Debt by loan asset and stock-price control
+
+Each cell counts canonical market keys with at least 100 measured units of the named loan asset. Read the class on the stock routes associated with that asset. The 14 keys below the floor account for the rest of the 29. No qualifying key had mixed qualifying loan assets, mixed stock-price classes or an unresolved class. [Venue reconciliation](#debt-size-by-venue) · [Route classes](#where-the-rules-apply)
+
+| Loan asset | Pass-through | Stock-price rule | Pair-ratio only | Unresolved | Total keys | Of which pooled |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| USDC | 6 | 4 | 2 | 0 | 12 | 5 |
+| PYUSD | 0 | 1 | 0 | 0 | 1 | 1 |
+| JupUSD | 0 | 0 | 2 | 0 | 2 | 0 |
+| **Total** | **6** | **5** | **4** | **0** | **15** | **6** |
+
+The six USDC pass-through keys are five Base Morpho Blue markets and the MAG7 Spoke. The five stock-price-rule keys are the Kamino pools. Four Jupiter vaults account for the pair-ratio-only column. The six pooled observations count MAG7 and each Kamino pool once, regardless of how many stock routes the pool offers. MAG7’s stock-only collateral eligibility applies at the pin. Kamino pool debt can include borrowing against other collateral. Pool totals leave the amount backed by each stock open. The table adds market counts only. Balances stay in their own loan units. [MAG7 state](#why-mag7-collateral-attribution-is-stock-only) · [Measurement and join method](METHOD.md#debt-size-replay) · [Published aggregates](../evidence/2026-11-26/analysis.json)
 
 ## Pooled market IDs
 
@@ -229,7 +242,7 @@ The Aave price-source replacement selector mapped to role **400** on the pinned 
 
 The original Solana pricing pin covers **11 Kamino routes across three pools** and **four Jupiter vaults**. A [second pricing pin](#opening-bell-and-strcx-pricing) adds three stock routes across two Kamino pools. The original pricing batch was collected at **20:21:21 UTC**, after the inventory batch at slot **474,271,402**. A separate Jupiter API capture has its own timestamps.
 
-- Kamino’s seven xStocks collateral spot routes in the xStocks pool, plus the Sentora pool’s NVDAx route, take a multiplier-adjusted Chainlink Scope anchor as both cap and floor. The Backpack routes combine a Pyth equity share price with a direct mint multiplier. SNDK’s **76.67538 USD/share** input and roughly **8 shares per base token** produced a stored **613.403070 USD/base token** mark. It was about 19 hours old at the pricing anchor.
+- Kamino’s seven xStocks collateral spot routes in the xStocks pool, plus the Sentora pool’s NVDAx route, take a multiplier-adjusted Chainlink Scope anchor as both cap and floor. The sampled xStocks reserves value raw token units using that adjusted mark and apply no second mint multiplier. The Backpack routes combine a Pyth equity share price with a direct mint multiplier. SNDK’s **76.67538 USD/share** input and roughly **8 shares per base token** produced a stored **613.403070 USD/base token** mark. It was about 19 hours old at the pricing anchor. [Scope path and reserve accounting](SOLANA-PRICING.md#kamino-xstocks-and-sentora-xstocks)
 - Kamino uses independently priced debt reserves. Stored USDC marks were **0.99985012 USD** in xStocks and **0.99986760 USD** in Backpack. Stored PYUSD was **0.99997278 USD** in Sentora. The three debt routes have separate reserve state and caps.
 - Jupiter’s TSLAx and NVDAx caches reproduce the public operate and liquidation quote fields at **382.809000000000** and **151.832858905123** debt base tokens per collateral base token, respectively. Each stock’s USDC and JupUSD vaults share the same equity cache. Per-vault accounting exchange prices differ.
 - Effective delays for specific deployed oracle configuration roles and the exact newer Jupiter cache refresh checks remain open. The report distinguishes stored reserve marks, reconstructed cache quotes and separately dated API observations.

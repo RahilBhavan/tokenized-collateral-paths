@@ -2,7 +2,7 @@
 """Recompute published aggregates and optionally fetch selected pinned Base observations."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_DOWN, localcontext
 from hashlib import sha256
@@ -11,8 +11,93 @@ from pathlib import Path
 import re
 from urllib.request import Request, urlopen
 
+from check_coverage import AAVE_DEBT, KAMINO_DEBT
+from check_pricing import route_key
+from count_markets import market_key
+
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "2026-11-26"
+STOCK_CONTROLS = {"stock_quote_anchor", "stock_quote_acceptance", "stock_reserve_validation"}
+STOCK_PRICE_CLASSES = {"pass_through", "stock_price_rule", "pair_ratio_only", "unresolved"}
+
+
+def stock_price_class(controls):
+    if "unknown" in controls:
+        return "unresolved"
+    if STOCK_CONTROLS.intersection(controls):
+        return "stock_price_rule"
+    if "absolute_pair_ratio" in controls:
+        return "pair_ratio_only"
+    return "pass_through"
+
+
+def debt_at_least_100_by_asset_and_stock_price_class(markets, routes):
+    """Join measured debt to stock routes, counting each qualifying market once."""
+    prices_by_market = defaultdict(lambda: defaultdict(set))
+    seen_routes = set()
+    for route in routes:
+        key = market_key(route)
+        assets = route["debt"].split("/")
+        if not all(assets) or len(set(assets)) != len(assets):
+            raise ValueError("Invalid pricing route loan assets in debt cross-tab")
+        route_id = route["route_id"] if key[1] == "solana" else route["route_id"].lower()
+        identity = route_key({**route, "market_id": key[3], "route_id": route_id,
+                              "debt": "/".join(sorted(assets))})
+        if identity in seen_routes:
+            raise ValueError("Duplicate pricing route in debt cross-tab")
+        seen_routes.add(identity)
+        price_class = stock_price_class(route["control_classes"])
+        for asset in assets:
+            prices_by_market[key][asset].add(price_class)
+
+    counts = Counter()
+    pooled = Counter()
+    seen_markets = set()
+    for row in markets:
+        key = market_key({**row, "route_id": row["deployment"]})
+        if key in seen_markets:
+            raise ValueError("Duplicate debt market in debt cross-tab")
+        seen_markets.add(key)
+        amounts = row["amounts"]
+        prices = prices_by_market.get(key, {})
+        if not amounts or set(amounts) != set(prices):
+            raise ValueError("Debt and pricing assets or market keys differ in debt cross-tab")
+        qualifying = []
+        pooled_debt = False
+        for asset, amount in amounts.items():
+            raw, decimals = amount["raw"], amount["decimals"]
+            if type(raw) is not int or raw <= 0 or type(decimals) is not int or not 0 <= decimals <= 255:
+                raise ValueError("Invalid debt amount in debt cross-tab")
+            if raw >= 100 * 10**decimals:
+                qualifying.append(asset)
+                pooled_debt |= amount["basis"] in {AAVE_DEBT, KAMINO_DEBT}
+        if qualifying:
+            classes = set().union(*(prices[asset] for asset in qualifying))
+            cell = tuple(sorted(qualifying)), tuple(sorted(classes))
+            counts[cell] += 1
+            pooled[cell] += pooled_debt
+    if seen_markets != prices_by_market.keys():
+        raise ValueError("Debt and pricing market keys differ in debt cross-tab")
+    return [{"loan_assets": list(assets), "stock_price_classes": list(classes),
+             "market_keys": count, "pooled_keys": pooled[assets, classes]}
+            for (assets, classes), count in sorted(counts.items())]
+
+
+def check_published_cross_tab(cross_tab, at_least_100):
+    seen = set()
+    for row in cross_tab:
+        assets = tuple(row["loan_assets"])
+        classes = tuple(row["stock_price_classes"])
+        count, pooled = row["market_keys"], row["pooled_keys"]
+        cell = assets, classes
+        if (not assets or not all(assets) or assets != tuple(sorted(set(assets)))
+                or not classes or classes != tuple(sorted(set(classes)))
+                or not set(classes) <= STOCK_PRICE_CLASSES or cell in seen
+                or type(count) is not int or type(pooled) is not int or not 0 <= pooled <= count or count == 0):
+            raise ValueError("Invalid published debt cross-tab cell")
+        seen.add(cell)
+    if sum(row["market_keys"] for row in cross_tab) != at_least_100:
+        raise ValueError("Published debt cross-tab must reconcile to the 100-unit floor")
 
 
 def read_json(path):
@@ -27,20 +112,22 @@ def rebuild(analysis):
         cross = Decimal(selected["mag7_nvdac_usd_per_token"]) / Decimal(selected["mag7_usdc_usd_per_token"])
         delta = cross - blue
         counts = Counter()
+        price_classes = Counter()
         cohorts = {}
         for row in analysis["cohorts"]:
             if row["name"] in cohorts or len(set(row["controls"])) != len(row["controls"]) or row["routes"] <= 0:
                 raise ValueError(f"Invalid route cohort {row['name']}")
             cohorts[row["name"]] = row["routes"]
+            price_classes[stock_price_class(row["controls"])] += row["routes"]
             for control in row["controls"]:
                 counts[control] += row["routes"]
         debt = analysis["debt_bins"]
         markets = sum(analysis["market_counts"].values())
         if sum(row[field] for row in debt for field in ("under_1", "from_1_under_100", "at_least_100")) != markets:
             raise ValueError("Published debt bins must cover the full market count")
-        stock_controls = {"stock_quote_anchor", "stock_quote_acceptance", "stock_reserve_validation"}
-        stock_routes = sum(row["routes"] for row in analysis["cohorts"]
-                           if stock_controls.intersection(row["controls"]))
+        at_least_100 = sum(row["at_least_100"] for row in debt)
+        cross_tab = analysis["debt_at_least_100_by_asset_and_stock_price_class"]
+        check_published_cross_tab(cross_tab, at_least_100)
         return {
             "observation_date_utc": analysis["as_of_utc"],
             "initial_market_count": analysis["market_counts"]["initial"],
@@ -48,12 +135,11 @@ def rebuild(analysis):
             "priced_route_count": sum(cohorts.values()),
             "route_cohorts": cohorts,
             "control_counts": dict(sorted(counts.items())),
-            "stock_quote_bound_or_gate": stock_routes,
-            "absolute_pair_ratio_only": counts["absolute_pair_ratio"],
-            "no_stock_quote_classified_bound_or_gate": sum(
-                row["routes"] for row in analysis["cohorts"]
-                if not set(row["controls"]) & (stock_controls | {"unknown", "absolute_pair_ratio"})),
-            "keys_at_least_100_debt_units": sum(row["at_least_100"] for row in debt),
+            "stock_quote_bound_or_gate": price_classes["stock_price_rule"],
+            "absolute_pair_ratio_only": price_classes["pair_ratio_only"],
+            "no_stock_quote_classified_bound_or_gate": price_classes["pass_through"],
+            "keys_at_least_100_debt_units": at_least_100,
+            "debt_at_least_100_by_asset_and_stock_price_class": cross_tab,
             "morpho_keys_below_one_loan_unit": sum(row["under_1"] for row in debt if row["venue"].startswith("Morpho ")),
             "nvdac_computed_aave_usdc_per_token": str(cross.quantize(Decimal("0.00000001"), rounding=ROUND_DOWN)),
             "nvdac_aave_minus_blue_usdc_per_token": str(delta.quantize(Decimal("0.00000001"))),
@@ -117,8 +203,15 @@ def compare_private(analysis, report, debt, prices):
     tags = {row["name"]: set(row["controls"]) for row in analysis["cohorts"]}
     if any(set(route["control_classes"]) != tags[route["control_cohort"]] for route in prices["routes"]):
         raise ValueError("Private replay disagrees on a route control class")
+    if Counter(route["control_cohort"] for route in prices["routes"]) != report["route_cohorts"]:
+        raise ValueError("Private replay route rows disagree on route cohort counts")
     if groups != analysis["debt_bins"]:
         raise ValueError("Private replay disagrees on debt-size cohorts")
+    if len(debt["markets"]) != report["confirmed_market_count"] or len(prices["routes"]) != report["priced_route_count"]:
+        raise ValueError("Private replay disagrees on debt market or pricing route counts")
+    cross_tab = debt_at_least_100_by_asset_and_stock_price_class(debt["markets"], prices["routes"])
+    if cross_tab != report["debt_at_least_100_by_asset_and_stock_price_class"]:
+        raise ValueError("Private replay disagrees on the debt cross-tab")
     aave, = (row for row in debt["markets"] if row["venue"] == "Aave V4")
     if aave["amounts"]["USDC"]["whole_loan_token_units"] != report["mag7_pooled_usdc_debt"]:
         raise ValueError("Private replay disagrees on MAG7 pooled USDC debt")

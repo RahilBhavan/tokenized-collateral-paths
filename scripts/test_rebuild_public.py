@@ -3,7 +3,95 @@
 import unittest
 from unittest.mock import patch
 
-from rebuild_public import EVIDENCE, checked_word, fetch, read_json, rebuild
+from check_coverage import AAVE_DEBT, BLUE_DEBT, KAMINO_DEBT
+from rebuild_public import (
+    EVIDENCE, checked_word, compare_private, debt_at_least_100_by_asset_and_stock_price_class,
+    fetch, read_json, rebuild,
+)
+
+
+def amount(raw, basis=BLUE_DEBT, decimals=6):
+    return {"raw": raw, "decimals": decimals, "basis": basis}
+
+
+def blue_market(deployment, **amounts):
+    return {"venue": "Morpho Blue", "chain": 8453, "deployment": deployment,
+            "market_id": "0xab", "amounts": amounts}
+
+
+def route(market, asset, *classes, collateral="stock"):
+    return {"venue": market["venue"], "chain": market["chain"], "market_id": market["market_id"],
+            "route_id": market["deployment"] or collateral, "collateral": collateral, "debt": asset,
+            "control_classes": classes}
+
+
+class DebtCrossTabTests(unittest.TestCase):
+    def test_canonical_keys_and_exact_floor(self):
+        first = blue_market("0x12", USDC=amount(100_000_000))
+        second = blue_market("0x34", USDC=amount(99_999_999))
+        first_route = {**route(first, "USDC"), "market_id": "0xAB"}
+        self.assertEqual(debt_at_least_100_by_asset_and_stock_price_class(
+            [first, second], [first_route, route(second, "USDC", "unknown")]), [
+            {"loan_assets": ["USDC"], "stock_price_classes": ["pass_through"],
+             "market_keys": 1, "pooled_keys": 0},
+        ])
+
+    def test_multi_asset_and_class_pool_gets_one_cell(self):
+        pool = {"venue": "Kamino", "chain": "solana", "deployment": "", "market_id": "Pool",
+                "amounts": {"USDC": amount(100_000_000, KAMINO_DEBT),
+                            "PYUSD": amount(10_000, KAMINO_DEBT, decimals=2),
+                            "OTHER": amount(9_999, KAMINO_DEBT, decimals=2)}}
+        routes = [route(pool, "USDC/PYUSD", "stock_reserve_validation"),
+                  route(pool, "USDC", "debt_quote_bound", collateral="other-stock"),
+                  route(pool, "OTHER", "unknown")]
+        self.assertEqual(debt_at_least_100_by_asset_and_stock_price_class([pool], routes), [
+            {"loan_assets": ["PYUSD", "USDC"], "stock_price_classes": ["pass_through", "stock_price_rule"],
+             "market_keys": 1, "pooled_keys": 1},
+        ])
+        with self.assertRaisesRegex(ValueError, "Duplicate pricing route"):
+            debt_at_least_100_by_asset_and_stock_price_class([pool], [
+                *routes, {**routes[0], "debt": "PYUSD/USDC"},
+            ])
+        # The amounts now sum to over 100 only if unlike tokens are added.
+        pool["amounts"]["USDC"]["raw"] -= 1
+        pool["amounts"]["PYUSD"]["raw"] -= 1
+        self.assertEqual(debt_at_least_100_by_asset_and_stock_price_class([pool], routes), [])
+
+    def test_rejects_incomplete_join_and_invalid_amount(self):
+        market = blue_market("0x12", USDC=amount(100_000_000))
+        priced = route(market, "USDC")
+        for markets, routes, message in (
+            ([market, market], [priced], "Duplicate debt market"),
+            ([market], [priced, {**priced, "market_id": "0xAB"}], "Duplicate pricing route"),
+            ([market], [route(market, "USDT")], "assets or market keys differ"),
+            ([market], [], "assets or market keys differ"),
+            ([], [priced], "market keys differ"),
+            ([blue_market("0x12", USDC=amount(-1))], [priced], "Invalid debt amount"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                debt_at_least_100_by_asset_and_stock_price_class(markets, routes)
+
+    def test_private_comparison_rejects_table_with_right_total_and_wrong_cell(self):
+        market = {"venue": "Aave V4", "chain": 8453, "deployment": "", "market_id": "0xab",
+                  "amounts": {"USDC": {**amount(100_000_000, AAVE_DEBT), "whole_loan_token_units": "100"}}}
+        priced = {**route(market, "USDC", "debt_quote_bound"), "control_cohort": "aave"}
+        groups = [{"venue": "Aave V4", "chain": 8453, "below_1": 0, "below_100": 0, "at_least_100": 1}]
+        analysis = {
+            "debt_bins": [{"venue": "Aave V4", "chain": 8453, "under_1": 0,
+                           "from_1_under_100": 0, "at_least_100": 1}],
+            "cohorts": [{"name": "aave", "controls": ["debt_quote_bound"]}],
+        }
+        counts = {"confirmed_market_count": 1, "priced_route_count": 1,
+                  "control_counts": {"debt_quote_bound": 1}, "route_cohorts": {"aave": 1}}
+        cell = {"loan_assets": ["USDC"], "stock_price_classes": ["pass_through"],
+                "market_keys": 1, "pooled_keys": 1}
+        report = {**counts, "mag7_pooled_usdc_debt": "100",
+                  "debt_at_least_100_by_asset_and_stock_price_class": [cell]}
+        debt, prices = {"markets": [market], "groups": groups}, {**counts, "routes": [priced]}
+        compare_private(analysis, report, debt, prices)
+        cell["pooled_keys"] = 0
+        with self.assertRaisesRegex(ValueError, "disagrees on the debt cross-tab"):
+            compare_private(analysis, report, debt, prices)
 
 
 class PublicReplayTests(unittest.TestCase):
@@ -17,6 +105,28 @@ class PublicReplayTests(unittest.TestCase):
                          (15, 4, 25, 1))
         self.assertEqual(report["nvdac_computed_aave_usdc_per_token"], "151.54923372")
         self.assertEqual(report["nvdac_aave_minus_blue_bps"], "1.238253")
+        cross_tab = report["debt_at_least_100_by_asset_and_stock_price_class"]
+        self.assertEqual(sum(cell["market_keys"] for cell in cross_tab), 15)
+        self.assertEqual(sum(cell["pooled_keys"] for cell in cross_tab), 6)
+        self.assertEqual({(tuple(cell["loan_assets"]), tuple(cell["stock_price_classes"])):
+                          cell["market_keys"] for cell in cross_tab}, {
+            (("JupUSD",), ("pair_ratio_only",)): 2,
+            (("PYUSD",), ("stock_price_rule",)): 1,
+            (("USDC",), ("pair_ratio_only",)): 2,
+            (("USDC",), ("pass_through",)): 6,
+            (("USDC",), ("stock_price_rule",)): 4,
+        })
+
+    def test_published_cross_tab_requires_unique_cells_and_matching_total(self):
+        analysis = read_json(EVIDENCE / "analysis.json")
+        cross_tab = analysis["debt_at_least_100_by_asset_and_stock_price_class"]
+        cross_tab[0]["market_keys"] += 1
+        with self.assertRaisesRegex(ValueError, "must reconcile"):
+            rebuild(analysis)
+        cross_tab[0]["market_keys"] -= 1
+        cross_tab.append(cross_tab[0])
+        with self.assertRaisesRegex(ValueError, "Invalid published debt cross-tab cell"):
+            rebuild(analysis)
 
     def test_archive_checksum_and_result_shape(self):
         manifest = read_json(EVIDENCE / "public-fetch.json")

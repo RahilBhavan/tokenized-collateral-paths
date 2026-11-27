@@ -2,22 +2,22 @@
 
 How does a published equity quote become a tokenized stock’s collateral price, including any wrapper conversion, issuer multiplier or debt quote? Who can change each input, are price jumps capped, and what timelocks apply?
 
-**25 of 45 routes passed through the selected feed’s valid stock price on ordinary updates.** Another 15 added a lending-side stock-price rule, four bounded only the stock-to-debt price ratio, and one route was unresolved. No lending-layer waiting period for ordinary stock-price moves was verified. [Route classes](docs/RESULTS.md#where-the-rules-apply)
+**25 of 45 routes accepted ordinary moves in the selected feed’s valid stock price without a verified lender-side jump cap.** These were 14 Morpho Blue routes on Base and Ethereum, three Morpho Midnight routes on Base, and eight Aave MAG7 routes on Base. The study found no verified lending-layer waiting period for ordinary stock-price updates. Morpho’s selector challenges govern changes to stored feed selection, and a reverting feed can trigger immediate read fallback. Upstream feed and issuer changes have their own rules. Another 15 routes applied a stock-price rule, four bounded only the stock-to-debt price ratio, and one Base NVDAc route’s cap and delay remain unresolved. [Route classes](docs/RESULTS.md#where-the-rules-apply) · [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
 
 Feed publishers such as Chainlink and Pyth supply prices upstream. Issuers such as Coinbase, Ondo and Backed set the applicable shares-per-token adjustments. [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
 
 Nine Kamino routes tie their stock price to a Chainlink-based reference that moves with the market. Kamino also tested spot prices against time-weighted averages at **2–5%** deviation thresholds and applied absolute price bands, including **USD 10–30** for GLXY. [Reserve validation](docs/SOLANA-PRICING.md#reserve-marks-usdc-inputs-and-change-controls)
 
+In the sampled direct Morpho Blue path on Base, the published feed already includes the Coinbase B20 shares-per-token multiplier. The adapter uses that token price once and assumes one USDC is worth one USD. Other routes can use a separately priced debt asset or a different source for the multiplier. [Pricing patterns](docs/EVM-PATTERNS.md#evm-collateral-pricing-patterns) · [Solana pricing](docs/SOLANA-PRICING.md)
+
 ```mermaid
 flowchart LR
-    accTitle: Observed stock-collateral markets
-    accDescr: The November 26, 2026 inventory found 29 market keys and 45 stock-collateral routes across Ethereum, Base and Solana.
-    A["23 initial market keys"] --> C["29 verified market keys"]
-    B["6 supplemental market keys"] --> C
-    C --> D["45 stock-collateral routes"]
+    accTitle: A direct Morpho Blue price path on Base
+    accDescr: The feed incorporates the issuer multiplier once. Morpho uses that published token price and assumes one dollar per USDC.
+    A["Equity price in USD per share"] --> C["Published USD per token"]
+    B["B20 shares per token"] --> C
+    C --> D["Morpho V2 quote in USDC per token"]
 ```
-
-B20 is Base's token standard for Coinbase stock certificates in this sample. Its multiplier represents the shares per token. A selector chooses between two feeds.
 
 ## Results
 
@@ -32,6 +32,8 @@ The 26 November 2026 survey verified **29 market keys and 45 stock-collateral ro
 | Jupiter Lend, Solana | 4 | 4 | API borrow totals per stock/debt vault |
 
 Eight Morpho keys were below one loan-token unit. Aave’s pinned reserve settings support stock-only attribution for the pool as a whole. Both Aave and Kamino debt totals leave the split by individual stock open. [Per-key amounts and measurement basis](docs/RESULTS.md#debt-size-by-venue)
+
+Of the **15 qualifying keys**, six passed through the stock feed, five applied a stock-price rule and four bounded only the pair ratio. The tabulation separates USDC, PYUSD and JupUSD and counts pooled keys once. [Debt by loan asset and stock-price control](docs/RESULTS.md#debt-by-loan-asset-and-stock-price-control)
 
 In the sampled controls, Base documents a deprecated immediate B20 setter for emergency overrides, the Morpho selectors use **2–72 hour** challenges for switching feeds, and Aave caps its USDC debt quote at **USD 1.04**. [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
 
@@ -52,7 +54,7 @@ Use Python 3.10 or later. Run from the repository root. A clean checkout re-chec
 | Verification | What it covers |
 | --- | --- |
 | Pinned Base RPC re-read | MAG7 NVDAc/USD **151.53047041**, USDC/USD **0.99987619**, the direct Morpho Blue NVDAc quote (**151.53047041 USDC** after unit conversion), MAG7 debt **8,272,284.261566 USDC**, and the Base DAO Level 1 queue delay **86,400 s**. Three more calls check the MAG7 reserve count **9**, reserve 7’s Base USDC address and latest dynamic key **0**, and its key-0 collateral factor **0 bps**. The remaining eight reserve identities come from the documented enumeration. [MAG7 state and source](docs/SOURCES.md#round-2-mag7-collateral-attribution) |
-| Arithmetic over published aggregates | Market and route counts, control classes, debt-size bins and the NVDAc cross-quote difference. |
+| Arithmetic over published aggregates | Market and route counts, control classes, debt-size bins, the debt cross-tab’s reconciliation to the 100-unit floor and the NVDAc cross-quote difference. |
 | Exact historical replay with authorized inputs | Issuer matching, market discovery, historical Solana account bytes and dated venue and API captures. |
 
 ```bash
@@ -61,11 +63,11 @@ python3 scripts/rebuild_public.py --fetch
 python3 -m unittest discover -s scripts -v
 ```
 
-Expect **29 markets, 45 routes, 15 keys at the 100-unit floor**, and an Aave-derived NVDAc quote about **1.24 bps** above the sampled direct Morpho quote. The fetch needs public archive RPC access. By default, Python and Node skip fixture tests explicitly when the ignored historical-input directory is absent. Missing or malformed fixtures in a present directory fail the affected tests. For Node setup, use the dependency installation below, then run `node --test "$evm_run/"*.test.mjs`. Historical Solana bytes and date-specific API captures are unavailable from their current endpoints. [Public replay scope and input status](evidence/README.md)
+Expect **29 markets, 45 routes, 15 keys at the 100-unit floor**, and an Aave-derived NVDAc quote about **1.24 bps** above the sampled direct Morpho quote. The fetch needs public archive RPC access. With the ignored historical-input directory absent, Python reports **16 passes and 17 skips** and Node reports **five passes and five skips**. Strict mode fails with a missing historical inputs diagnostic. Missing or malformed fixtures in a present directory fail the affected tests in either mode. For Node setup, use the dependency installation below, then run `node --test "$evm_run/"*.test.mjs`. Historical Solana bytes and date-specific API captures are unavailable from their current endpoints. [Public replay scope and input status](evidence/README.md)
 
 ### Exact historical replay with authorized local inputs
 
-Put the [historical inputs](evidence/README.md) in `data/evidence/2026-11-26/`. Use Node.js 22 or later, npm and GNU sha256sum in addition to Python. The EVM dependencies install from the registry. Strict mode requires fixtures in both suites. The Node tests and EVM replay resolve inputs from the working directory, so run from the repository root. The full suites run **27 Python tests and 10 Node tests**. Verify every input checksum before replaying.
+Put the [historical inputs](evidence/README.md) in `data/evidence/2026-11-26/`. Use Node.js 22 or later, npm and GNU sha256sum in addition to Python. The EVM dependencies install from the registry. Strict mode requires fixtures in both suites. The Node tests and EVM replay resolve inputs from the working directory, so run from the repository root. The full suites run **33 Python tests and 10 Node tests**. Verify every input checksum before replaying. The local comparison joins the debt and pricing reports to reproduce the published cross-tab.
 
 ```bash
 mkdir -p "$HOME/scratch/tokenized-collateral-paths"
