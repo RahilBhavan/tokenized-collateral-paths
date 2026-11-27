@@ -6,9 +6,15 @@ from fractions import Fraction
 import unittest
 from unittest.mock import patch
 
+from check_pricing import solana_rows
+from route_controls import classify
 from solana_pricing import EVIDENCE, FILE, Q60, chain_price, load, replay, routes
 
 
+@unittest.skipUnless(
+    EVIDENCE.exists() or EVIDENCE.is_symlink(),
+    "Missing ignored historical inputs directory data/evidence/2026-11-26/",
+)
 class SolanaPricingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -63,6 +69,14 @@ class SolanaPricingTests(unittest.TestCase):
         self.assertEqual(set(self.vaults), {77, 80, 81, 84})
         for row in self.kamino["routes"]:
             self.assertTrue(self.kamino["reserves"][row["route_id"]]["scope_spot_matches_stored_sf"])
+
+    def test_replayed_kamino_route_cohorts(self):
+        expected = {"MU": "kamino_backpack", "AAPLx": "kamino_xstocks"}
+        self.assertEqual(
+            {row["collateral"]: classify(row)[0] for row in solana_rows(self.report)
+             if row["venue"] == "Kamino" and row["collateral"] in expected},
+            expected,
+        )
 
     def test_xstocks_scope_clamps_to_adjusted_chainlink(self):
         for ticker, reference, index in (

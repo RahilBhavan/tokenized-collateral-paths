@@ -94,7 +94,7 @@ Accessed 2026-11-26 UTC. Primary here means a source published by the issuer or 
 
 | Source | Claim and classification |
 | --- | --- |
-| [Edel Finance statement, July 1](https://x.com/edeldotfinance/status/2072154468058022033), [X's public syndication record](https://cdn.syndication.twimg.com/tweet-result?id=2072154468058022033&token=0) | Primary operator statement. X's direct page returned HTTP 403 in the collection environment. The syndication response supplies the author, 03:04:58 UTC timestamp, wrapper-manipulation characterization and approximately 78× collateral valuation. |
+| [Edel Finance statement, July 1](https://x.com/edeldotfinance/status/2072154468058022033), [X's public syndication record](https://cdn.syndication.twimg.com/tweet-result?id=2072154468058022033&token=0) | Primary operator statement. X's direct page returned HTTP 403 in the collection environment. The syndication response supplies the author, 03:04:58 UTC timestamp, wrapper-manipulation characterization and approximately 78× collateral valuation. The response truncates the sentence after the multiple. CoinDesk supplies the comparison to what the collateral should have been worth. |
 | [CoinDesk, July 1](https://www.coindesk.com/tech/2026/07/01/tokenized-google-stock-inflated-7-700-in-rare-defi-lending-exploit) | Secondary reporting on collateral and borrowing. The article attributes to Edel the account that Chainlink was reporting the correct underlying Alphabet share price of about USD 357. The quote has no independent incident-period series in this study. |
 | [Backed's Alphabet xStock listing and terms](https://assets.backed.fi/products/alphabet-xstock), [wrapper documentation](https://docs.xstocks.fi/developers/wrapped-xstocks), [current Edel Canton margin-layer documentation](https://docs.edel.finance/stocks/margin-layer) | Primary issuer and operator materials. The underlying equity, instrument type, separate conversion layer and planned scope of the current derivatives margin product. |
 | [Ostium July 29 postmortem](https://x.com/Ostium/article/2082540358219747422), [archived operator text](https://teapaw.org/Ostium/article/2082540358219747422), [official announcements and recovery update](https://t.me/s/OstiumNews) | The postmortem mirror is secondary preservation of Ostium’s primary text and supplies its reported BTC/USD settlement attribution and gross withdrawal. The operator-controlled Telegram channel corroborates the postmortem announcement, shutdown, relaunch and recovery updates. The original X page returned HTTP 403 in the initial collection. |
@@ -132,5 +132,29 @@ Reviewed 2026-11-27 UTC against the dated study pins.
 | [Aave B20 assessments, September 2026](https://governance.aave.com/t/coinbase-b20-equities-on-base-assessments/25690), [Chainlink Coinbase methodology](https://docs.chain.link/data-feeds/tokenized-equity-feeds/coinbase), [Base UI multipliers](https://docs.base.org/specifications/b20/concepts/multipliers) | Primary assessment and publisher/issuer documentation covering the listings, issuer-reported approval procedure, corporate-action coordination, upstream price and multiplier, and the deprecated emergency override. The September role assessment predates the November inventory. |
 | [Base governance deployment reference](https://github.com/bgd-labs/aave-address-book/blob/6258193f6ddf06225a889aac7c356be3e31432c0/src/GovernanceV3Base.sol), [PayloadsController interface](https://github.com/aave-dao/aave-governance-v3/blob/main/src/contracts/payloads/interfaces/IPayloadsControllerCore.sol), [Governance V3 design](https://github.com/aave-dao/aave-governance-v3/blob/main/docs/overview.md), [Aave Labs activation of AIP 523](https://governance.aave.com/t/arfc-activate-aave-risk-stewards-on-aave-v4/25510/9) | Primary governance references. Identify the Base controller and level-setting getter, voting/delivery/queue procedure, and Risk Steward role split. The [checksummed public read](../evidence/2026-11-26/public-fetch.json) establishes the Level 1 delay at Base block 62,656,321 as observed on November 27. |
 | [Chainlink Ondo methodology](https://docs.chain.link/data-feeds/tokenized-equity-feeds/ondo), [Steakhouse MetaOracle](https://www.steakhouse.financial/docs/products/infrastructure/metaoracle), [Kamino Scope](https://github.com/Kamino-Finance/scope/tree/a09283d8dd94a96947e4eaef2903b3fad4c3bc26/programs/scope/src/oracles) | Primary provider and developer references for multiplier handling, selector behavior and onchain price construction. |
-| [Galaxy July 17 Ostium analysis](https://www.galaxy.com/insights/research/ostium-left-an-opening-for-exploiters-and-24m-went-out-the-door), [Ostium announcement channel](https://t.me/s/OstiumNews), [Edel syndication record](https://cdn.syndication.twimg.com/tweet-result?id=2072154468058022033&token=0) | Secondary incident analysis and primary operator statements. The Telegram channel links to the Ostium postmortem. Edel’s issuer statement supplies the ~78× claim. |
+| [Galaxy July 17 Ostium analysis](https://www.galaxy.com/insights/research/ostium-left-an-opening-for-exploiters-and-24m-went-out-the-door), [Ostium announcement channel](https://t.me/s/OstiumNews), [Edel syndication record](https://cdn.syndication.twimg.com/tweet-result?id=2072154468058022033&token=0) | Secondary incident analysis and primary operator statements. The Telegram channel links to the Ostium postmortem. Edel’s operator statement supplies the ~78× claim. |
 | [RWA.xyz market overview](https://app.rwa.xyz/) | Primary source for the dashboard's own tokenized-asset coverage and metrics. Used as related work, without importing data from it. |
+
+## Round 2 MAG7 collateral attribution
+
+Rechecked on **2026-11-27 UTC**. The additional reads use Base PublicNode at block **62,656,321** and the block hash in the [Base fetch manifest](../evidence/2026-11-26/public-fetch.json). The five-call public rebuild has its own fixed scope. These extra reserve reads can be repeated independently.
+
+| Source or read | Evidence |
+| --- | --- |
+| MAG7 Spoke `getReserveCount()` and `getReserve(reserveId)` | The pinned count is 9. The reserve IDs are 0–8. Eight underlying addresses match the [Base issuer assets](https://www.base.org/assets) and the [SPCXc listing](https://governance.aave.com/t/direct-to-aip-asset-listing-spcxc-to-the-aave-v4-equities-hub-on-base/25850). The remaining underlying is Base USDC at ID 7. Its latest dynamic config key is 0. |
+| MAG7 Spoke `getDynamicReserveConfig(7, 0)` | The returned collateral factor is 0 bps. Key 0 is the only USDC key through the pin. This is a collateral-weight check on the state, beyond listing membership. |
+| [Pinned Spoke implementation](https://github.com/aave/aave-v4/blob/c1856d565a7b63b7c7e75a2797064eb981af15f4/src/spoke/Spoke.sol) and [pinned interface](https://github.com/aave/aave-v4/blob/c1856d565a7b63b7c7e75a2797064eb981af15f4/src/spoke/interfaces/ISpoke.sol) | Primary code for key initialization, increment and lookup, the positive-factor requirement in health accounting, and the pooled debt getter. |
+
+Optional independent views with Foundry cast, using the same pinned Spoke. Check the reserve tuple’s last field for the latest dynamic key and the dynamic config tuple’s first field for the collateral factor.
+
+```bash
+base_rpc=https://base-rpc.publicnode.com
+mag7_spoke=0x17905db0e4a3514467539956c084180616ae7b8d
+base_pin=62656321
+cast block "$base_pin" --rpc-url "$base_rpc"
+cast call "$mag7_spoke" 'getReserveCount()(uint256)' --block "$base_pin" --rpc-url "$base_rpc"
+for reserve_id in {0..8}; do
+  cast call "$mag7_spoke" 'getReserve(uint256)((address,address,uint16,uint8,uint24,uint8,uint32))' "$reserve_id" --block "$base_pin" --rpc-url "$base_rpc"
+done
+cast call "$mag7_spoke" 'getDynamicReserveConfig(uint256,uint32)((uint16,uint32,uint16))' 7 0 --block "$base_pin" --rpc-url "$base_rpc"
+```

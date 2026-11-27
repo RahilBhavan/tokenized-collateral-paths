@@ -7,6 +7,10 @@ from solana_pricing import CLOCK
 from solana_supplemental import EVIDENCE, FILE, cohort, load, replay
 
 
+@unittest.skipUnless(
+    EVIDENCE.exists() or EVIDENCE.is_symlink(),
+    "Missing ignored historical inputs directory data/evidence/2026-11-26/",
+)
 class SupplementalSolanaPricingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

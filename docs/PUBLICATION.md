@@ -2,9 +2,9 @@
 
 ## History and originals
 
-Only `main` is intended for publication. The nine original main commits were rewritten before any push. The original base `b7b387aa195f894f933c89e04c328d8a1d67788f` maps to `a82c7e741a0105ddc3aac6dac42f817b8cf4b555` before the publication-prep commit. Before round 1, `b9f74ac8e85d1d60964c01d0d92d7aa8f5a554ed` was the exact tree reviewed by Opus. Its rewritten counterpart is `00b8054fdd377926599bbd03f7197847fe0756f7`. The original score and reviewed SHA remain in QUALITY.json. The sanitized tree has different contents.
+Public `main` was verified at `e128b5a` on 2026-11-27 UTC. The nine original main commits were rewritten before any push. The original base `b7b387aa195f894f933c89e04c328d8a1d67788f` maps to `a82c7e741a0105ddc3aac6dac42f817b8cf4b555` before the publication-prep commit. Before round 1, `b9f74ac8e85d1d60964c01d0d92d7aa8f5a554ed` was the exact tree reviewed by Opus. Its rewritten counterpart is `00b8054fdd377926599bbd03f7197847fe0756f7`. The original score and reviewed SHA remain in QUALITY.json. The sanitized tree has different contents.
 
-The original refs were bundled with `git bundle create … --all` and checked with `git bundle verify`. The original tree, checkpoint refs, full mapping and all 23 original inputs remain available privately. Use a bundle created with `git bundle create candidate.bundle main` to review the publication ref in isolation. Publish only the revalidated main tip.
+A prepublication bundle preserved the original refs and passed `git bundle verify`. The original trees and all 23 historical inputs remain private. The publication scan used an isolated bundle containing only main.
 
 ## Rights and provenance
 
@@ -19,11 +19,11 @@ Each input has a file digest, access date and source URLs or rebuild command in 
 
 Enumerated refs, commits and paths with `git for-each-ref`, `git rev-list --all` and `git ls-tree -r`. Used `git cat-file --batch-all-objects` to check all 39 original commits, 44 trees and 110 blobs, including decompressed gzip inputs. Reviewed credentials and key-bearing URL patterns, email, identity fields, file paths, provider hosts and private infrastructure. Categories found in the original history were Git identities, coauthor metadata and local infrastructure references. The original objects stay private. Public chain identifiers and the intentional portfolio footer are included as public references.
 
-Read the research documents, review artifacts and read-only code for the disclosure gate. The passive pass did not identify material that triggered it. The local disclosure path is ignored. No live state calls, probing or attack development were performed for this slice.
+Read the research documents, review artifacts and read-only code for the disclosure gate. The passive pass did not identify material that triggered it. The local disclosure path is ignored. The historical security pass used local records.
 
-## Pre-repair local verification
+## Historical local verification before Round 1
 
-Validation uses a scratch clone of a main-only bundle. The [README commands](../README.md#run-it) cover the fixture-free checks and the full offline replay with the saved inputs. The publication scan enumerates every object reachable from main in the clean clone. Check Git integrity with `git fsck --strict --full` and tree whitespace with `git diff --check`.
+The pre-repair validation used a scratch clone of a main-only bundle. The [README commands](../README.md#run-it) cover the fixture-free checks and the full offline replay with authorized inputs. The historical scan enumerated every object reachable from main in the clean clone. Check Git integrity with `git fsck --strict --full` and tree whitespace with `git diff --check`.
 
 | Check | Result |
 | --- | --- |
@@ -37,8 +37,18 @@ Validation uses a scratch clone of a main-only bundle. The [README commands](../
 Local verification used Python 3.14.8, Node 24.22.0 and npm 11.20.0.
 
 
-## Round 1 candidate verification
+## Historical Round 1 candidate verification
 
-The public repeatable result is narrower than the private replay. A clean checkout rebuilds totals, control counts, the materiality threshold and the same-block NVDAc comparison from authored analysis. Five Base values can be fetched from the public archive RPC and checked without original snapshots. [Public replay and original input status](../evidence/README.md)
+The 2026-11-27 UTC review of `b7412fd` ran the three public rebuild tests with `python3 -m unittest discover -s scripts -p test_rebuild_public.py -v`. Both `python3 scripts/rebuild_public.py --status` and `python3 scripts/rebuild_public.py --fetch` passed on a clean export. The full replay with authorized inputs matched all 23 checksums and reproduced the inventory byte for byte. The full suites then passed **23 Python and nine Node tests**. [Round 2 rubric review of the Round 1 candidate](QUALITY.md)
 
-Before any publication, revalidate the final main tip in a clean main-only clone. Repeat the history and passive security/privacy scans, the publication rights review, checksums and the local tests. Preserve the ignored private-disclosure path. Astra alone holds conditional GitHub publication authority. Exact public reconstruction of the unavailable historical inputs remains an explicit gate unless the narrower replay scope is accepted. X drafts and a public evidence URL remain Rahil’s decision.
+Rahil accepted the narrower replay scope before GitHub publication. The main-only verification and publication rights review apply to the published tip. Keep the private-disclosure gate for future changes.
+
+## Round 2 repair verification
+
+The 2026-11-27 UTC repair is local work based on public main `e128b5a`. Public archive re-reads and authored-aggregate arithmetic are independently described in the [verification commands](../README.md#run-it). Additional MAG7 reserve reads check the non-stock collateral factor and all of its possible configuration keys at the pin. [MAG7 state check](SOURCES.md#round-2-mag7-collateral-attribution)
+
+A clean export passed `python3 scripts/rebuild_public.py --status` and `python3 scripts/rebuild_public.py --fetch`. The fetch verified all five pinned values. The conventional suites reported **nine Python passes and 17 explicit skips**, and **four Node passes and five explicit skips**. A separate run against a present input directory with missing or malformed fixtures failed in both runtimes. [Suite commands](../README.md#run-it)
+
+The authorized local run matched **23 of 23** input checksums and rebuilt the inventory byte for byte. Both EVM replays, both Solana replays, the coverage join, and `rebuild_public.py --compare-private` passed. The join reconciled **29 market keys and 45 routes** with the published aggregates. All **26 Python and nine Node tests** passed without skips. The curl archive spot check, shell syntax check, relative Markdown links and `git diff --check` passed. [Exact replay and optional spot check](../README.md#run-it)
+
+All five X evidence anchors resolved on public main. The drafts weighed **268, 263, 224, 255 and 241** characters including their actual URLs, in draft order. [Length check](../HANDOFF.md#verification)

@@ -1,10 +1,16 @@
 # Draft X posts
 
-Copy only the paragraph under a heading. Each draft links to its public evidence. The length check reserves one space and 23 weighted characters for a prospective URL.
+Copy the draft paragraph and append its public evidence URL. The X length check includes the separating space and the URL’s weighted length.
 
-## How much debt sits in markets that accept stock collateral?
+## Most routes pass the stock price through
 
-I found 29 onchain lending markets that accept tokenized stocks. Aave’s MAG7 pool alone recorded 8.27M USDC in debt. That’s the pool total. The snapshot doesn’t say how much each stock backed.
+Among 45 stock-collateral routes, 25 passed through ordinary stock-feed updates, 15 applied a stock-price rule, 4 bounded only the stock-to-debt ratio, and 1 was unresolved. I couldn’t verify a lending-layer wait for ordinary stock-price moves.
+
+[Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#where-the-rules-apply)
+
+## MAG7 debt and stock collateral
+
+Aave’s MAG7 pool had 8.27M USDC in debt at the snapshot. Only tokenized stocks counted toward collateral value because USDC, the sole non-stock reserve, had a zero collateral factor. The pool total can’t tell us how much each stock backed.
 
 [Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#debt-size-by-venue)
 
@@ -22,12 +28,6 @@ Kamino’s sampled Backpack routes multiply the price per share by the token’s
 
 ## A wrapper conversion can dominate the quote
 
-Edel said manipulation of its wrapper exchange rate left wGOOGLx collateral valued at roughly 78×. A lender that prices wrapper shares depends on both the underlying quote and the wrapper conversion.
+Edel reported a wGOOGLx collateral mark of about 78× its actual value after “manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx.” The conversion rate is a separate input from the stock price.
 
 [Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#edel-lending-wgooglx)
-
-## Which price does the rule constrain?
-
-I traced 45 stock-collateral routes. In 22, the lending price path included a bound on the stablecoin debt quote. Those bounds govern how the loan is valued. The stock mark follows its own rules.
-
-[Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#where-the-rules-apply)

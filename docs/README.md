@@ -7,5 +7,5 @@
 - [EVM patterns](EVM-PATTERNS.md) diagrams the observed price paths.
 - [Solana pricing](SOLANA-PRICING.md) traces reserve, oracle and issuer inputs.
 - [Decisions](DECISIONS.md) records scope choices and dead ends.
-- [Quality review](QUALITY.md) preserves the first rubric review of the private historical tree.
+- [Quality review](QUALITY.md) records rubric reviews, the current round and score history.
 - [Publication audit](PUBLICATION.md) records which evidence can be included and how the candidate was checked.

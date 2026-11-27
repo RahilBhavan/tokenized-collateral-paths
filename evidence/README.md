@@ -1,6 +1,6 @@
 # Evidence manifest
 
-The [provenance register](2026-11-26/provenance.json) identifies each original input by access date, source URLs and SHA-256. It retains upstream source digests where the capture recorded them. The matching [SHA256SUMS](2026-11-26/SHA256SUMS) covers 23 original files, including the project-generated inventory. The public tree carries the manifest and the study's independently authored tables. Historical replay requires the original input files in the ignored `data/evidence/2026-11-26/` directory.
+The public checkout includes the study’s authored aggregates, a Base RPC fetch manifest and provenance for 23 historical inputs. The [provenance register](2026-11-26/provenance.json) lists access dates, source URLs and hashes. For an exact replay, validate authorized local inputs with [SHA256SUMS](2026-11-26/SHA256SUMS).
 
 ## Public replay from a clean checkout
 

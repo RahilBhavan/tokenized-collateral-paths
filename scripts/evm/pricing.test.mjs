@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { zeroAddress } from 'viem';
 import { borrowMark, priceRatio, v2Price, v2Scale, wholeTokenQuote } from './pricing.mjs';
 
-const snapshot = () => JSON.parse(readFileSync('data/evidence/2026-11-26/evm-pricing-rpc.json', 'utf8'));
+const evidenceDir = 'data/evidence/2026-11-26';
+const privateInputs = { skip: lstatSync(evidenceDir, { throwIfNoEntry: false })
+  ? false : `Missing ignored historical inputs directory ${evidenceDir}/` };
+const snapshot = () => JSON.parse(readFileSync(`${evidenceDir}/evm-pricing-rpc.json`, 'utf8'));
 
 test('Morpho uses loan base units per collateral base unit, scaled by 1e36', () => {
   assert.equal(wholeTokenQuote(381825n * 10n ** 21n, 18, 6), '381.825');
@@ -30,7 +33,7 @@ test('reserve ratio divides by the debt USD quote', () => {
   assert.equal(priceRatio(15153047041n, 8, 99987619n, 8), '151.54923372');
 });
 
-test('offline replay covers every EVM market and reserve at its pinned block', async () => {
+test('offline replay covers every EVM market and reserve at its pinned block', privateInputs, async () => {
   const { run } = await import('./read.mjs');
   const { report } = await run(snapshot());
   const { morpho, aave, regularSession } = report;
@@ -82,7 +85,7 @@ test('offline replay covers every EVM market and reserve at its pinned block', a
   assert.equal(regularSession.path.quote.haircutBps, 0n);
 });
 
-test('replay fails closed on a missing response or changed block hash', async () => {
+test('replay fails closed on a missing response or changed block hash', privateInputs, async () => {
   const { run } = await import('./read.mjs');
   const altered = snapshot();
   const calls = altered.chains[1].calls;

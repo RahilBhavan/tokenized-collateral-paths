@@ -28,6 +28,10 @@ class DebtLogicTests(unittest.TestCase):
             summarize_debt([({**row, "debt": "PYUSD"}, "PYUSD", 1, 6, BLUE_DEBT, 1)])
 
 
+@unittest.skipUnless(
+    EVIDENCE.exists() or EVIDENCE.is_symlink(),
+    "Missing ignored historical inputs directory data/evidence/2026-11-26/",
+)
 class DebtEvidenceTests(unittest.TestCase):
     def test_pinned_loan_decimals_and_rejection(self):
         for (chain, symbol), token in STABLECOINS.items():

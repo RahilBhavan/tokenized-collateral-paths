@@ -4,6 +4,10 @@ from collections import Counter
 from count_markets import EVIDENCE, evidence_row, inventory, market_key, summarize
 
 
+@unittest.skipUnless(
+    EVIDENCE.exists() or EVIDENCE.is_symlink(),
+    "Missing ignored historical inputs directory data/evidence/2026-11-26/",
+)
 class InventoryTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

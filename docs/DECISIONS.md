@@ -4,16 +4,15 @@
 
 1. Start with a dated inventory of identifiable lending markets accepting stock collateral. Track coverage gaps separately so an inaccessible source cannot turn into a zero. Count each independently configured lending market once and identify pools with multiple eligible assets.
 2. At five verified markets, proceed to pinned, read-only pricing and governance evidence, then figures, incident references and drafts. Below five, narrow to Coinbase Base stock tokens and close out the narrower result. Record uncertainty if the inventory cannot distinguish the two outcomes.
-3. Use sequential Sol builds and local Astra verification. Send the completed materials to Sonnet once, with at most one repair round.
-4. Keep live disclosure material exclusively in the ignored private path specified by the brief. The project concerns documented mechanisms and controls. Use passive sources and ordinary state reads.
+3. Keep live disclosure material exclusively in the ignored private path specified by the brief. The project concerns documented mechanisms and controls. Use passive sources and ordinary state reads.
 
-5. The dated kill test verified a lower bound of 23 stock-collateral lending markets. Continue with the broader research branch after Astra verifies the slice. Count individual-company stocks and deduplicate borrower pools by their canonical keys. ETF-only markets, debt-only listings and supply-only entry points contribute zero.
-6. Require configured collateral eligibility and positive lending activity evidence for the threshold. This yields a defensible lower bound and leaves idle, decommissioned, permissioned, or incompletely evidenced routes open for the later coverage pass. The decision also holds without the 15 Morpho markets.
+4. The dated kill test verified a lower bound of 23 stock-collateral lending markets. That clears the threshold for the broader study. Count individual-company stocks and deduplicate borrower pools by their canonical keys. ETF-only markets, debt-only listings and supply-only entry points contribute zero.
+5. Require configured collateral eligibility and positive lending activity evidence for the threshold. This yields a defensible lower bound and leaves idle, decommissioned, permissioned, or incompletely evidenced routes open for the later coverage pass. The decision also holds without the 15 Morpho markets.
 
-7. Price the 16 EVM market IDs at their inventory anchors. Add one regular-session Base pin for the session-aware NVDAc contract so the replay includes its normal numeric price and the holiday result. Keep the holiday result as a typed revert with a separate diagnostic mark.
-8. Follow verified deployed source when it differs from documentation. In particular the deployed selectors divide deviation by the backup, and the Ondo shares contract implements a configurable minimum pause without the published 24-hour advance workflow as a code condition.
-9. Treat one exact same-block NVDAc/USDC arithmetic match as an observation while the implementation remains unresolved. Keep ERC-4626 conversion, B20 and Ondo issuer factors, Aave Hub share accounting, and the USDC quote clamp as distinct mechanisms.
-10. Record role types, selector ID and public governance procedure. Leave per-caller execution delays and holder inventories outside this slice. Solana pricing, incident references and drafts followed in later passes.
+6. Price the 16 EVM market IDs at their inventory anchors. Add one regular-session Base pin for the session-aware NVDAc contract so the replay includes its normal numeric price and the holiday result. Keep the holiday result as a typed revert with a separate diagnostic mark.
+7. Follow verified deployed source when it differs from documentation. In particular the deployed selectors divide deviation by the backup, and the Ondo shares contract implements a configurable minimum pause without the published 24-hour advance workflow as a code condition.
+8. Treat one exact same-block NVDAc/USDC arithmetic match as an observation while the implementation remains unresolved. Keep ERC-4626 conversion, B20 and Ondo issuer factors, Aave Hub share accounting, and the USDC quote clamp as distinct mechanisms.
+9. Record role types, selector ID and public governance procedure. Leave per-caller execution delays and holder inventories outside this slice. Solana pricing, incident references and drafts followed in later passes.
 
 ## 2026-11-26 — Solana pricing capture
 
@@ -59,3 +58,10 @@ Residuals include bounded market discovery, incomplete position attribution in p
 - Document institutional change authority and observed or published delays. Include the Base Level 1 payload queue delay at the original block. Leave per-caller execution paths and undocumented controller types open.
 - Reproduce principal results from authored analytical aggregates and a bounded five-view Base archive check. Retain the exact-input blocker for historical state and venue/API projections. MIT applies to project code.
 - Private-disclosure gate did not trigger during this round’s passive evidence review. The original independent rubric files remain historical.
+
+## 2026-11-27 UTC — Round 2 rubric repair
+
+- Lead with the 25 pass-through routes and give the full split. Distinguish moving anchors, relative deviation tests, absolute price bands and checks on the debt quote. The survey verified no waiting period for ordinary lending-layer stock-price updates.
+- Attribute MAG7 collateral eligibility using the pinned non-stock reserve’s complete dynamic-key range. Pool debt and reserve settings remain insufficient to allocate debt by stock or borrower.
+- Use official institutional procedures, scoped role IDs and the pinned DAO queue setting to describe who can change what. Effective controller arrangements and direct execution delays remain open where those sources do not establish them.
+- Record the accepted public replay scope and keep the original captures private. Keep the earlier scores as historical results for their reviewed trees.

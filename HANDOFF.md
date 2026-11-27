@@ -1,39 +1,39 @@
 # Handoff · 2026-11-27 UTC
 
-**DONE for the round 1 implementation repair.** The working tree is based on `3e61630` and ready for Astra’s verification. **PARTLY DONE for exact public reproducibility.** The clean candidate reproduces headline analytical results and independently refetches five Base values. **NOT DONE for publication.** Final-tip validation and the decision on the narrower public replay scope remain pending. [Publication audit](docs/PUBLICATION.md)
+**Round 2 implementation repair verified and ready for final review.** The local changes are based on public main `e128b5a`. The historical rubric scores were **5** and **7**, each for its own reviewed tree. Record the fresh final assessment in the review files. [Review history](docs/QUALITY.md)
 
-## What was verified
+## Findings
 
-- The initial kill test is still **23**. The expanded replay joins all **29 keys** to **45 routes**. **15 keys** reached 100 units of the measured debt asset. Six of those use pooled debt. Each market now has a labeled debt basis and an amount at its own pin or capture time. [Debt results](docs/RESULTS.md#debt-size-by-venue)
-- **15 routes** had stock mark acceptance or anchoring rules, including nine Scope anchors. Four other routes had published absolute pair-ratio guards. Of the rest, 25 had neither class of stock-side control and one remains unresolved. Other tags distinguish stock multipliers, debt marks and switching feeds. The pinned Base DAO Level 1 queue delay was **24 h**. Other caller-specific or offchain delays remain open. [Route classes](docs/RESULTS.md#where-the-rules-apply) · [Institutional authority](docs/EVM-TRUST.md#institutional-authority-and-effective-delays)
-- Same-block arithmetic puts the Aave-derived NVDAc/USDC quote **0.01876331 USDC per token** above the sampled direct Morpho quote. Edel attributed an approximately 78× wrapper valuation to exchange-rate manipulation. The amount is its reported figure. Ostium’s own channel corroborates the announcements surrounding its separate BTC/USD derivatives incident. [Prices](docs/RESULTS.md#evm-pricing-results-2026-11-26) · [Incidents](docs/RESULTS.md#historical-reference-cases)
-- All **23 input checksums**, **23 Python tests**, **nine Node tests**, inventory byte comparison, both EVM and both Solana replays, private aggregate reconciliation, a live curl spot check, and relative links passed. The clean candidate passed all three fixture-free public tests and the five Base input hashes. A separate calculation checked the 29 raw debt amounts, threshold counts, Jupiter rounding, NVDAc cross-quote gap and GLXY age. [Exact replay commands](README.md#run-it) · [Extra spot check](evidence/README.md#exact-offline-replay-and-optional-recapture)
-- The five X drafts weighed **216, 224, 255, 223 and 219** characters, including one prospective URL each. [Drafts](posts/DRAFTS.md)
+- **25 of 45** routes passed through valid stock-feed prices on ordinary updates. **15** had a lending-side stock-price rule, **four** bounded only the stock-to-debt ratio, and **one** was unresolved. No lending-layer waiting period for ordinary stock-price changes was verified. The rule types include moving anchors, deviation checks and absolute price bands. [Route classes](docs/RESULTS.md#where-the-rules-apply)
+- MAG7’s **8,272,284.261566 USDC** is pooled debt. At the pin, only stock reserves could contribute to collateral value. USDC was the sole non-stock reserve and had a **0 bps** factor under its only dynamic config key. Debt allocation by stock and borrower remains open. [MAG7 attribution](docs/RESULTS.md#why-mag7-collateral-attribution-is-stock-only)
+- The Base DAO Level 1 payload queue was **24 h** at the pin. Institutional procedures and local rules establish specific steps. Effective delays for direct callers and unpublished approvals remain open. [Institutional authority](docs/EVM-TRUST.md#institutional-authority-and-effective-delays)
+- Edel attributed the roughly **78×** valuation to manipulation of the wrapped xStocks exchange rate between wGOOGLx and GOOGLx. The comparison is an incident report. The price series was outside the replay. [Historical references](docs/RESULTS.md#historical-reference-cases)
 
-## Draft length check
+## Verification
 
-Run this from the repository root using `evm_run` as set up in the README.
+- The clean export passed five pinned Base reads, nine Python tests and four Node tests, with explicit fixture skips. The authorized full replay passed all **23 input checksums**, **26 Python tests** and **nine Node tests**, and reconciled the exact inventory, debt bins and control counts. [Dated checks](docs/PUBLICATION.md#round-2-repair-verification) · [Commands](README.md#run-it) · [MAG7 views](docs/SOURCES.md#round-2-mag7-collateral-attribution)
+- The five X drafts link to resolving GitHub evidence anchors. The revised text and the new MAG7 attribution are in this local repair. The check below verifies weighted lengths with the actual URL for each draft.
+
+Run from the repository root after the Node setup in the [README](README.md#run-it).
 
 ```bash
 npm install --prefix "$evm_run" twitter-text@3.1.0 --no-save --package-lock=false --ignore-scripts --no-audit --no-fund
 NODE_PATH="$evm_run/node_modules" node - posts/DRAFTS.md <<'JS'
-const { readFileSync } = require('node:fs')
-const { parseTweet } = require('twitter-text')
-const entries = readFileSync(process.argv[2], 'utf8').split(/^## /m).slice(1)
-if (entries.length !== 5) process.exitCode = 1
+const { readFileSync } = require('node:fs');
+const { parseTweet } = require('twitter-text');
+const entries = readFileSync(process.argv[2], 'utf8').trim().split(/^## /m).slice(1);
+if (entries.length !== 5) process.exitCode = 1;
 for (const entry of entries) {
-  const [heading, body] = entry.trim().split('\n\n')
-  const result = parseTweet(body + ' https://example.com/tokenized-collateral-paths/results')
-  console.log(result.weightedLength, result.valid, heading)
-  if (!result.valid) process.exitCode = 1
+  const [heading, body, evidence] = entry.trim().split('\n\n');
+  const url = evidence.match(/^\[Public evidence\]\((https:\/\/github\.com\/[^)]+)\)$/)?.[1];
+  if (!url) throw new Error(`Missing evidence URL for ${heading}`);
+  const result = parseTweet(`${body} ${url}`);
+  console.log(result.weightedLength, result.valid, heading);
+  if (!result.valid) process.exitCode = 1;
 }
 JS
 ```
 
-## Remaining gates and decisions
+## Scope and decisions
 
-Private-disclosure gate did not trigger. The ignored `data/PRIVATE-DISCLOSURE.md` was not created. The historical review files remain unchanged.
-
-Exact public replay still depends on unavailable historical Solana accounts and date-specific API inputs whose redistribution rights have not been established. The public aggregate replay cannot independently rediscover the inventory. The original capture files remain ignored. [Evidence scope](evidence/README.md)
-
-Rahil approved the documented public replay scope. The repository is public at https://github.com/RahilBhavan/tokenized-collateral-paths. The quality loop remains active after two scores, 5 and 7. Rahil retains the X posting decision.
+Rahil approved the documented public replay limit. The public checkout re-checks authored aggregate arithmetic and independently re-reads five pinned Base observations. Exact market discovery and historical replay require the authorized local inputs. Code is MIT licensed. The private-disclosure gate remains in force. Rahil retains the X posting decision. [Publication and rights](docs/PUBLICATION.md)
