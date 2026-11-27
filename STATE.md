@@ -1,7 +1,5 @@
-Next action: independent round 2 review of the verified repair. The public replay limit is pending Rahil’s decision. Only main is a publication candidate.
+Next action: repair the round 2 findings, then obtain the third and final independent score. Scores so far: 5 → 7.
 
-The repair verifies 29 market keys, 45 priced routes, 15 keys at or above 100 units of measured debt, and 15 routes with stock mark anchoring or acceptance checks. Four other routes have source-level absolute pair ratio bounds. The 100-unit count includes six pooled measures. The pinned Base Level 1 DAO queue delay is 86,400 s. Deployment-specific execution and upstream controller gaps are described in the trust docs.
+Public repository: https://github.com/RahilBhavan/tokenized-collateral-paths
 
-Public replay works from a clean candidate export through authored aggregates, with five optional keyless Base observations verified by block hash and result checksums. Exact public replay of historical Solana and dated venue/API inputs remains blocked by availability and redistribution scope. The authorized private replay passed all 23 original checksums and 23 Python and nine Node tests. All five X drafts fit with one prospective URL.
-
-Private-disclosure gate was not triggered. No data/PRIVATE-DISCLOSURE.md was created. The MIT license covers project code only. Astra alone has conditional GitHub publication authority after rechecking the final main tip, including the rights, passive security/privacy and reproducibility gates. If exact public replay remains required, publication is held pending an accepted narrower scope or resolution of the historical input blocker. See HANDOFF.md and docs/PUBLICATION.md.
+Rahil approved publication with the documented public replay limit. Full historical replay uses the preserved local inputs. The project code is MIT licensed. Rahil decides whether to post on X.

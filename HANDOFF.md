@@ -36,4 +36,4 @@ Private-disclosure gate did not trigger. The ignored `data/PRIVATE-DISCLOSURE.md
 
 Exact public replay still depends on unavailable historical Solana accounts and date-specific API inputs whose redistribution rights have not been established. The public aggregate replay cannot independently rediscover the inventory. The original capture files remain ignored. [Evidence scope](evidence/README.md)
 
-Astra owns verification and is the only party with conditional GitHub publication authority. Before any publication, recheck the exact final main tip in a clean main-only clone, repeat the history and passive security/privacy scan, verify rights and source scope, and resolve or obtain acceptance of the exact-replay limit. Rahil retains the decisions on the X drafts, the public evidence URL and any posting. [Publication audit](docs/PUBLICATION.md)
+Rahil approved the documented public replay scope. The repository is public at https://github.com/RahilBhavan/tokenized-collateral-paths. The quality loop remains active after two scores, 5 and 7. Rahil retains the X posting decision.

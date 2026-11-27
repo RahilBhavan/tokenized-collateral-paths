@@ -113,4 +113,6 @@ The survey uses issuer and protocol documentation, public APIs, deployed source 
 
 The project code is licensed under the [MIT License](LICENSE). The license covers project code only. Third-party data, filings and referenced code remain subject to their respective terms.
 
+[Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)
+
 Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
