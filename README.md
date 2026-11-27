@@ -82,8 +82,6 @@ The survey uses issuer and protocol documentation, public APIs, deployed source 
 
 ## License
 
-No license file yet
-
-The publication scope covers this project's code and original analysis. Third-party documents, code excerpts and data snapshots remain outside that scope.
+The project code is licensed under the [MIT License](LICENSE). Third-party filings, code excerpts and data retain their own terms.
 
 Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
