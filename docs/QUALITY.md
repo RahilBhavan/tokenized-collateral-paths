@@ -2,6 +2,57 @@
 
 The current round comes first. Earlier rounds are kept unchanged below as history.
 
+# Round 6
+
+- Rubric version 1. Reviewer: claude-opus-5-5 (builder: a different model family). Reviewed head `a70d9cb85422be918a7de7fb59bf993f1807d24f` (clean, equal to origin/main). Reviewed at 2026-11-28T21:21:43Z.
+- Scope: wrote only `QUALITY.json` and this file. Heavy runs went through the workload gate. The authorized inputs were copied into a scratch clone for the strict mutant runs and deleted afterwards.
+
+**Overall 9/10 (rounds 5, 7, 9, 9, 9, 9).** Every round-five gap is closed, and the role 400 mapping now replays from a clean clone. Seven of eight dimensions are at 10. Code stays at 9 because two input guards still have no test, and one ROADMAP line omits two venues.
+
+## Scores
+
+| Dimension | R5 | R6 | One-line reason |
+| --- | ---: | ---: | --- |
+| Answer | 10 | 10 | Headline count and one-line answer unchanged and accurate. |
+| Evidence | 9 | 10 | AccessManager wording now bounds only what was read. |
+| Reproducibility | 9 | 10 | Public fetch reads the selector's role (400) and its admin role (0) live; strict replay byte-identical. |
+| Usefulness | 10 | 10 | Unchanged. |
+| Completeness | 10 | 10 | Brief delivered; role-holder mapping is a brief exclusion, documented. |
+| Documentation | 9 | 9 | Counts current; ROADMAP current state omits Jupiter Lend and Aftermarket (cosmetic). |
+| Post kit | 9 | 10 | Draft 4 is unambiguous; all five drafts are one claim with an evidence link. |
+| Code | 9 | 9 | 9/13 fresh mutants killed; two real guard survivors (date check, duplicate loan asset). |
+
+## What I ran
+
+| Check | Result |
+| --- | --- |
+| Fresh clone: `rebuild_public.py --status`, `--fetch` | exit 0; live Base read matched 16 fields including role 400, admin role 0, delays 0 s, not closed |
+| Fresh clone: `python3 -m unittest discover -s scripts` | 41 tests, 17 skipped, OK |
+| Authorized checkout: README exact replay (checksums, inventory, debt, EVM, Solana, pricing, compare-private) | 23 checksums OK, inventory byte-identical, `private_debt_and_route_aggregates_match: true` |
+| Strict suites | 41 Python OK, 10 Node pass |
+| Spot checks | NVDAc/USD 151.53047041 and MAG7 debt 8,272,284.261566 USDC read live; Aave minus Blue 0.01876331 USDC = 1.238 bps, matching 'about 2 cents' and '1.24 bps' |
+
+## Fresh mutants (13, rebuild_public.py, strict suite, each reverted; trees clean)
+
+9 killed. Survivors: date check (real), duplicate-loan-asset guard (real), 'Morpho ' prefix (equivalent: Midnight has 0 keys under one unit), rpc error clause (near-equivalent).
+
+## Round-5 gaps
+
+| Gap | Status |
+| --- | --- |
+| Evidence: AccessManager wording | Closed |
+| Reproducibility: role 400 mapping in public fetch | Closed (read live) |
+| Documentation: README and ROADMAP counts | Closed |
+| Code: authority check, analysis comparison, zero-count cell | Closed |
+| Post kit: Draft 4 | Closed |
+
+## Remaining agent fixes
+
+1. Code: tests for the pinned-date check and a duplicate loan asset in the cross-tab.
+2. Documentation: name all five venues in ROADMAP's current state.
+
+Rahil: which drafts to post; any future card's design; scheduled watcher or registry site.
+
 # Round 5
 
 - Rubric: v1

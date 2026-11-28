@@ -1,50 +1,32 @@
 {
   "rubric_version": 1,
-  "round": 5,
+  "round": 6,
   "reviewer": "claude-opus-5-5",
-  "reviewed_head": "054b961abf42630ef87b9d1e5b40f235d01f8be9",
-  "reviewed_at": "2026-11-28T20:05:32Z",
+  "reviewed_head": "a70d9cb85422be918a7de7fb59bf993f1807d24f",
+  "reviewed_at": "2026-11-28T21:21:43Z",
   "scores": {
     "answer": 10,
-    "evidence": 9,
-    "reproducibility": 9,
+    "evidence": 10,
+    "reproducibility": 10,
     "usefulness": 10,
     "completeness": 10,
     "documentation": 9,
-    "post_kit": 9,
+    "post_kit": 10,
     "code": 9
   },
   "overall": 9,
   "gaps": [
     {
-      "dimension": "evidence",
-      "issue": "RESULTS#accessmanager-delays-at-the-pin says 'The AccessManager adds none of its own on this path' and HANDOFF says 'Aave's AccessManager adds no wait on the price-source selector'. The per-account execution delay is itself an AccessManager mechanism, and the same paragraphs say it is unread. The three 0 s / open reads bound only the target-admin and role-grant waits. The README wording ('adds no target or role-grant delay ... 0 s each') is the accurate one.",
-      "fix": "Use the README wording in RESULTS and HANDOFF, e.g. 'The AccessManager adds no target-admin or role-grant wait on this path; any per-account execution delay for a role 400 holder is unread.'",
-      "owner": "agent"
-    },
-    {
-      "dimension": "reproducibility",
-      "issue": "The new bound matters only because the price-source selector maps to role 400, but that mapping is not in the public fetch or the SOURCES cast block. It lives only in the private evm-pricing-rpc.json snapshot. I read it live at block 62,656,321: getTargetFunctionRole(configurator, 0x7f1e3675 = updateReservePriceSource(address,uint256,address)) = 400, and getRoleAdmin(400) = 0 (ADMIN_ROLE). A public user can re-read the three delays but not which role they apply to.",
-      "fix": "Add getTargetFunctionRole(0x0191b1aa…, 0x7f1e3675) (expect 400) to public-fetch.json, rebuild_public.py --fetch and the SOURCES cast block, with a changed-value rejection test. Optionally add getRoleAdmin(400) = 0 and say ADMIN_ROLE holders can grant role 400 with no grant wait.",
-      "owner": "agent"
+      "dimension": "code",
+      "owner": "agent",
+      "issue": "Of 13 fresh single-line mutants of scripts/rebuild_public.py run against the strict suite (REQUIRE_HISTORICAL_INPUTS=1, 41 tests), 9 are killed. Two survivors are real untested guards: (1) fetch()'s pinned-date check (stamp.date() != manifest['observation_date_utc'] replaced by False) survives; no test feeds a manifest whose block timestamp falls on another UTC date. (2) The debt cross-tab's duplicate-loan-asset guard (len(set(assets)) != len(assets) removed) survives; no test passes a route with debt 'USDC/USDC'. Two more are equivalent or near-equivalent on this data: 'Morpho ' to 'Morpho Blue' in morpho_keys_below_one_loan_unit (Midnight has 0 keys under one unit) and dropping the '\"error\" in payload' clause in rpc() (a JSON-RPC reply never carries both error and result). No published number moves.",
+      "fix": "In scripts/test_rebuild_public.py add a fetch() case whose stubbed block timestamp is one day off the manifest date (expect 'Pinned Base date differs'), and a debt_at_least_100_by_asset_and_stock_price_class case with a route debt of 'USDC/USDC' (expect 'Invalid pricing route loan assets'). Optionally add an rpc() stub returning both error and result, and a synthetic Morpho Midnight key under one unit."
     },
     {
       "dimension": "documentation",
-      "issue": "README#run-it is stale after the repair: it says a fixture-free run reports '16 passes and 17 skips' and that the full suites run '33 Python tests'. At this head the suite has 34 tests: 17 pass + 17 skip public, 34/34 strict (HANDOFF and PUBLICATION already say 17 and 34). ROADMAP 'Current state' still lists the round-four gaps (AccessManager unread, Draft 4, uncited review) as open, and feature 1 is already done.",
-      "fix": "Update the two README counts to 17 passes / 17 skips and 34 Python tests. Update ROADMAP's current-state line to round four's repair and mark feature 1 done.",
-      "owner": "agent"
-    },
-    {
-      "dimension": "code",
-      "issue": "The new authority-consistency check in fetch() (rebuild_public.py lines 189-194) has no test that reaches its raise. With the authority words and AccessManager address already pinned by checksum and manifest, removing the raise or dropping a selector from the manager set survives the strict suite. main()'s comparison of the three new fields to analysis.json is also untested: deleting the target_closed comparison survives. Deleting `or count == 0` in check_published_cross_tab also survives.",
-      "fix": "Either drop the redundant consistency block or add a test with a manifest whose AccessManager call targets a different contract (re-pinned checksums) and expect 'AccessManager views were not read...'. Add a test that main --fetch rejects an analysis.json value that differs from the pinned read for a new field, and one that a zero-count cross-tab cell is rejected.",
-      "owner": "agent"
-    },
-    {
-      "dimension": "post_kit",
-      "issue": "Draft 4 is now readable but 'so Kamino adds none' is ambiguous (adds no ratio? no price?) and 'from Kamino's own price chain' is vague for a stranger.",
-      "fix": "e.g. 'Kamino's xStocks prices already include that ratio, so Kamino doesn't apply it again. For Backpack stocks, Kamino applies it once itself.' Rerun the HANDOFF length check.",
-      "owner": "agent"
+      "owner": "agent",
+      "issue": "Cosmetic: ROADMAP 'Current state' lists the mapped venues as 'Morpho Blue, Morpho Midnight, Aave MAG7, Kamino', but the 45 routes also include four Jupiter Lend routes and one Aftermarket route (RESULTS #where-the-rules-apply).",
+      "fix": "List all venues in ROADMAP's current state (add Jupiter Lend and Aftermarket), or say '45 routes across five venues'."
     }
   ],
   "rahil_decisions": [
@@ -53,6 +35,80 @@
     "Any ROADMAP step that needs a scheduled watcher or a published registry site (ROADMAP features 3 and 7). Not scored.",
     "Already done: the narrower public replay scope, the MIT code license and the public GitHub repository."
   ],
+  "round_5_gap_status": [
+    {
+      "dimension": "evidence",
+      "status": "closed",
+      "note": "RESULTS and HANDOFF now say 'no target-admin or role-grant wait' and call the per-account execution delay unread."
+    },
+    {
+      "dimension": "reproducibility",
+      "status": "closed",
+      "note": "Fresh clone: rebuild_public.py --fetch read the pinned Base block live and returned access_manager_price_source_selector_role 400 and access_manager_role_400_admin_role 0, 16 fields in 15 calls; SOURCES and RESULTS carry both views."
+    },
+    {
+      "dimension": "documentation",
+      "status": "closed",
+      "note": "Clean clone: 41 tests, 17 skipped (24 pass), as README and HANDOFF say; strict: 41 Python and 10 Node pass. ROADMAP feature 1 marked done. One cosmetic venue omission (new gap)."
+    },
+    {
+      "dimension": "code",
+      "status": "closed",
+      "note": "The authority-consistency raise, the analysis.json comparison and the zero-count cross-tab cell now have tests; my mutants on the comparison and cross-tab reconciliation are killed. Two other guards are untested (new gap)."
+    },
+    {
+      "dimension": "post_kit",
+      "status": "closed",
+      "note": "Draft 4 now says Kamino does not apply the ratio a second time for xStocks and applies it once itself for Backpack stocks."
+    }
+  ],
+  "round_5": {
+    "reviewed_head": "054b961abf42630ef87b9d1e5b40f235d01f8be9",
+    "reviewed_at": "2026-11-28T20:05:32Z",
+    "scores": {
+      "answer": 10,
+      "evidence": 9,
+      "reproducibility": 9,
+      "usefulness": 10,
+      "completeness": 10,
+      "documentation": 9,
+      "post_kit": 9,
+      "code": 9
+    },
+    "overall": 9,
+    "gaps": [
+      {
+        "dimension": "evidence",
+        "issue": "RESULTS#accessmanager-delays-at-the-pin says 'The AccessManager adds none of its own on this path' and HANDOFF says 'Aave's AccessManager adds no wait on the price-source selector'. The per-account execution delay is itself an AccessManager mechanism, and the same paragraphs say it is unread. The three 0 s / open reads bound only the target-admin and role-grant waits. The README wording ('adds no target or role-grant delay ... 0 s each') is the accurate one.",
+        "fix": "Use the README wording in RESULTS and HANDOFF, e.g. 'The AccessManager adds no target-admin or role-grant wait on this path; any per-account execution delay for a role 400 holder is unread.'",
+        "owner": "agent"
+      },
+      {
+        "dimension": "reproducibility",
+        "issue": "The new bound matters only because the price-source selector maps to role 400, but that mapping is not in the public fetch or the SOURCES cast block. It lives only in the private evm-pricing-rpc.json snapshot. I read it live at block 62,656,321: getTargetFunctionRole(configurator, 0x7f1e3675 = updateReservePriceSource(address,uint256,address)) = 400, and getRoleAdmin(400) = 0 (ADMIN_ROLE). A public user can re-read the three delays but not which role they apply to.",
+        "fix": "Add getTargetFunctionRole(0x0191b1aa…, 0x7f1e3675) (expect 400) to public-fetch.json, rebuild_public.py --fetch and the SOURCES cast block, with a changed-value rejection test. Optionally add getRoleAdmin(400) = 0 and say ADMIN_ROLE holders can grant role 400 with no grant wait.",
+        "owner": "agent"
+      },
+      {
+        "dimension": "documentation",
+        "issue": "README#run-it is stale after the repair: it says a fixture-free run reports '16 passes and 17 skips' and that the full suites run '33 Python tests'. At this head the suite has 34 tests: 17 pass + 17 skip public, 34/34 strict (HANDOFF and PUBLICATION already say 17 and 34). ROADMAP 'Current state' still lists the round-four gaps (AccessManager unread, Draft 4, uncited review) as open, and feature 1 is already done.",
+        "fix": "Update the two README counts to 17 passes / 17 skips and 34 Python tests. Update ROADMAP's current-state line to round four's repair and mark feature 1 done.",
+        "owner": "agent"
+      },
+      {
+        "dimension": "code",
+        "issue": "The new authority-consistency check in fetch() (rebuild_public.py lines 189-194) has no test that reaches its raise. With the authority words and AccessManager address already pinned by checksum and manifest, removing the raise or dropping a selector from the manager set survives the strict suite. main()'s comparison of the three new fields to analysis.json is also untested: deleting the target_closed comparison survives. Deleting `or count == 0` in check_published_cross_tab also survives.",
+        "fix": "Either drop the redundant consistency block or add a test with a manifest whose AccessManager call targets a different contract (re-pinned checksums) and expect 'AccessManager views were not read...'. Add a test that main --fetch rejects an analysis.json value that differs from the pinned read for a new field, and one that a zero-count cross-tab cell is rejected.",
+        "owner": "agent"
+      },
+      {
+        "dimension": "post_kit",
+        "issue": "Draft 4 is now readable but 'so Kamino adds none' is ambiguous (adds no ratio? no price?) and 'from Kamino's own price chain' is vague for a stranger.",
+        "fix": "e.g. 'Kamino's xStocks prices already include that ratio, so Kamino doesn't apply it again. For Backpack stocks, Kamino applies it once itself.' Rerun the HANDOFF length check.",
+        "owner": "agent"
+      }
+    ]
+  },
   "round_4_gap_status": [
     {
       "dimension": "documentation",
@@ -391,6 +447,11 @@
       "round": 5,
       "overall": 9,
       "head": "054b961abf42630ef87b9d1e5b40f235d01f8be9"
+    },
+    {
+      "round": 6,
+      "overall": 9,
+      "head": "a70d9cb85422be918a7de7fb59bf993f1807d24f"
     }
   ]
 }
