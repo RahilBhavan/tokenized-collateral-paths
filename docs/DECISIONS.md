@@ -75,11 +75,18 @@ Residuals include bounded market discovery, incomplete position attribution in p
 
 ## 2026-11-27 UTC — Follow-up implementation slice
 
-- Earlier STATE, HANDOFF, DECISIONS and PUBLICATION text cited a “score-only review of `946be84`” with scores. No reviewer, time or written record of it exists, so the claim was removed on 2026-11-28. The scores on record are **5 → 7 → 9** (the **9** on `f9d2641`) and round four, **9** on `da759ee`, recorded in [the review record](QUALITY.md#round-4). Nothing is scored for `946be84` itself.
+- Earlier STATE, HANDOFF, DECISIONS and PUBLICATION text cited a “score-only review of `946be84`” with scores. No reviewer, time or written record of it exists, so the claim was removed on 2026-11-28. The scores on record are **5 → 7 → 9** (the **9** on `f9d2641`) round four, **9** on `da759ee`, and round five, **9** on `054b961`, recorded in [the review record](QUALITY.md#round-4) and [round five](QUALITY.md#round-5). Nothing is scored for `946be84` itself.
 - Rahil requested one implementation slice covering the stock-price finding, the measured-debt cross-tab, review provenance, draft evidence and the Python fixture diagnostic. Local verification precedes push and fresh review by the designated publication agent. The authorized historical inputs and keyed replay outputs stay local. The disclosure gate remains in force. [Verification](../HANDOFF.md#verification)
 
 ## 2026-11-28 UTC — Round-four repair
 
 - Removed the unrecorded score claim (above) and pointed STATE, HANDOFF and PUBLICATION to the round-four record. [Review record](QUALITY.md#round-4)
-- Added five Base views to the public fetch at the existing pin, block **62,656,321**: the Spoke’s and configurator’s AccessManager, its target-admin delay and closed flag for the configurator, and the role 400 grant delay. Results: **0 s**, not closed, **0 s**. They are configuration values, name no exploit path and need no role-holder mapping, so the private-disclosure gate was not triggered. Per-account execution delays remain unverified. Public replay now covers thirteen calls and fourteen fields. [Results](RESULTS.md#accessmanager-delays-at-the-pin)
+- Added five Base views to the public fetch at the existing pin, block **62,656,321**: the Spoke’s and configurator’s AccessManager, its target-admin delay and closed flag for the configurator, and the role 400 grant delay. Results: **0 s**, not closed, **0 s**. They are configuration values, name no exploit path and need no role-holder mapping, so the private-disclosure gate was not triggered. Per-account execution delays remain unverified. Public replay then covered thirteen calls and fourteen fields (fifteen and sixteen after the round-five repair below). [Results](RESULTS.md#accessmanager-delays-at-the-pin)
 - Replaced the README lead sentence with a plainer one and rewrote Draft 4 as one claim. The drafts’ evidence anchors and weighted lengths were re-checked. [Drafts](../posts/DRAFTS.md)
+
+## 2026-11-28 UTC — Round-five repair
+
+- **Role mapping now public.** The fetch reads `getTargetFunctionRole(configurator, 0x7f1e3675)` (**400**) and `getRoleAdmin(400)` (**0**) at the same block, so the three delay reads are tied to the price-source selector. Public replay covers fifteen calls and sixteen fields. Both values were also read independently by the round-five reviewer. [Results](RESULTS.md#accessmanager-delays-at-the-pin)
+- **“Adds no wait” narrowed.** RESULTS and HANDOFF now say the AccessManager adds no target-admin or role-grant wait. The per-account execution delay of a role 400 holder stays unread.
+- **Fetch code tested.** The authority-consistency check, every comparison of a fetched word with `analysis.json` and the zero-count cross-tab cell now have tests that reach their failure paths. A synthetic test covers the Kamino debt counter's 60-bit shift. No published number changed.
+- Draft 4 now says Kamino does not apply the ratio a second time for xStocks and applies it once itself for Backpack stocks. README test counts corrected to 24 passes and 17 skips (public) and 41 Python tests (strict).

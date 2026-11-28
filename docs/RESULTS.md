@@ -240,15 +240,17 @@ The Aave price-source replacement selector mapped to role **400** on the pinned 
 
 ### AccessManager delays at the pin
 
-At Base block **62,656,321**, the MAG7 Spoke and its SpokeConfigurator (`0x0191b1aa…`) both returned the same AccessManager (`0x4010c946…1cc6`) from `authority()`. Three views on that AccessManager do not depend on who holds a role:
+At Base block **62,656,321**, the MAG7 Spoke and its SpokeConfigurator (`0x0191b1aa…`) both returned the same AccessManager (`0x4010c946…1cc6`) from `authority()`. Five views on that AccessManager do not depend on who holds a role:
 
 | View | Result | Meaning |
 | --- | ---: | --- |
+| `getTargetFunctionRole(configurator, 0x7f1e3675)` | **400** | The price-source update `updateReservePriceSource(address,uint256,address)` is restricted to role 400. |
+| `getRoleAdmin(400)` | **0** | Role 400 is granted by holders of role 0, the AccessManager’s ADMIN_ROLE. |
 | `getTargetAdminDelay(configurator)` | **0 s** | Changing which roles may call the configurator has no AccessManager wait. |
 | `isTargetClosed(configurator)` | **false** (0) | The configurator accepts role-authorized calls. |
-| `getRoleGrantDelay(400)` | **0 s** | Granting role 400, the role on the price-source selector, has no AccessManager wait. |
+| `getRoleGrantDelay(400)` | **0 s** | Granting role 400 has no AccessManager wait. |
 
-Together with the [Level 1 DAO queue of 86,400 s](EVM-TRUST.md#institutional-authority-and-effective-delays), these are the account-independent waits found. The AccessManager adds none of its own on this path. A wait attached to an individual role holder (its execution delay) is set per account when the role is granted, and reading it needs the role-holder mapping this study excludes. A direct role 400 call therefore still has an unverified wait. [Fetch manifest](../evidence/2026-11-26/public-fetch.json) · [Selector signatures](SOURCES.md#round-2-mag7-collateral-attribution)
+Together with the [Level 1 DAO queue of 86,400 s](EVM-TRUST.md#institutional-authority-and-effective-delays), these are the account-independent waits found. The AccessManager adds no target-admin or role-grant wait on this path. Any per-account execution delay for a role 400 holder is unread: it is set per account when the role is granted, and reading it needs the role-holder mapping this study excludes. A direct role 400 call therefore still has an unverified wait. [Fetch manifest](../evidence/2026-11-26/public-fetch.json) · [Selector signatures](SOURCES.md#round-2-mag7-collateral-attribution)
 
 ## Solana pricing and governance at slot 474,280,106
 

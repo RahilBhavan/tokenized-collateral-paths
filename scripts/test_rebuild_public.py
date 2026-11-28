@@ -1,12 +1,14 @@
 """Verify fixture-free analytical replay and archive response rejection."""
 
+from decimal import Decimal
+import io
 import unittest
 from unittest.mock import patch
 
 from check_coverage import AAVE_DEBT, BLUE_DEBT, KAMINO_DEBT
 from rebuild_public import (
-    EVIDENCE, checked_word, compare_private, debt_at_least_100_by_asset_and_stock_price_class,
-    fetch, read_json, rebuild,
+    ACCESS_MANAGER_SELECTORS, EVIDENCE, PUBLISHED_FETCH_FIELDS, checked_word, compare_fetched, compare_private,
+    debt_at_least_100_by_asset_and_stock_price_class, fetch, main, read_json, rebuild,
 )
 
 
@@ -151,36 +153,102 @@ class PublicReplayTests(unittest.TestCase):
         manifest = read_json(EVIDENCE / "public-fetch.json")
         manager = 0x4010c94698ede9d895814502b6eb122d764a1cc6
         manifest["calls"] = [call for call in manifest["calls"]
-                             if call["calldata"][:10] in ("0xbf7e214f", "0x4c1da1e2", "0xa166aa89", "0x12be8727")]
-        self.assertEqual(len(manifest["calls"]), 5)
+                             if call["calldata"][:10] in ("0xbf7e214f", *ACCESS_MANAGER_SELECTORS)]
+        self.assertEqual(len(manifest["calls"]), 7)
         configurator = "0x0191b1aa743c6b3c545119b5d56a0577d7f3a57f"[2:].zfill(64)
 
         def responses(words):
             return [manifest["block"], *(f"0x{value:064x}" for value in words)]
 
-        with patch("rebuild_public.rpc", side_effect=responses((manager, manager, 0, 0, 0))) as rpc:
+        with patch("rebuild_public.rpc", side_effect=responses((manager, manager, 0, 0, 0, 400, 0))) as rpc:
             values = fetch(manifest)["values"]
             data = [call.args[2][0]["data"] for call in rpc.call_args_list[1:]]
         self.assertEqual(values["access_manager_configurator_target_admin_delay_s"], 0)
         self.assertEqual(values["access_manager_configurator_target_closed"], 0)
         self.assertEqual(values["access_manager_role_400_grant_delay_s"], 0)
+        self.assertEqual(values["access_manager_price_source_selector_role"], 400)
+        self.assertEqual(values["access_manager_role_400_admin_role"], 0)
         self.assertEqual(data, ["0xbf7e214f", "0xbf7e214f", "0x4c1da1e2" + configurator,
-                                "0xa166aa89" + configurator, f"0x12be8727{400:064x}"])
+                                "0xa166aa89" + configurator, f"0x12be8727{400:064x}",
+                                "0x6d5115bd" + configurator + "7f1e3675" + "0" * 56, f"0x530dd456{400:064x}"])
         for label, row, value in (
             ("access_manager_configurator_target_admin_delay_s", 2, 1),
             ("access_manager_configurator_target_closed", 3, 1),
             ("access_manager_role_400_grant_delay_s", 4, 3600),
+            ("access_manager_price_source_selector_role", 5, 401),
+            ("access_manager_role_400_admin_role", 6, 1),
         ):
             with self.subTest(label=label):
-                changed = [manager, manager, 0, 0, 0]
+                changed = [manager, manager, 0, 0, 0, 400, 0]
                 changed[row] = value
                 with patch("rebuild_public.rpc", side_effect=responses(changed)):
                     with self.assertRaisesRegex(ValueError, f"Pinned response checksum differs for {label}$"):
                         fetch(manifest)
         other = manager + 1
-        with patch("rebuild_public.rpc", side_effect=responses((manager, other, 0, 0, 0))):
+        with patch("rebuild_public.rpc", side_effect=responses((manager, other, 0, 0, 0, 400, 0))):
             with self.assertRaisesRegex(ValueError, "differs for spoke_configurator_authority_raw$"):
                 fetch(manifest)
+
+    def test_fetch_rejects_access_manager_views_read_from_another_contract(self):
+        manifest = read_json(EVIDENCE / "public-fetch.json")
+        manager = 0x4010c94698ede9d895814502b6eb122d764a1cc6
+        manifest["calls"] = [call for call in manifest["calls"]
+                             if call["calldata"][:10] in ("0xbf7e214f", *ACCESS_MANAGER_SELECTORS)]
+        words = (manager, manager, 0, 0, 0, 400, 0)
+        # Each view must come from the authority the Spoke and configurator name.
+        for selector in ACCESS_MANAGER_SELECTORS:
+            with self.subTest(selector=selector):
+                swapped = read_json(EVIDENCE / "public-fetch.json")
+                swapped["calls"] = [dict(call) for call in manifest["calls"]]
+                call, = [call for call in swapped["calls"] if call["calldata"][:10] == selector]
+                call["contract"] = "0x" + f"{manager + 1:040x}"
+                with patch("rebuild_public.rpc", side_effect=[swapped["block"],
+                                                              *(f"0x{value:064x}" for value in words)]):
+                    with self.assertRaisesRegex(ValueError, "AccessManager views were not read from the Spoke"):
+                        fetch(swapped)
+
+    def test_every_published_fetch_field_is_compared_with_the_analysis(self):
+        analysis = read_json(EVIDENCE / "analysis.json")["selected_findings"]
+        self.assertEqual({label for label, _, _ in PUBLISHED_FETCH_FIELDS}, {
+            "base_blue_price_raw", "mag7_nvdac_price_raw", "mag7_usdc_price_raw", "mag7_usdc_debt_raw",
+            "base_level_1_queue_delay_s", "access_manager_configurator_target_admin_delay_s",
+            "access_manager_configurator_target_closed", "access_manager_role_400_grant_delay_s",
+            "access_manager_price_source_selector_role", "access_manager_role_400_admin_role"})
+        values = {
+            "base_blue_price_raw": 1515304704100000000000000000000000000, "mag7_nvdac_price_raw": 15153047041,
+            "mag7_usdc_price_raw": 99987619, "mag7_usdc_debt_raw": 8272284261566,
+            "base_level_1_queue_delay_s": 86400, "access_manager_configurator_target_admin_delay_s": 0,
+            "access_manager_configurator_target_closed": 0, "access_manager_role_400_grant_delay_s": 0,
+            "access_manager_price_source_selector_role": 400, "access_manager_role_400_admin_role": 0,
+        }
+        compare_fetched(values, analysis)
+        for label in values:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(ValueError, f"published analysis for {label}$"):
+                    compare_fetched({**values, label: values[label] + 1}, analysis)
+
+    def test_main_fetch_rejects_a_pinned_read_that_differs_from_the_analysis(self):
+        analysis = read_json(EVIDENCE / "analysis.json")["selected_findings"]
+        values = {label: int(Decimal(analysis[series]).scaleb(-exponent))
+                  for label, series, exponent in PUBLISHED_FETCH_FIELDS}
+        with patch("sys.argv", ["rebuild_public.py", "--fetch"]), \
+                patch("rebuild_public.fetch", return_value={"values": values}), \
+                patch("sys.stdout", new_callable=io.StringIO) as out:
+            main()
+            self.assertIn("verified_pinned_base_reads", out.getvalue())
+        values["access_manager_configurator_target_closed"] = 1
+        with patch("sys.argv", ["rebuild_public.py", "--fetch"]), \
+                patch("rebuild_public.fetch", return_value={"values": values}):
+            with self.assertRaisesRegex(ValueError, "access_manager_configurator_target_closed"):
+                main()
+
+    def test_published_cross_tab_rejects_a_zero_count_cell(self):
+        analysis = read_json(EVIDENCE / "analysis.json")
+        cross_tab = analysis["debt_at_least_100_by_asset_and_stock_price_class"]
+        cross_tab.append({"loan_assets": ["ZZZ"], "stock_price_classes": ["pass_through"],
+                          "market_keys": 0, "pooled_keys": 0})
+        with self.assertRaisesRegex(ValueError, "Invalid published debt cross-tab cell"):
+            rebuild(analysis)
 
     def test_fetch_checks_mag7_reserve_count_and_usdc_eligibility(self):
         manifest = read_json(EVIDENCE / "public-fetch.json")

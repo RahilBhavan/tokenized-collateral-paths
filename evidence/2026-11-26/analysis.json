@@ -41,6 +41,8 @@
     "base_level_1_queue_delay_s": 86400,
     "access_manager_configurator_target_admin_delay_s": 0,
     "access_manager_configurator_target_closed": 0,
-    "access_manager_role_400_grant_delay_s": 0
+    "access_manager_role_400_grant_delay_s": 0,
+    "access_manager_price_source_selector_role": 400,
+    "access_manager_role_400_admin_role": 0
   }
 }

@@ -68,7 +68,7 @@ Public replay covers arithmetic over authored aggregates and the nine fields fro
 
 ## Follow-up implementation verification
 
-The follow-up working tree was verified locally on 2026-11-27 UTC. The follow-up publication preserves the approved replay scope. Its independent score is in the round-four record, **9** on `da759ee`. An earlier mention of a score-only review of `946be84` had no record and was removed. [Review record](QUALITY.md#round-4) · [Decision](DECISIONS.md#2026-11-27-utc--follow-up-implementation-slice)
+The follow-up working tree was verified locally on 2026-11-27 UTC. The follow-up publication preserves the approved replay scope. Its independent scores are in the round-four and round-five records, **9** on `da759ee` and **9** on `054b961`. An earlier mention of a score-only review of `946be84` had no record and was removed. [Review record](QUALITY.md#round-5) · [Decision](DECISIONS.md#2026-11-27-utc--follow-up-implementation-slice)
 
 | Context | Verified result |
 | --- | --- |
@@ -90,5 +90,6 @@ Verified locally on 2026-11-28 UTC with Python 3.14 and Node 24, through the sha
 | Fixture-free export | Authored-aggregate status passed. `--fetch` matched thirteen keyless Base calls (fourteen fields) at block **62,656,321**, including the AccessManager reads. Python **17 passed, 17 skipped**. Node **5 passed, 5 skipped**. Strict Python exited nonzero with the missing-input diagnostic. |
 | Authorized local replay | All **23** checksums matched, the inventory was byte-identical and private reconciliation matched. Strict Python **34 passed** and Node **10 passed** without skips. |
 | X drafts | Weighted lengths with URLs were **268, 263, 206, 228 and 252** in draft order. The five evidence anchors are unchanged from published `main`. |
+| Round-five repair, 2026-11-28 | Fixture-free export: `--fetch` matched fifteen keyless Base calls (sixteen fields) at block **62,656,321**, including the price-source selector's role (**400**) and role 400's admin role (**0**). Python **24 passed, 17 skipped**. Authorized checkout, strict: Python **41 passed**. Draft 4 was rewritten and its weighted length is **242**; the other four are unchanged. |
 
-The cast commands for the AccessManager views in the [source register](SOURCES.md#round-2-mag7-collateral-attribution) were not run because Foundry is not installed on the verifying host. The same calls were run through the public fetch. [Review record](QUALITY.md#round-4)
+The cast commands for the AccessManager views in the [source register](SOURCES.md#round-2-mag7-collateral-attribution) were not run because Foundry is not installed on the verifying host. The same calls were run through the public fetch, and the round-five reviewer read the role mapping independently. [Review record](QUALITY.md#round-5)

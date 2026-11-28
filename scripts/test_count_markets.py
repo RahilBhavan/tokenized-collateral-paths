@@ -1,7 +1,7 @@
 from collections import Counter
 import unittest
 
-from count_markets import EVIDENCE, evidence_row, inventory, market_key, summarize
+from count_markets import EVIDENCE, evidence_row, inventory, kamino_debt_is_active, market_key, summarize
 from historical_input_tests import historical_inputs
 
 
@@ -65,6 +65,38 @@ class InventoryLogicTest(unittest.TestCase):
         self.assertEqual(market_key(row), market_key({**row, "market_id": "0xabc", "route_id": "0xDEF"}))
         self.assertNotEqual(market_key(row), market_key({**row, "chain": 8453}))
         self.assertNotEqual(market_key(row), market_key({**row, "route_id": "0xaaa"}))
+
+
+class KaminoDebtActivityTest(unittest.TestCase):
+    """Synthetic accounts: the debt counter is a 60-bit fixed-point value compared with the borrow limit."""
+
+    @staticmethod
+    def accounts(debt_raw=5 << 60, limit=6, flag=None, enabled=1):
+        market, reserve = bytearray(4664), bytearray(8624)
+        reserve[232:248] = debt_raw.to_bytes(16, "little")
+        reserve[5024:5032] = limit.to_bytes(8, "little")
+        reserve[224:232] = enabled.to_bytes(8, "little")
+        if flag:
+            target, offset, size = flag
+            (market if target == "market" else reserve)[offset:offset + size] = (1).to_bytes(size, "little")
+        return bytes(market), bytes(reserve)
+
+    def test_debt_below_the_limit_is_active_only_when_positive_and_enabled(self):
+        self.assertTrue(kamino_debt_is_active(*self.accounts()))
+        self.assertFalse(kamino_debt_is_active(*self.accounts(limit=5)))
+        self.assertFalse(kamino_debt_is_active(*self.accounts(debt_raw=0)))
+        self.assertFalse(kamino_debt_is_active(*self.accounts(enabled=0)))
+
+    def test_fractional_debt_does_not_count_toward_the_limit(self):
+        # 5.5 units shifts to 5, still below a limit of 6. A shift of 59 would read 11.
+        self.assertTrue(kamino_debt_is_active(*self.accounts(debt_raw=(5 << 60) + (1 << 59))))
+        self.assertFalse(kamino_debt_is_active(*self.accounts(debt_raw=(1 << 60) - 1, limit=1)))
+        self.assertTrue(kamino_debt_is_active(*self.accounts(debt_raw=1 << 60, limit=2)))
+
+    def test_any_borrow_restriction_flag_disables_the_debt(self):
+        for flag in (("market", 122, 1), ("market", 124, 1), ("reserve", 4856, 1), ("reserve", 4864, 1)):
+            with self.subTest(flag=flag):
+                self.assertFalse(kamino_debt_is_active(*self.accounts(flag=flag)))
 
 
 if __name__ == "__main__":

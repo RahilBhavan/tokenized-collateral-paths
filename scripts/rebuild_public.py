@@ -18,6 +18,22 @@ from count_markets import market_key
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "2026-11-26"
 STOCK_CONTROLS = {"stock_quote_anchor", "stock_quote_acceptance", "stock_reserve_validation"}
+# getTargetAdminDelay, isTargetClosed, getRoleGrantDelay, getTargetFunctionRole, getRoleAdmin
+ACCESS_MANAGER_SELECTORS = ("0x4c1da1e2", "0xa166aa89", "0x12be8727", "0x6d5115bd", "0x530dd456")
+# (fetched label, analysis.json series, decimal exponent of the published mantissa)
+PUBLISHED_FETCH_FIELDS = (
+    ("base_blue_price_raw", "base_blue_nvdac_usdc_per_token", -34),
+    ("mag7_nvdac_price_raw", "mag7_nvdac_usd_per_token", -8),
+    ("mag7_usdc_price_raw", "mag7_usdc_usd_per_token", -8),
+    ("mag7_usdc_debt_raw", "mag7_usdc_debt", -6),
+    ("base_level_1_queue_delay_s", "base_level_1_queue_delay_s", 0),
+    ("access_manager_configurator_target_admin_delay_s",
+     "access_manager_configurator_target_admin_delay_s", 0),
+    ("access_manager_configurator_target_closed", "access_manager_configurator_target_closed", 0),
+    ("access_manager_role_400_grant_delay_s", "access_manager_role_400_grant_delay_s", 0),
+    ("access_manager_price_source_selector_role", "access_manager_price_source_selector_role", 0),
+    ("access_manager_role_400_admin_role", "access_manager_role_400_admin_role", 0),
+)
 STOCK_PRICE_CLASSES = {"pass_through", "stock_price_rule", "pair_ratio_only", "unresolved"}
 
 
@@ -187,7 +203,7 @@ def fetch(manifest):
         for check in call["checks"]:
             values[check["label"]] = checked_word(result, check)
     manager = {call["contract"] for call in manifest["calls"]
-               if call["calldata"][:10] in ("0x4c1da1e2", "0xa166aa89", "0x12be8727")}
+               if call["calldata"][:10] in ACCESS_MANAGER_SELECTORS}
     if "mag7_spoke_authority_raw" in values and (
             values["mag7_spoke_authority_raw"] != values["spoke_configurator_authority_raw"]
             or {int(address, 16) for address in manager} != {values["mag7_spoke_authority_raw"]}):
@@ -197,6 +213,17 @@ def fetch(manifest):
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "values": values,
     }
+
+
+def compare_fetched(values, selected):
+    """Require every fetched word to equal the published analysis value."""
+    for label, series, exponent in PUBLISHED_FETCH_FIELDS:
+        # Shift the published mantissa, preserving all digits of the Blue observation.
+        with localcontext() as ctx:
+            ctx.prec = 50
+            expected = Decimal(selected[series]).scaleb(-exponent)
+        if values[label] != expected:
+            raise ValueError(f"Rebuilt input disagrees with published analysis for {label}")
 
 
 def compare_private(analysis, report, debt, prices):
@@ -246,23 +273,7 @@ def main():
         result = fetch(read_json(EVIDENCE / "public-fetch.json"))
         values = result["values"]
         selected = analysis["selected_findings"]
-        for label, series, exponent in (
-            ("base_blue_price_raw", "base_blue_nvdac_usdc_per_token", -34),
-            ("mag7_nvdac_price_raw", "mag7_nvdac_usd_per_token", -8),
-            ("mag7_usdc_price_raw", "mag7_usdc_usd_per_token", -8),
-            ("mag7_usdc_debt_raw", "mag7_usdc_debt", -6),
-            ("base_level_1_queue_delay_s", "base_level_1_queue_delay_s", 0),
-            ("access_manager_configurator_target_admin_delay_s",
-             "access_manager_configurator_target_admin_delay_s", 0),
-            ("access_manager_configurator_target_closed", "access_manager_configurator_target_closed", 0),
-            ("access_manager_role_400_grant_delay_s", "access_manager_role_400_grant_delay_s", 0),
-        ):
-            # Shift the published mantissa, preserving all digits of the Blue observation.
-            with localcontext() as ctx:
-                ctx.prec = 50
-                expected = Decimal(selected[series]).scaleb(-exponent)
-            if values[label] != expected:
-                raise ValueError(f"Rebuilt input disagrees with published analysis for {label}")
+        compare_fetched(values, selected)
         report["verified_pinned_base_reads"] = result
     if args.compare_private:
         compare_private(analysis, report, *(read_json(path) for path in args.compare_private))

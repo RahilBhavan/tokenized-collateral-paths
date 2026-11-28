@@ -155,6 +155,28 @@
           "sha256_decimal_ascii": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
         }
       ]
+    },
+    {
+      "contract": "0x4010c94698ede9d895814502b6eb122d764a1cc6",
+      "calldata": "0x6d5115bd0000000000000000000000000191b1aa743c6b3c545119b5d56a0577d7f3a57f7f1e367500000000000000000000000000000000000000000000000000000000",
+      "checks": [
+        {
+          "label": "access_manager_price_source_selector_role",
+          "result_word": 0,
+          "sha256_decimal_ascii": "26d228663f13a88592a12d16cf9587caab0388b262d6d9f126ed62f9333aca94"
+        }
+      ]
+    },
+    {
+      "contract": "0x4010c94698ede9d895814502b6eb122d764a1cc6",
+      "calldata": "0x530dd4560000000000000000000000000000000000000000000000000000000000000190",
+      "checks": [
+        {
+          "label": "access_manager_role_400_admin_role",
+          "result_word": 0,
+          "sha256_decimal_ascii": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        }
+      ]
     }
   ]
 }
