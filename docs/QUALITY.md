@@ -2,6 +2,61 @@
 
 The current round comes first. Rounds 2 and 1 are kept unchanged below as history.
 
+# Round 4
+
+- Rubric: v1
+- Reviewer: claude-opus-5-5. The builder was GPT-6.2 Sol, so the reviewer comes from a different model family. Fresh pass; every check was rerun.
+- Reviewed HEAD: `da759eeb800e3e5dae1f3f351f1ab0f66b90d93e`, clean tree, equal to public `origin/main`
+- Reviewed at: 2026-11-28T19:05:55Z
+- Scope: wrote only `QUALITY.json` and this file. Network reads were the documented keyless Base archive calls in `rebuild_public.py --fetch` and the npm registry for the pinned EVM dependencies. Heavy runs went through the workload gate.
+
+**Overall 9/10 (rounds: 5, 7, 9, 9).** All round-three fixes landed and verify. The MAG7 stock-only claim is now inside the scripted fetch, strict mode makes missing inputs fail, and the drafts are fixed. The cap comes from documentation (an unrecorded "score-only review" is cited as a score), a hard-to-parse lead sentence, the optional AccessManager bound and one jargon-heavy draft.
+
+## Scores
+
+| Dimension | R3 | R4 | One-line reason |
+| --- | ---: | ---: | --- |
+| Answer | 9 | 9 | Who sets the price is now named. The bold lead sentence ("accepted ordinary moves in the selected feed's valid stock price without a verified lender-side jump cap") is still hard to parse. |
+| Evidence | 9 | 10 | Stale dynamic-key sentence fixed; every number I checked matched a live pinned read or the replay. |
+| Reproducibility | 10 | 10 | Public export: `--status` and `--fetch` pass (nine fields match the pinned block hash), 16 pass / 17 skip, strict mode fails as documented. Authorized replay: 23/23 checksums, byte-identical inventory, aggregates and cross-tab match, 33/33 Python and 10/10 Node in strict mode. |
+| Usefulness | 9 | 9 | The debt-by-control cross-tab adds a decision-relevant view. The account-independent AccessManager delays are still unread. |
+| Completeness | 10 | 10 | Brief delivered against the revised scope. |
+| Documentation | 9 | 9 | STATE, HANDOFF and DECISIONS cite a "score-only review of 946be84" with scores but no reviewer, time or record; HANDOFF still says "pending working tree before commit". |
+| Post kit | 9 | 9 | Drafts 3 and 5 fixed. Draft 4 has no number and needs domain knowledge to see the point. |
+| Code | 9 | 10 | Strict mode works in both runtimes (I confirmed the wrong-directory Node run fails). 12 of my 13 mutants were killed; the survivor is equivalent on the data. |
+| **Overall (lowest)** | **9** | **9** | |
+
+## What I ran
+
+| Check | Result |
+| --- | --- |
+| `git archive HEAD` into scratch; `rebuild_public.py --status`, `--fetch` | Exit 0. 29 markets, 45 routes, 15 keys ≥100; NVDAc cross 151.54923372, +0.01876331 USDC, 1.238253 bps. Live fetch from PublicNode at block 0x3bc0f41 (hash matches): NVDAc 15153047041, USDC 99987619, debt 8,272,284.261566, delay 86,400, reserve count 9, reserve 7 key 0, factor 0. |
+| Public `unittest`, then strict | 33 run, 17 skipped, OK; strict exits with 7 errors (missing-input diagnostic) |
+| README exact replay from the authorized checkout (Node 24.22, `npm ci`) | 23 checksums OK, `cmp` inventory identical, `private_debt_and_route_aggregates_match: true`, strict Python 33/33, strict Node 10/10. From `scripts/`, strict Node fails as documented. |
+| Spot checks | 151.53047041 / 0.99987619 = 151.549233721 (README cross quote); 0.01876331 / 151.53047041 × 10⁴ = 1.2383 bps; MAG7 debt raw 8,272,284,261,566 matches the live read; debt bins sum to 29 and the ≥100 column to 15. |
+
+## Mutation probe (13 single-line mutants, strict suite)
+
+Killed (12): unresolved class dropped, pair-ratio reclassified, 100-unit floor `>=`→`>`, Kamino pooled basis dropped, cross quote multiplied, bps over cross, Midnight given a stock control, Aave given a stock control, Ethereum direct given an anchor, cross-tab reconciliation disabled, pinned checksum disabled, Kamino Backpack anchored.
+Survived (1): `morpho_keys_below_one_loan_unit` counting all venues; equivalent because non-Morpho venues have no keys below one unit.
+
+## Round-3 gaps
+
+| Gap | Status |
+| --- | --- |
+| Post kit: Draft 5 quote | Closed |
+| Post kit: Draft 3 lead | Closed |
+| Answer: who sets the price | Closed |
+| Evidence: stale dynamic-key sentence; METHOD wording | Closed |
+| Reproducibility: MAG7 eligibility outside the fetch | Closed |
+| Code: cwd-relative Node skips | Closed |
+| Documentation: e128b5a staleness | Closed (new provenance gap) |
+| Usefulness: AccessManager bound | Partly (explanatory sentence only) |
+
+## Remaining gaps
+
+Agent: (1) record or remove the unrecorded score-only review, and update STATE/HANDOFF for round four; (2) plainer lead sentence; (3) optional AccessManager reads at the existing pin; (4) rewrite Draft 4 as a plain claim. Rahil: posting and any future card. Details in `QUALITY.json`.
+
 # Round 3 (final)
 
 - Rubric: v1
