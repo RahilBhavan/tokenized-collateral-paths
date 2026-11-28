@@ -68,7 +68,7 @@ Public replay covers arithmetic over authored aggregates and the nine fields fro
 
 ## Follow-up implementation verification
 
-The subsequent independent score-only review of `946be84` awarded **9** overall, with **10** each for evidence, reproducibility and completeness. The follow-up working tree was verified locally on 2026-11-27 UTC. The follow-up publication preserves the approved replay scope. Its independent score belongs to a separate review. [Review provenance](DECISIONS.md#2026-11-27-utc--follow-up-on-the-score-only-review)
+The follow-up working tree was verified locally on 2026-11-27 UTC. The follow-up publication preserves the approved replay scope. Its independent score is in the round-four record, **9** on `da759ee`. An earlier mention of a score-only review of `946be84` had no record and was removed. [Review record](QUALITY.md#round-4) · [Decision](DECISIONS.md#2026-11-27-utc--follow-up-implementation-slice)
 
 | Context | Verified result |
 | --- | --- |
@@ -80,3 +80,15 @@ The subsequent independent score-only review of `946be84` awarded **9** overall,
 Local verification used Python 3.14.8 and Node 24.22.0. The public arithmetic checks the cross-tab total. Rederiving the individual cells, exact discovery and historical pricing requires authorized local inputs. The optional broader archive spot check was outside this pass. [Exact commands](../HANDOFF.md#verification) · [Public evidence scope](../evidence/README.md)
 
 The private-disclosure gate remains in force. The designated publication agent retains publication authority. Rahil decides whether and what to post on X. The kit is text only, and any future card requires his design approval and a maximum of 20 words.
+
+## Round-four repair verification
+
+Verified locally on 2026-11-28 UTC with Python 3.14 and Node 24, through the shared workload gate, before the repair commit.
+
+| Context | Verified result |
+| --- | --- |
+| Fixture-free export | Authored-aggregate status passed. `--fetch` matched thirteen keyless Base calls (fourteen fields) at block **62,656,321**, including the AccessManager reads. Python **17 passed, 17 skipped**. Node **5 passed, 5 skipped**. Strict Python exited nonzero with the missing-input diagnostic. |
+| Authorized local replay | All **23** checksums matched, the inventory was byte-identical and private reconciliation matched. Strict Python **34 passed** and Node **10 passed** without skips. |
+| X drafts | Weighted lengths with URLs were **268, 263, 206, 228 and 252** in draft order. The five evidence anchors are unchanged from published `main`. |
+
+The cast commands for the AccessManager views in the [source register](SOURCES.md#round-2-mag7-collateral-attribution) were not run because Foundry is not installed on the verifying host. The same calls were run through the public fetch. [Review record](QUALITY.md#round-4)

@@ -100,6 +100,61 @@
           "sha256_decimal_ascii": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
         }
       ]
+    },
+    {
+      "contract": "0x17905db0e4a3514467539956c084180616ae7b8d",
+      "calldata": "0xbf7e214f",
+      "checks": [
+        {
+          "label": "mag7_spoke_authority_raw",
+          "result_word": 0,
+          "sha256_decimal_ascii": "717ddaa79a13dcf0ef0c24ee1f364b7d827a8384155526348b9bbb5627326438"
+        }
+      ]
+    },
+    {
+      "contract": "0x0191b1aa743c6b3c545119b5d56a0577d7f3a57f",
+      "calldata": "0xbf7e214f",
+      "checks": [
+        {
+          "label": "spoke_configurator_authority_raw",
+          "result_word": 0,
+          "sha256_decimal_ascii": "717ddaa79a13dcf0ef0c24ee1f364b7d827a8384155526348b9bbb5627326438"
+        }
+      ]
+    },
+    {
+      "contract": "0x4010c94698ede9d895814502b6eb122d764a1cc6",
+      "calldata": "0x4c1da1e20000000000000000000000000191b1aa743c6b3c545119b5d56a0577d7f3a57f",
+      "checks": [
+        {
+          "label": "access_manager_configurator_target_admin_delay_s",
+          "result_word": 0,
+          "sha256_decimal_ascii": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        }
+      ]
+    },
+    {
+      "contract": "0x4010c94698ede9d895814502b6eb122d764a1cc6",
+      "calldata": "0xa166aa890000000000000000000000000191b1aa743c6b3c545119b5d56a0577d7f3a57f",
+      "checks": [
+        {
+          "label": "access_manager_configurator_target_closed",
+          "result_word": 0,
+          "sha256_decimal_ascii": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        }
+      ]
+    },
+    {
+      "contract": "0x4010c94698ede9d895814502b6eb122d764a1cc6",
+      "calldata": "0x12be87270000000000000000000000000000000000000000000000000000000000000190",
+      "checks": [
+        {
+          "label": "access_manager_role_400_grant_delay_s",
+          "result_word": 0,
+          "sha256_decimal_ascii": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        }
+      ]
     }
   ]
 }

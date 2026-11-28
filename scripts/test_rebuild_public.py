@@ -147,6 +147,41 @@ class PublicReplayTests(unittest.TestCase):
                 fetch(manifest)
             self.assertEqual(rpc.call_count, 1)
 
+    def test_fetch_reads_access_manager_delays_from_the_spoke_authority(self):
+        manifest = read_json(EVIDENCE / "public-fetch.json")
+        manager = 0x4010c94698ede9d895814502b6eb122d764a1cc6
+        manifest["calls"] = [call for call in manifest["calls"]
+                             if call["calldata"][:10] in ("0xbf7e214f", "0x4c1da1e2", "0xa166aa89", "0x12be8727")]
+        self.assertEqual(len(manifest["calls"]), 5)
+        configurator = "0x0191b1aa743c6b3c545119b5d56a0577d7f3a57f"[2:].zfill(64)
+
+        def responses(words):
+            return [manifest["block"], *(f"0x{value:064x}" for value in words)]
+
+        with patch("rebuild_public.rpc", side_effect=responses((manager, manager, 0, 0, 0))) as rpc:
+            values = fetch(manifest)["values"]
+            data = [call.args[2][0]["data"] for call in rpc.call_args_list[1:]]
+        self.assertEqual(values["access_manager_configurator_target_admin_delay_s"], 0)
+        self.assertEqual(values["access_manager_configurator_target_closed"], 0)
+        self.assertEqual(values["access_manager_role_400_grant_delay_s"], 0)
+        self.assertEqual(data, ["0xbf7e214f", "0xbf7e214f", "0x4c1da1e2" + configurator,
+                                "0xa166aa89" + configurator, f"0x12be8727{400:064x}"])
+        for label, row, value in (
+            ("access_manager_configurator_target_admin_delay_s", 2, 1),
+            ("access_manager_configurator_target_closed", 3, 1),
+            ("access_manager_role_400_grant_delay_s", 4, 3600),
+        ):
+            with self.subTest(label=label):
+                changed = [manager, manager, 0, 0, 0]
+                changed[row] = value
+                with patch("rebuild_public.rpc", side_effect=responses(changed)):
+                    with self.assertRaisesRegex(ValueError, f"Pinned response checksum differs for {label}$"):
+                        fetch(manifest)
+        other = manager + 1
+        with patch("rebuild_public.rpc", side_effect=responses((manager, other, 0, 0, 0))):
+            with self.assertRaisesRegex(ValueError, "differs for spoke_configurator_authority_raw$"):
+                fetch(manifest)
+
     def test_fetch_checks_mag7_reserve_count_and_usdc_eligibility(self):
         manifest = read_json(EVIDENCE / "public-fetch.json")
         manifest["calls"] = [call for call in manifest["calls"]

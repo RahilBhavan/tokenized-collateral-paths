@@ -143,6 +143,7 @@ Rechecked on **2026-11-27 UTC**. The additional reads use Base PublicNode at blo
 | --- | --- |
 | MAG7 Spoke `getReserveCount()` and `getReserve(reserveId)` | The pinned count is 9. The reserve IDs are 0–8. Eight underlying addresses match the [Base issuer assets](https://www.base.org/assets) and the [SPCXc listing](https://governance.aave.com/t/direct-to-aip-asset-listing-spcxc-to-the-aave-v4-equities-hub-on-base/25850). The remaining underlying is Base USDC at ID 7 (`0x833589fcd6edb6e08f4c7c32d4f71b54bda02913`). All nine latest dynamic keys were 0. |
 | MAG7 Spoke `getDynamicReserveConfig(7, 0)` | The returned collateral factor is 0 bps. Key 0 is the only USDC key through the pin. This is a collateral-weight check on the state, beyond listing membership. |
+| Spoke and SpokeConfigurator `authority()`, then AccessManager `getTargetAdminDelay(address)`, `isTargetClosed(address)` and `getRoleGrantDelay(uint64)` | Read at Base block 62,656,321 on 2026-11-28 UTC with the same keyless endpoint. Both contracts return AccessManager `0x4010c94698ede9d895814502b6eb122d764a1cc6`. The configurator’s admin delay is 0 s, it is not closed, and the role 400 grant delay is 0 s. Selectors are `0x4c1da1e2`, `0xa166aa89` and `0x12be8727`. The public fetch checks each word by hash. [Result](RESULTS.md#accessmanager-delays-at-the-pin) |
 | [Pinned Spoke implementation](https://github.com/aave/aave-v4/blob/c1856d565a7b63b7c7e75a2797064eb981af15f4/src/spoke/Spoke.sol) and [pinned interface](https://github.com/aave/aave-v4/blob/c1856d565a7b63b7c7e75a2797064eb981af15f4/src/spoke/interfaces/ISpoke.sol) | Primary code for key initialization, increment and lookup, the positive-factor requirement in health accounting, and the pooled debt getter. |
 
 Optional independent views with Foundry cast, using the same pinned Spoke. Check the reserve tuple’s last field for the latest dynamic key and the dynamic config tuple’s first field for the collateral factor.
@@ -157,4 +158,9 @@ for reserve_id in {0..8}; do
   cast call "$mag7_spoke" 'getReserve(uint256)((address,address,uint16,uint8,uint24,uint8,uint32))' "$reserve_id" --block "$base_pin" --rpc-url "$base_rpc"
 done
 cast call "$mag7_spoke" 'getDynamicReserveConfig(uint256,uint32)((uint16,uint32,uint16))' 7 0 --block "$base_pin" --rpc-url "$base_rpc"
+configurator=0x0191b1aa743c6b3c545119b5d56a0577d7f3a57f
+manager=$(cast call "$mag7_spoke" 'authority()(address)' --block "$base_pin" --rpc-url "$base_rpc")
+cast call "$manager" 'getTargetAdminDelay(address)(uint32)' "$configurator" --block "$base_pin" --rpc-url "$base_rpc"
+cast call "$manager" 'isTargetClosed(address)(bool)' "$configurator" --block "$base_pin" --rpc-url "$base_rpc"
+cast call "$manager" 'getRoleGrantDelay(uint64)(uint32)' 400 --block "$base_pin" --rpc-url "$base_rpc"
 ```

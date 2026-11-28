@@ -2,7 +2,7 @@
 
 How does a published equity quote become a tokenized stock’s collateral price, including any wrapper conversion, issuer multiplier or debt quote? Who can change each input, are price jumps capped, and what timelocks apply?
 
-**25 of 45 routes accepted ordinary moves in the selected feed’s valid stock price without a verified lender-side jump cap.** These were 14 Morpho Blue routes on Base and Ethereum, three Morpho Midnight routes on Base, and eight Aave MAG7 routes on Base. The study found no verified lending-layer waiting period for ordinary stock-price updates. Morpho’s selector challenges govern changes to stored feed selection, and a reverting feed can trigger immediate read fallback. Upstream feed and issuer changes have their own rules. Another 15 routes applied a stock-price rule, four bounded only the stock-to-debt price ratio, and one Base NVDAc route’s cap and delay remain unresolved. [Route classes](docs/RESULTS.md#where-the-rules-apply) · [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
+**25 of 45 routes take the feed’s stock price as published, and we found no lender-side cap on price jumps for them.** These were 14 Morpho Blue routes on Base and Ethereum, three Morpho Midnight routes on Base, and eight Aave MAG7 routes on Base. The study found no verified lending-layer waiting period for ordinary stock-price updates. Morpho’s selector challenges govern changes to stored feed selection, and a reverting feed can trigger immediate read fallback. Upstream feed and issuer changes have their own rules. Another 15 routes applied a stock-price rule, four bounded only the stock-to-debt price ratio, and one Base NVDAc route’s cap and delay remain unresolved. [Route classes](docs/RESULTS.md#where-the-rules-apply) · [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
 
 Feed publishers such as Chainlink and Pyth supply prices upstream. Issuers such as Coinbase, Ondo and Backed set the applicable shares-per-token adjustments. [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
 
@@ -35,7 +35,7 @@ Eight Morpho keys were below one loan-token unit. Aave’s pinned reserve settin
 
 Of the **15 qualifying keys**, six passed through the stock feed, five applied a stock-price rule and four bounded only the pair ratio. The tabulation separates USDC, PYUSD and JupUSD and counts pooled keys once. [Debt by loan asset and stock-price control](docs/RESULTS.md#debt-by-loan-asset-and-stock-price-control)
 
-In the sampled controls, Base documents a deprecated immediate B20 setter for emergency overrides, the Morpho selectors use **2–72 hour** challenges for switching feeds, and Aave caps its USDC debt quote at **USD 1.04**. [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
+In the sampled controls, Base documents a deprecated immediate B20 setter for emergency overrides, the Morpho selectors use **2–72 hour** challenges for switching feeds, Aave caps its USDC debt quote at **USD 1.04**, and Aave’s AccessManager adds no target or role-grant delay on the price-source selector (**0 s** each). [Change authority and delays](docs/RESULTS.md#who-can-change-the-price)
 
 ## Prior art and what this adds
 
@@ -49,11 +49,11 @@ Galaxy examined the Ostium incident. RWA.xyz tracks tokenized assets and market 
 
 ## Run it
 
-Use Python 3.10 or later. Run from the repository root. A clean checkout re-checks the arithmetic of the published counts and can independently make eight pinned Base view calls that check nine response fields.
+Use Python 3.10 or later. Run from the repository root. A clean checkout re-checks the arithmetic of the published counts and can independently make thirteen pinned Base view calls that check fourteen response fields.
 
 | Verification | What it covers |
 | --- | --- |
-| Pinned Base RPC re-read | MAG7 NVDAc/USD **151.53047041**, USDC/USD **0.99987619**, the direct Morpho Blue NVDAc quote (**151.53047041 USDC** after unit conversion), MAG7 debt **8,272,284.261566 USDC**, and the Base DAO Level 1 queue delay **86,400 s**. Three more calls check the MAG7 reserve count **9**, reserve 7’s Base USDC address and latest dynamic key **0**, and its key-0 collateral factor **0 bps**. The remaining eight reserve identities come from the documented enumeration. [MAG7 state and source](docs/SOURCES.md#round-2-mag7-collateral-attribution) |
+| Pinned Base RPC re-read | MAG7 NVDAc/USD **151.53047041**, USDC/USD **0.99987619**, the direct Morpho Blue NVDAc quote (**151.53047041 USDC** after unit conversion), MAG7 debt **8,272,284.261566 USDC**, and the Base DAO Level 1 queue delay **86,400 s**. Three more calls check the MAG7 reserve count **9**, reserve 7’s Base USDC address and latest dynamic key **0**, and its key-0 collateral factor **0 bps**. Five more calls read the Aave AccessManager that governs the price-source selector: the Spoke and its configurator name the same AccessManager, the configurator’s admin delay is **0 s**, it is not closed, and role 400’s grant delay is **0 s**. [AccessManager reads](docs/RESULTS.md#accessmanager-delays-at-the-pin) The remaining eight reserve identities come from the documented enumeration. [MAG7 state and source](docs/SOURCES.md#round-2-mag7-collateral-attribution) |
 | Arithmetic over published aggregates | Market and route counts, control classes, debt-size bins, the debt cross-tab’s reconciliation to the 100-unit floor and the NVDAc cross-quote difference. |
 | Exact historical replay with authorized inputs | Issuer matching, market discovery, historical Solana account bytes and dated venue and API captures. |
 

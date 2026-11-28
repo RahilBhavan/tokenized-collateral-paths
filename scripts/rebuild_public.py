@@ -186,6 +186,12 @@ def fetch(manifest):
         result = rpc(origin, "eth_call", [{"to": call["contract"], "data": call["calldata"]}, block["number"]])
         for check in call["checks"]:
             values[check["label"]] = checked_word(result, check)
+    manager = {call["contract"] for call in manifest["calls"]
+               if call["calldata"][:10] in ("0x4c1da1e2", "0xa166aa89", "0x12be8727")}
+    if "mag7_spoke_authority_raw" in values and (
+            values["mag7_spoke_authority_raw"] != values["spoke_configurator_authority_raw"]
+            or {int(address, 16) for address in manager} != {values["mag7_spoke_authority_raw"]}):
+        raise ValueError("AccessManager views were not read from the Spoke and configurator authority")
     return {
         "rpc_origin": origin, "block": block, "observed_at_utc": stamp.isoformat(),
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -246,6 +252,10 @@ def main():
             ("mag7_usdc_price_raw", "mag7_usdc_usd_per_token", -8),
             ("mag7_usdc_debt_raw", "mag7_usdc_debt", -6),
             ("base_level_1_queue_delay_s", "base_level_1_queue_delay_s", 0),
+            ("access_manager_configurator_target_admin_delay_s",
+             "access_manager_configurator_target_admin_delay_s", 0),
+            ("access_manager_configurator_target_closed", "access_manager_configurator_target_closed", 0),
+            ("access_manager_role_400_grant_delay_s", "access_manager_role_400_grant_delay_s", 0),
         ):
             # Shift the published mantissa, preserving all digits of the Blue observation.
             with localcontext() as ctx:

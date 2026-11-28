@@ -22,7 +22,7 @@ At the same Base block, Aave’s implied NVDAc quote in USDC was about 2 cents h
 
 ## Where the multiplier enters
 
-Kamino’s sampled Backpack routes apply the mint multiplier to the share price. In the sampled xStocks reserves, the Chainlink anchor already includes the adjustment. Kamino uses that mark without a second mint multiplier.
+A tokenized stock can stand for more or less than one share. Kamino’s xStocks prices already include that ratio, so Kamino adds none. Its Backpack stocks get the ratio once, from Kamino’s own price chain.
 
 [Public evidence](https://github.com/RahilBhavan/tokenized-collateral-paths/blob/main/docs/RESULTS.md#solana-pricing-and-governance-at-slot-474280106)
 

@@ -39,7 +39,7 @@ Among the 25 routes that pass through ordinary stock-feed updates, four Morpho r
 | Ondo TSLAon and STRCon shares per token | Ondo routine setter and default admin | Routine upward limits **100 / 200 bps**, respectively, with a **24 h** cooldown. Applying a staged value requires a pinned **30 min** minimum pause. The provider's **24 h** advance notice describes its workflow. |
 | Coinbase B20 multiplier and stock feed | Coinbase token operator and registry pauser, Chainlink publishers, and feed proxy owners where verified | The operator can schedule updates. Base labels the immediate setter deprecated and reserves it for emergency overrides. The pause setter and verified proxy replacement steps have no built-in wait. Feed deviation triggers govern publication. Effective upstream delays remain open. |
 | Morpho Aftermarket NVDAc | Fixed adapter and calendar. Chainlink publishes the anchor and market trading drives the pool observation. | Session-specific checks include a **30 min** TWAP window and a **500 bps** haircut ceiling. The separate unresolved NVDAc oracle has unknown bounds and delays. |
-| Aave MAG7 Spoke | Role **400** on the source-replacement selector. Aave V3 ACL risk or pool admins set the USDC ceiling. | The debt quote was capped at **USD 1.04**. The oracle and ceiling setters have no internal delay. The Base DAO Level 1 payload queue delay was **24 h** at the pin. Effective direct-caller delays remain open. |
+| Aave MAG7 Spoke | Role **400** on the source-replacement selector. Aave V3 ACL risk or pool admins set the USDC ceiling. | The debt quote was capped at **USD 1.04**. The oracle and ceiling setters have no internal delay. The AccessManager’s admin delay on the configurator and the grant delay for role 400 were both **0 s**, and the configurator was not closed ([reads](#accessmanager-delays-at-the-pin)). The Base DAO Level 1 payload queue delay was **24 h** at the pin. Per-account execution delays remain open. |
 | Kamino Scope and lending reserves | Chainlink and Pyth publishers, mint authorities, Scope admin/resume authority, and KLend market owner | Captured ChainlinkX and direct mint multiplier bands are **80 / 2 bps**. The sampled xStocks and STRCx spot clamps use the adjusted Chainlink anchor as both bounds. Opening Bell multiplies equity and redemption feeds. Kamino publishes **12 h** for the market admin within its stated scope. Deployment-specific admin delays and upstream redemption-rate bounds remain open. |
 | Jupiter Lend | Chainlink reports, cache refresh and configuration roles, and authorized vault admins | Published vault code bounds the absolute ratio. Fluid documents **12 h** for program upgrades. Exact deployed cache refresh checks and per-role change delays remain open. |
 
@@ -236,7 +236,19 @@ All nine reserves were at dynamic key 0 at the pin, so no position could carry a
 
 All eight stock draw caps were **0**. The USDC reserve (ID **7**) had a **32,000,000 USDC** add cap and a **21,000,000 USDC** draw cap. Its factor was **0 bps**. This is a single borrower-facing Spoke. A declared reserve factor affects valuation for risk purposes. An add or draw cap limits quantity. The USDC adapter cap limits the debt price used by the Spoke.
 
-The Aave price-source replacement selector mapped to role **400** on the pinned configurator. The [trust table](EVM-TRUST.md) gives the published scope of that role and the separate DAO execution framework. Feed observation timestamps and issuer registry values are available at the same block, but no signed offchain stock print or multiplier-at-report calculation was reconstructed. The feed label and source code establish the observed input interface. Quote arithmetic does not establish offchain market freshness, custody, or redemption availability.
+The Aave price-source replacement selector mapped to role **400** on the pinned configurator. [Three AccessManager delay views](#accessmanager-delays-at-the-pin) follow. The [trust table](EVM-TRUST.md) gives the published scope of that role and the separate DAO execution framework. Feed observation timestamps and issuer registry values are available at the same block, but no signed offchain stock print or multiplier-at-report calculation was reconstructed. The feed label and source code establish the observed input interface. Quote arithmetic does not establish offchain market freshness, custody, or redemption availability.
+
+### AccessManager delays at the pin
+
+At Base block **62,656,321**, the MAG7 Spoke and its SpokeConfigurator (`0x0191b1aa…`) both returned the same AccessManager (`0x4010c946…1cc6`) from `authority()`. Three views on that AccessManager do not depend on who holds a role:
+
+| View | Result | Meaning |
+| --- | ---: | --- |
+| `getTargetAdminDelay(configurator)` | **0 s** | Changing which roles may call the configurator has no AccessManager wait. |
+| `isTargetClosed(configurator)` | **false** (0) | The configurator accepts role-authorized calls. |
+| `getRoleGrantDelay(400)` | **0 s** | Granting role 400, the role on the price-source selector, has no AccessManager wait. |
+
+Together with the [Level 1 DAO queue of 86,400 s](EVM-TRUST.md#institutional-authority-and-effective-delays), these are the account-independent waits found. The AccessManager adds none of its own on this path. A wait attached to an individual role holder (its execution delay) is set per account when the role is granted, and reading it needs the role-holder mapping this study excludes. A direct role 400 call therefore still has an unverified wait. [Fetch manifest](../evidence/2026-11-26/public-fetch.json) · [Selector signatures](SOURCES.md#round-2-mag7-collateral-attribution)
 
 ## Solana pricing and governance at slot 474,280,106
 
