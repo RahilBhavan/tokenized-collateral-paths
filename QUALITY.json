@@ -1,51 +1,127 @@
 {
   "rubric_version": 1,
-  "round": 4,
+  "round": 5,
   "reviewer": "claude-opus-5-5",
-  "reviewed_head": "da759eeb800e3e5dae1f3f351f1ab0f66b90d93e",
-  "reviewed_at": "2026-11-28T19:05:55Z",
+  "reviewed_head": "054b961abf42630ef87b9d1e5b40f235d01f8be9",
+  "reviewed_at": "2026-11-28T20:05:32Z",
   "scores": {
-    "answer": 9,
-    "evidence": 10,
-    "reproducibility": 10,
-    "usefulness": 9,
+    "answer": 10,
+    "evidence": 9,
+    "reproducibility": 9,
+    "usefulness": 10,
     "completeness": 10,
     "documentation": 9,
     "post_kit": 9,
-    "code": 10
+    "code": 9
   },
   "overall": 9,
   "gaps": [
     {
+      "dimension": "evidence",
+      "issue": "RESULTS#accessmanager-delays-at-the-pin says 'The AccessManager adds none of its own on this path' and HANDOFF says 'Aave's AccessManager adds no wait on the price-source selector'. The per-account execution delay is itself an AccessManager mechanism, and the same paragraphs say it is unread. The three 0 s / open reads bound only the target-admin and role-grant waits. The README wording ('adds no target or role-grant delay ... 0 s each') is the accurate one.",
+      "fix": "Use the README wording in RESULTS and HANDOFF, e.g. 'The AccessManager adds no target-admin or role-grant wait on this path; any per-account execution delay for a role 400 holder is unread.'",
+      "owner": "agent"
+    },
+    {
+      "dimension": "reproducibility",
+      "issue": "The new bound matters only because the price-source selector maps to role 400, but that mapping is not in the public fetch or the SOURCES cast block. It lives only in the private evm-pricing-rpc.json snapshot. I read it live at block 62,656,321: getTargetFunctionRole(configurator, 0x7f1e3675 = updateReservePriceSource(address,uint256,address)) = 400, and getRoleAdmin(400) = 0 (ADMIN_ROLE). A public user can re-read the three delays but not which role they apply to.",
+      "fix": "Add getTargetFunctionRole(0x0191b1aa…, 0x7f1e3675) (expect 400) to public-fetch.json, rebuild_public.py --fetch and the SOURCES cast block, with a changed-value rejection test. Optionally add getRoleAdmin(400) = 0 and say ADMIN_ROLE holders can grant role 400 with no grant wait.",
+      "owner": "agent"
+    },
+    {
       "dimension": "documentation",
-      "issue": "STATE.md, HANDOFF.md and DECISIONS.md (2026-11-27 entry) cite 'a subsequent independent score-only review of 946be84' that awarded 9 overall with 10s for evidence, reproducibility and completeness. No reviewer, model, timestamp or written record of it exists in QUALITY.json, docs/QUALITY.md or the repo, so a reader cannot check it, and the dashboard cannot use it. HANDOFF also still says 'To test the pending working tree before commit', though the tree is committed and public.",
-      "fix": "Either add that review's record (reviewer, head, time, scores, gaps) to docs/QUALITY.md or remove the score claims from STATE, HANDOFF and DECISIONS. Record round four (9/10 at da759ee) and drop the pre-commit wording from HANDOFF.",
+      "issue": "README#run-it is stale after the repair: it says a fixture-free run reports '16 passes and 17 skips' and that the full suites run '33 Python tests'. At this head the suite has 34 tests: 17 pass + 17 skip public, 34/34 strict (HANDOFF and PUBLICATION already say 17 and 34). ROADMAP 'Current state' still lists the round-four gaps (AccessManager unread, Draft 4, uncited review) as open, and feature 1 is already done.",
+      "fix": "Update the two README counts to 17 passes / 17 skips and 34 Python tests. Update ROADMAP's current-state line to round four's repair and mark feature 1 done.",
       "owner": "agent"
     },
     {
-      "dimension": "answer",
-      "issue": "The H1 is clear, but the bold lead sentence is hard to parse: 'accepted ordinary moves in the selected feed's valid stock price without a verified lender-side jump cap'.",
-      "fix": "Plainer lead, e.g. '25 of 45 routes take the feed's stock price as published; we found no lender-side cap on price jumps for them.' Keep the precise wording in RESULTS.",
-      "owner": "agent"
-    },
-    {
-      "dimension": "usefulness",
-      "issue": "The account-independent AccessManager bound suggested in round three (getTargetAdminDelay and isTargetClosed for the Spoke configurator target, getRoleGrantDelay(400)) was not read. RESULTS now explains that per-account delays need role-holder mapping, which the brief excludes, so this is optional. It is still the most decision-relevant number a risk lead would ask for and can be read keylessly at the existing pin without any holder mapping.",
-      "fix": "Read those three views at Base block 62,656,321, pass them through the BRIEF disclosure gate, and add them to the pinned public fetch if they are publishable.",
+      "dimension": "code",
+      "issue": "The new authority-consistency check in fetch() (rebuild_public.py lines 189-194) has no test that reaches its raise. With the authority words and AccessManager address already pinned by checksum and manifest, removing the raise or dropping a selector from the manager set survives the strict suite. main()'s comparison of the three new fields to analysis.json is also untested: deleting the target_closed comparison survives. Deleting `or count == 0` in check_published_cross_tab also survives.",
+      "fix": "Either drop the redundant consistency block or add a test with a manifest whose AccessManager call targets a different contract (re-pinned checksums) and expect 'AccessManager views were not read...'. Add a test that main --fetch rejects an analysis.json value that differs from the pinned read for a new field, and one that a zero-count cross-tab cell is rejected.",
       "owner": "agent"
     },
     {
       "dimension": "post_kit",
-      "issue": "Draft 4 ('Where the multiplier enters') has no number and needs domain knowledge (Backpack routes, Scope, mint multiplier, Chainlink anchor) to see the point.",
-      "fix": "Rewrite as one claim a stranger can read, e.g. 'On Kamino, xStocks prices already include the share multiplier, so Kamino applies it zero times; Backpack stocks get it once from Kamino.' Rerun the length check.",
+      "issue": "Draft 4 is now readable but 'so Kamino adds none' is ambiguous (adds no ratio? no price?) and 'from Kamino's own price chain' is vague for a stranger.",
+      "fix": "e.g. 'Kamino's xStocks prices already include that ratio, so Kamino doesn't apply it again. For Backpack stocks, Kamino applies it once itself.' Rerun the HANDOFF length check.",
       "owner": "agent"
     }
   ],
   "rahil_decisions": [
     "Which X drafts to post, if any, and the posting itself. Not scored.",
     "Design approval of any card or image if the text-only kit later adds one. Not scored.",
+    "Any ROADMAP step that needs a scheduled watcher or a published registry site (ROADMAP features 3 and 7). Not scored.",
     "Already done: the narrower public replay scope, the MIT code license and the public GitHub repository."
   ],
+  "round_4_gap_status": [
+    {
+      "dimension": "documentation",
+      "status": "closed",
+      "note": "The unrecorded 946be84 score claim is removed from STATE, HANDOFF, DECISIONS and PUBLICATION and explained in DECISIONS; round four is cited; the pre-commit wording is gone."
+    },
+    {
+      "dimension": "answer",
+      "status": "closed",
+      "note": "Bold lead is now '25 of 45 routes take the feed's stock price as published, and we found no lender-side cap on price jumps for them.'"
+    },
+    {
+      "dimension": "usefulness",
+      "status": "closed",
+      "note": "getTargetAdminDelay(configurator) = 0, isTargetClosed = false, getRoleGrantDelay(400) = 0 are in the public fetch; I re-read all three plus both authority() calls live at block 62,656,321 (hash 0x5003…3b5c) with viem and they match. Wording and role-mapping residue are new gaps."
+    },
+    {
+      "dimension": "post_kit",
+      "status": "closed",
+      "note": "Draft 4 rewritten as one claim; weighted length 228, anchor resolves. A minor wording nit remains (new gap)."
+    }
+  ],
+  "round_4": {
+    "reviewer": "claude-opus-5-5",
+    "reviewed_head": "da759eeb800e3e5dae1f3f351f1ab0f66b90d93e",
+    "reviewed_at": "2026-11-28T19:05:55Z",
+    "scores": {
+      "answer": 9,
+      "evidence": 10,
+      "reproducibility": 10,
+      "usefulness": 9,
+      "completeness": 10,
+      "documentation": 9,
+      "post_kit": 9,
+      "code": 10
+    },
+    "overall": 9,
+    "gaps": [
+      {
+        "dimension": "documentation",
+        "issue": "STATE.md, HANDOFF.md and DECISIONS.md (2026-11-27 entry) cite 'a subsequent independent score-only review of 946be84' that awarded 9 overall with 10s for evidence, reproducibility and completeness. No reviewer, model, timestamp or written record of it exists in QUALITY.json, docs/QUALITY.md or the repo, so a reader cannot check it, and the dashboard cannot use it. HANDOFF also still says 'To test the pending working tree before commit', though the tree is committed and public.",
+        "fix": "Either add that review's record (reviewer, head, time, scores, gaps) to docs/QUALITY.md or remove the score claims from STATE, HANDOFF and DECISIONS. Record round four (9/10 at da759ee) and drop the pre-commit wording from HANDOFF.",
+        "owner": "agent"
+      },
+      {
+        "dimension": "answer",
+        "issue": "The H1 is clear, but the bold lead sentence is hard to parse: 'accepted ordinary moves in the selected feed's valid stock price without a verified lender-side jump cap'.",
+        "fix": "Plainer lead, e.g. '25 of 45 routes take the feed's stock price as published; we found no lender-side cap on price jumps for them.' Keep the precise wording in RESULTS.",
+        "owner": "agent"
+      },
+      {
+        "dimension": "usefulness",
+        "issue": "The account-independent AccessManager bound suggested in round three (getTargetAdminDelay and isTargetClosed for the Spoke configurator target, getRoleGrantDelay(400)) was not read. RESULTS now explains that per-account delays need role-holder mapping, which the brief excludes, so this is optional. It is still the most decision-relevant number a risk lead would ask for and can be read keylessly at the existing pin without any holder mapping.",
+        "fix": "Read those three views at Base block 62,656,321, pass them through the BRIEF disclosure gate, and add them to the pinned public fetch if they are publishable.",
+        "owner": "agent"
+      },
+      {
+        "dimension": "post_kit",
+        "issue": "Draft 4 ('Where the multiplier enters') has no number and needs domain knowledge (Backpack routes, Scope, mint multiplier, Chainlink anchor) to see the point.",
+        "fix": "Rewrite as one claim a stranger can read, e.g. 'On Kamino, xStocks prices already include the share multiplier, so Kamino applies it zero times; Backpack stocks get it once from Kamino.' Rerun the length check.",
+        "owner": "agent"
+      }
+    ],
+    "rahil_decisions": [
+      "Which X drafts to post, if any, and the posting itself. Not scored.",
+      "Design approval of any card or image if the text-only kit later adds one. Not scored.",
+      "Already done: the narrower public replay scope, the MIT code license and the public GitHub repository."
+    ]
+  },
   "round_3_gap_status": [
     {
       "dimension": "post_kit",
@@ -310,6 +386,11 @@
       "round": 4,
       "overall": 9,
       "head": "da759eeb800e3e5dae1f3f351f1ab0f66b90d93e"
+    },
+    {
+      "round": 5,
+      "overall": 9,
+      "head": "054b961abf42630ef87b9d1e5b40f235d01f8be9"
     }
   ]
 }

@@ -1,6 +1,60 @@
 # Quality reviews
 
-The current round comes first. Rounds 2 and 1 are kept unchanged below as history.
+The current round comes first. Earlier rounds are kept unchanged below as history.
+
+# Round 5
+
+- Rubric: v1
+- Reviewer: claude-opus-5-5. The builder was GPT-6.2 Sol, so the reviewer comes from a different model family. Fresh pass; every check was rerun.
+- Reviewed HEAD: `054b961abf42630ef87b9d1e5b40f235d01f8be9`, clean tree, equal to public `origin/main`. The ROADMAP commit after repair `36b26c0` was read for coherence only.
+- Reviewed at: 2026-11-28T20:05:32Z
+- Scope: wrote only `QUALITY.json` and this file. Network reads were the documented keyless Base archive calls, a few extra AccessManager views at the same pin (below), the public GitHub RESULTS page and the npm registry (`viem@2.58.7`, `twitter-text@3.1.0`). Heavy runs went through the workload gate. No rate limit was hit.
+
+**Overall 9/10 (rounds: 5, 7, 9, 9, 9).** All four round-four gaps are closed, and the new AccessManager reads verify live. The cap comes from small items introduced by the repair: an "adds no wait" overclaim in RESULTS and HANDOFF, the role-400 mapping that gives the new reads their meaning is not in the public fetch, stale test counts in the README and ROADMAP, untested new fetch code, and a wording nit in Draft 4.
+
+## Scores
+
+| Dimension | R4 | R5 | One-line reason |
+| --- | ---: | ---: | --- |
+| Answer | 9 | 10 | The bold lead is now plain: 25 of 45 routes take the feed's stock price as published, with no lender-side jump cap found. Who sets the price follows in one sentence. |
+| Evidence | 10 | 9 | Every number I checked matched. RESULTS ("The AccessManager adds none of its own on this path") and HANDOFF ("adds no wait on the price-source selector") overclaim: the unread per-account execution delay is itself an AccessManager wait. The README's "no target or role-grant delay" is the accurate wording. |
+| Reproducibility | 10 | 9 | Everything documented reproduces (below). The three new delays can be re-read publicly, but the selector-to-role-400 mapping that ties them to the price source cannot. It is only in the private snapshot. |
+| Usefulness | 9 | 10 | The account-independent bound is now read and published: target-admin delay 0 s, configurator open, role 400 grant delay 0 s, plus the 24 h DAO queue. Per-account delays need the holder mapping the brief excludes. That is the most useful version answerable today. |
+| Completeness | 10 | 10 | Brief delivered against the revised scope. |
+| Documentation | 9 | 9 | The provenance gap is closed. New staleness: README says 16 pass / 17 skip and 33 Python tests (actual 17 / 17 and 34; HANDOFF and PUBLICATION are right). ROADMAP's current state still lists the round-four gaps as open. |
+| Post kit | 9 | 9 | Draft 4 is now one claim (228 weighted, anchor resolves). "So Kamino adds none" and "from Kamino's own price chain" are still vague for a stranger. |
+| Code | 10 | 9 | The new fetch test checks call data, values and changed-value rejection. However, the new authority-consistency branch is never reached by a test, and two mutants in it survive. The new analysis.json comparisons in `main()` are untested. |
+| **Overall (lowest)** | **9** | **9** | |
+
+## What I ran
+
+| Check | Result |
+| --- | --- |
+| `git archive HEAD` into scratch; `rebuild_public.py --status`, `--fetch` | Exit 0. 29 markets, 45 routes, 15 keys ≥100; NVDAc cross 151.54923372, +0.01876331 USDC, 1.238253 bps. Live fetch from PublicNode at block 0x3bc0f41 (hash `0x5003…3b5c` matches): all fourteen fields matched, including both `authority()` words = `0x4010c946…1cc6`, admin delay 0, closed 0, grant delay 0. |
+| Public `unittest`, then strict | 34 run, 17 skipped, OK; strict exits with 7 errors (missing-input diagnostic). README says 16 pass / 33 tests (stale). |
+| README exact replay from the authorized checkout (Node 24.22, `npm ci`) | 23/23 checksums OK, inventory `cmp` identical, `private_debt_and_route_aggregates_match: true`, strict Python 34/34, strict Node 10/10. |
+| Independent AccessManager reads (viem 2.58.7, own script, same block) | Selectors computed: `0x4c1da1e2`, `0xa166aa89`, `0x12be8727`, `0xbf7e214f`, matching SOURCES. Spoke and configurator `authority()` = `0x4010…1cc6`; `getTargetAdminDelay` 0; `isTargetClosed` false; `getRoleGrantDelay(400)` 0. Extra: `getTargetFunctionRole(configurator, 0x7f1e3675)` = **400** (`updateReservePriceSource(address,uint256,address)` from the pinned SpokeConfigurator source), confirming the role claim; `getRoleAdmin(400)` = 0 (ADMIN_ROLE). |
+| Spot checks | 151.53047041 / 0.99987619 = 151.549233721; 0.01876331 / 151.53047041 × 10⁴ = 1.2383 bps (README "about 1.24 bps"); MAG7 debt raw 8,272,284,261,566 matches the live read. |
+| Draft check (HANDOFF script, twitter-text 3.1.0, live public RESULTS page) | 268 / 263 / 206 / 228 / 252, all valid; all five anchors resolve; the new `accessmanager-delays-at-the-pin` anchor is live. |
+
+## Mutation probe (13 single-line mutants, strict suites, each reverted)
+
+Killed (8): authority equality inverted, pinned checksum mismatch accepted, block-date check inverted, pair-ratio class inverted, bps scale 10,000→1,000, Aave given a stock control, V2 price +1 (Node), 100-unit floor `>=`→`>`.
+Survived (5): the authority/manager consistency `raise` replaced by `pass`; grant-delay selector dropped from the manager set (both in new code, redundant with the checksum pins and never reached by a test); `main()` no longer comparing `access_manager_configurator_target_closed` to analysis.json; `or count == 0` removed from the cross-tab cell check; Kamino active-debt shift `>> 60`→`>> 59` in `count_markets.py` (equivalent on the data: inventory still byte-identical, only used as a >0 / below-limit predicate).
+Tree clean afterwards (`git status` empty).
+
+## Round-4 gaps
+
+| Gap | Status |
+| --- | --- |
+| Documentation: unrecorded score-only review; pre-commit wording | Closed |
+| Answer: hard-to-parse lead | Closed |
+| Usefulness: account-independent AccessManager bound | Closed (verified live; wording and role-mapping residue are new gaps) |
+| Post kit: Draft 4 jargon | Closed (wording nit remains) |
+
+## Remaining gaps
+
+Agent: (1) replace "adds no wait / adds none" in RESULTS and HANDOFF with the README's target-admin/role-grant wording; (2) add `getTargetFunctionRole(configurator, 0x7f1e3675)` = 400 to the public fetch, SOURCES and a test; (3) fix the README's 16/33 test counts and ROADMAP's current state; (4) test or remove the fetch consistency block, and test `main()`'s new comparisons and the zero-count cell; (5) tighten Draft 4's "adds none" sentence. Rahil: posting, any future card, and any scheduled watcher or site from ROADMAP. Details in `QUALITY.json`.
 
 # Round 4
 
