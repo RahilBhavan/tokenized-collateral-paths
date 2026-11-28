@@ -131,3 +131,7 @@ The project code is licensed under the [MIT License](LICENSE). The license cover
 [Public repository](https://github.com/RahilBhavan/tokenized-collateral-paths)
 
 Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
+
+## Roadmap
+
+Where this study goes next and what each step needs: [ROADMAP.md](ROADMAP.md).
