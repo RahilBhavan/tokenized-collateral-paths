@@ -8,7 +8,7 @@ from unittest.mock import patch
 from check_coverage import AAVE_DEBT, BLUE_DEBT, KAMINO_DEBT
 from rebuild_public import (
     ACCESS_MANAGER_SELECTORS, EVIDENCE, PUBLISHED_FETCH_FIELDS, checked_word, compare_fetched, compare_private,
-    debt_at_least_100_by_asset_and_stock_price_class, fetch, main, read_json, rebuild,
+    debt_at_least_100_by_asset_and_stock_price_class, fetch, main, read_json, rebuild, rpc,
 )
 
 
@@ -66,6 +66,7 @@ class DebtCrossTabTests(unittest.TestCase):
             ([market, market], [priced], "Duplicate debt market"),
             ([market], [priced, {**priced, "market_id": "0xAB"}], "Duplicate pricing route"),
             ([market], [route(market, "USDT")], "assets or market keys differ"),
+            ([market], [route(market, "USDC/USDC")], "Invalid pricing route loan assets"),
             ([market], [], "assets or market keys differ"),
             ([], [priced], "market keys differ"),
             ([blue_market("0x12", USDC=amount(-1))], [priced], "Invalid debt amount"),
@@ -144,10 +145,35 @@ class PublicReplayTests(unittest.TestCase):
 
     def test_fetch_stops_on_wrong_block(self):
         manifest = read_json(EVIDENCE / "public-fetch.json")
-        with patch("rebuild_public.rpc", return_value={**manifest["block"], "hash": "0x00"}) as rpc:
+        with patch("rebuild_public.rpc", return_value={**manifest["block"], "hash": "0x00"}) as rpc_mock:
             with self.assertRaisesRegex(ValueError, "Pinned Base block differs"):
                 fetch(manifest)
-            self.assertEqual(rpc.call_count, 1)
+            self.assertEqual(rpc_mock.call_count, 1)
+
+    def test_fetch_stops_on_wrong_utc_date(self):
+        manifest = read_json(EVIDENCE / "public-fetch.json")
+        shifted_timestamp = hex(int(manifest["block"]["timestamp"], 16) + 86_400)
+        manifest["block"] = {**manifest["block"], "timestamp": shifted_timestamp}
+        with patch("rebuild_public.rpc", return_value=manifest["block"]) as rpc_mock:
+            with self.assertRaisesRegex(ValueError, "Pinned Base date differs"):
+                fetch(manifest)
+            self.assertEqual(rpc_mock.call_count, 1)
+
+    def test_rpc_rejects_payload_carrying_both_error_and_result(self):
+        body = io.BytesIO(b'{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"fail"},"result":"0x1"}')
+        with patch("rebuild_public.urlopen") as mock_open:
+            mock_open.return_value.__enter__.return_value = body
+            with self.assertRaisesRegex(ValueError, "unavailable from the pinned RPC origin"):
+                rpc("https://example.invalid", "eth_call", [])
+
+    def test_rebuild_counts_morpho_midnight_under_one_loan_unit(self):
+        analysis = read_json(EVIDENCE / "analysis.json")
+        midnight, = (row for row in analysis["debt_bins"] if row["venue"] == "Morpho Midnight")
+        self.assertGreater(midnight["from_1_under_100"], 0)
+        midnight["from_1_under_100"] -= 1
+        midnight["under_1"] += 1
+        report = rebuild(analysis)
+        self.assertEqual(report["morpho_keys_below_one_loan_unit"], 9)
 
     def test_fetch_reads_access_manager_delays_from_the_spoke_authority(self):
         manifest = read_json(EVIDENCE / "public-fetch.json")
